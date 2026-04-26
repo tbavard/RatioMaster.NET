@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
     <OutputType>WinExe</OutputType>
@@ -33,9 +33,7 @@
     <Compile Update="PanelBase.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Update="RM.cs">
-      <SubType>UserControl</SubType>
-    </Compile>
+    <Compile Update="RM.cs" />
     <Compile Update="RM.Designer.cs">
       <DependentUpon>RM.cs</DependentUpon>
     </Compile>

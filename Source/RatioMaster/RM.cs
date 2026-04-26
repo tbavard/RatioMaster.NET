@@ -16,8 +16,6 @@ namespace RatioMaster_source
 
     using BytesRoad.Net.Sockets;
 
-    using Microsoft.Win32;
-
     internal partial class RM : UserControl
     {
         // Variables
@@ -1670,99 +1668,74 @@ namespace RatioMaster_source
         {
             try
             {
-                RegistryKey reg = Registry.CurrentUser.OpenSubKey("Software\\RatioMaster.NET", true);
-
-                // TorrentInfo torrent = new TorrentInfo(0, 0);
-                if (reg == null)
-                {
-                    // The key doesn't exist; create it / open it
-                    Registry.CurrentUser.CreateSubKey("Software\\RatioMaster.NET");
-                    return;
-                }
-
-                string Version = (string)reg.GetValue("Version", "none");
-                if (Version == "none")
+                var settings = SettingsManager.Load();
+                if (settings.Version == "none")
                 {
                     btnDefault_Click(null, null);
                     return;
                 }
 
-                chkNewValues.Checked = ItoB((int)reg.GetValue("NewValues", true));
+                chkNewValues.Checked = settings.NewValues;
                 getnew = false;
-                cmbClient.SelectedItem = reg.GetValue("Client", DefaultClient);
+                cmbClient.SelectedItem = settings.Client;
                 getnew = false;
-                cmbVersion.SelectedItem = reg.GetValue("ClientVersion", DefaultClientVersion);
-                uploadRate.Text = ((string)reg.GetValue("UploadRate", uploadRate.Text));
-                downloadRate.Text = ((string)reg.GetValue("DownloadRate", downloadRate.Text));
-                fileSize.Text = (string)reg.GetValue("fileSize", "0");
+                cmbVersion.SelectedItem = settings.ClientVersion;
+                uploadRate.Text = settings.UploadRate;
+                downloadRate.Text = settings.DownloadRate;
+                fileSize.Text = settings.FileSize;
+                interval.Text = settings.Interval;
+                DefaultDirectory = settings.Directory;
+                checkTCPListen.Checked = settings.TCPListener;
+                checkRequestScrap.Checked = settings.ScrapeInfo;
+                checkLogEnabled.Checked = settings.EnableLog;
 
-                // fileSize.Text = "0";
-                interval.Text = (reg.GetValue("Interval", interval.Text)).ToString();
-                DefaultDirectory = (string)reg.GetValue("Directory", DefaultDirectory);
-                checkTCPListen.Checked = ItoB((int)reg.GetValue("TCPlistener", BtoI(checkTCPListen.Checked)));
-                checkRequestScrap.Checked = ItoB((int)reg.GetValue("ScrapeInfo", BtoI(checkRequestScrap.Checked)));
-                checkLogEnabled.Checked = ItoB((int)reg.GetValue("EnableLog", BtoI(checkLogEnabled.Checked)));
-
-                // Radnom value
-                chkRandUP.Checked = ItoB((int)reg.GetValue("GetRandUp", BtoI(chkRandUP.Checked)));
-                chkRandDown.Checked = ItoB((int)reg.GetValue("GetRandDown", BtoI(chkRandDown.Checked)));
-                txtRandUpMin.Text = (string)reg.GetValue("MinRandUp", txtRandUpMin.Text);
-                txtRandUpMax.Text = (string)reg.GetValue("MaxRandUp", txtRandUpMax.Text);
-                txtRandDownMin.Text = (string)reg.GetValue("MinRandDown", txtRandDownMin.Text);
-                txtRandDownMax.Text = (string)reg.GetValue("MaxRandDown", txtRandDownMax.Text);
+                // Random values
+                chkRandUP.Checked = settings.RandomUpload;
+                chkRandDown.Checked = settings.RandomDownload;
+                txtRandUpMin.Text = settings.MinRandUp;
+                txtRandUpMax.Text = settings.MaxRandUp;
+                txtRandDownMin.Text = settings.MinRandDown;
+                txtRandDownMax.Text = settings.MaxRandDown;
 
                 // Custom values
-                if (chkNewValues.Checked == false)
+                if (!chkNewValues.Checked)
                 {
-                    customKey.Text = (string)reg.GetValue("CustomKey", customKey.Text);
-                    customPeerID.Text = (string)reg.GetValue("CustomPeerID", customPeerID.Text);
-                    lblGenStatus.Text = "Generation status: " + "using last saved values";
+                    customKey.Text = settings.CustomKey;
+                    customPeerID.Text = settings.CustomPeerID;
+                    lblGenStatus.Text = "Generation status: using last saved values";
                 }
                 else
                 {
                     SetCustomValues();
                 }
 
-                customPort.Text = (string)reg.GetValue("CustomPort", customPort.Text);
-                customPeersNum.Text = (string)reg.GetValue("CustomPeers", customPeersNum.Text);
+                customPort.Text = settings.CustomPort;
+                customPeersNum.Text = settings.CustomPeers;
 
-                // Radnom value on next
-                checkRandomUpload.Checked = ItoB((int)reg.GetValue("GetRandUpNext", BtoI(checkRandomUpload.Checked)));
-                checkRandomDownload.Checked = ItoB((int)reg.GetValue("GetRandDownNext", BtoI(checkRandomDownload.Checked)));
-                RandomUploadFrom.Text = (string)reg.GetValue("MinRandUpNext", RandomUploadFrom.Text);
-                RandomUploadTo.Text = (string)reg.GetValue("MaxRandUpNext", RandomUploadTo.Text);
-                RandomDownloadFrom.Text = (string)reg.GetValue("MinRandDownNext", RandomDownloadFrom.Text);
-                RandomDownloadTo.Text = (string)reg.GetValue("MaxRandDownNext", RandomDownloadTo.Text);
+                // Random on next update
+                checkRandomUpload.Checked = settings.RandomUploadNext;
+                checkRandomDownload.Checked = settings.RandomDownloadNext;
+                RandomUploadFrom.Text = settings.MinRandUpNext;
+                RandomUploadTo.Text = settings.MaxRandUpNext;
+                RandomDownloadFrom.Text = settings.MinRandDownNext;
+                RandomDownloadTo.Text = settings.MaxRandDownNext;
 
-                // Stop after...
-                cmbStopAfter.SelectedItem = reg.GetValue("StopWhen", "Never");
-                txtStopValue.Text = (string)reg.GetValue("StopAfter", txtStopValue.Text);
+                // Stop after
+                cmbStopAfter.SelectedItem = settings.StopWhen;
+                txtStopValue.Text = settings.StopAfter;
 
                 // Proxy
-                comboProxyType.SelectedItem = reg.GetValue("ProxyType", comboProxyType.SelectedItem);
-                textProxyHost.Text = (string)reg.GetValue("ProxyAdress", textProxyHost.Text);
-                textProxyUser.Text = (string)reg.GetValue("ProxyUser", textProxyUser.Text);
-                textProxyPass.Text = (string)reg.GetValue("ProxyPass", textProxyPass.Text);
-                textProxyPort.Text = (string)reg.GetValue("ProxyPort", textProxyPort.Text);
-                checkIgnoreFailureReason.Checked = ItoB((int)reg.GetValue("IgnoreFailureReason", BtoI(checkIgnoreFailureReason.Checked)));
+                comboProxyType.SelectedItem = settings.ProxyType;
+                textProxyHost.Text = settings.ProxyHost;
+                textProxyUser.Text = settings.ProxyUser;
+                textProxyPass.Text = settings.ProxyPass;
+                textProxyPort.Text = settings.ProxyPort;
+                checkIgnoreFailureReason.Checked = settings.IgnoreFailureReason;
             }
             catch (Exception e)
             {
                 AddLogLine("Error in ReadSettings(): " + e.Message);
             }
-        }
-
-        internal static int BtoI(bool b)
-        {
-            if (b) return 1;
-            else return 0;
-        }
-
-        internal static bool ItoB(int param)
-        {
-            if (param == 0) return false;
-            if (param == 1) return true;
-            return true;
         }
 
         #endregion

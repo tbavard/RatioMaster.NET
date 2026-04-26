@@ -5,7 +5,6 @@ namespace RatioMaster_source
     using System.IO;
     using System.Windows.Forms;
     using System.Xml;
-    using Microsoft.Win32;
 
     public partial class MainForm : Form
     {
@@ -75,6 +74,8 @@ namespace RatioMaster_source
             }
         }
 
+        private bool forceExit;
+
         private void Exit()
         {
             if (GetCurrentRM() is RM current) SaveSettings(current);
@@ -83,8 +84,8 @@ namespace RatioMaster_source
                 if (tabb.Controls[0] is RM rm) rm.StopButton_Click(null, null);
             }
 
+            forceExit = true;
             Application.Exit();
-            Process.GetCurrentProcess().Kill();
         }
 
         private RM GetCurrentRM() => tab.SelectedTab?.Controls[0] as RM;
@@ -213,82 +214,76 @@ namespace RatioMaster_source
 
         private void LoadSettings()
         {
-            using var reg = Registry.CurrentUser.OpenSubKey(@"Software\RatioMaster.NET", true);
-            if (reg == null)
-            {
-                Registry.CurrentUser.CreateSubKey(@"Software\RatioMaster.NET")?.Dispose();
-                return;
-            }
-
-            try
-            {
-                checkShowTrayBaloon.Checked = ItoB((int)reg.GetValue("BallonTip", 0));
-                chkMinimize.Checked = ItoB((int)reg.GetValue("MinimizeToTray", 1));
-                closeToTrayToolStripMenuItem.Checked = ItoB((int)reg.GetValue("CloseToTray", 1));
-            }
-            catch { }
+            var settings = SettingsManager.Load();
+            checkShowTrayBaloon.Checked = settings.BalloonTip;
+            chkMinimize.Checked = settings.MinimizeToTray;
+            closeToTrayToolStripMenuItem.Checked = settings.CloseToTray;
         }
 
         private void SaveSettings(RM rmData)
         {
             try
             {
-                using var reg = Registry.CurrentUser.OpenSubKey(@"Software\RatioMaster.NET", true)
-                    ?? Registry.CurrentUser.CreateSubKey(@"Software\RatioMaster.NET");
+                var settings = new AppSettings
+                {
+                    Version = VersionChecker.PublicVersion,
+                    NewValues = rmData.chkNewValues.Checked,
+                    BalloonTip = checkShowTrayBaloon.Checked,
+                    MinimizeToTray = chkMinimize.Checked,
+                    CloseToTray = closeToTrayToolStripMenuItem.Checked,
+                    Client = rmData.cmbClient.SelectedItem?.ToString() ?? "uTorrent",
+                    ClientVersion = rmData.cmbVersion.SelectedItem?.ToString() ?? "3.3.2",
+                    UploadRate = rmData.uploadRate.Text,
+                    DownloadRate = rmData.downloadRate.Text,
+                    Interval = rmData.interval.Text,
+                    FileSize = rmData.fileSize.Text,
+                    Directory = rmData.DefaultDirectory,
+                    TCPListener = rmData.checkTCPListen.Checked,
+                    ScrapeInfo = rmData.checkRequestScrap.Checked,
+                    EnableLog = rmData.checkLogEnabled.Checked,
 
-                reg.SetValue("Version", VersionChecker.PublicVersion, RegistryValueKind.String);
-                reg.SetValue("NewValues", BtoI(rmData.chkNewValues.Checked), RegistryValueKind.DWord);
-                reg.SetValue("BallonTip", BtoI(checkShowTrayBaloon.Checked), RegistryValueKind.DWord);
-                reg.SetValue("MinimizeToTray", BtoI(chkMinimize.Checked), RegistryValueKind.DWord);
-                reg.SetValue("CloseToTray", BtoI(closeToTrayToolStripMenuItem.Checked), RegistryValueKind.DWord);
-                reg.SetValue("Client", rmData.cmbClient.SelectedItem, RegistryValueKind.String);
-                reg.SetValue("ClientVersion", rmData.cmbVersion.SelectedItem, RegistryValueKind.String);
-                reg.SetValue("UploadRate", rmData.uploadRate.Text, RegistryValueKind.String);
-                reg.SetValue("DownloadRate", rmData.downloadRate.Text, RegistryValueKind.String);
-                reg.SetValue("Interval", rmData.interval.Text, RegistryValueKind.String);
-                reg.SetValue("fileSize", rmData.fileSize.Text, RegistryValueKind.String);
-                reg.SetValue("Directory", rmData.DefaultDirectory, RegistryValueKind.String);
-                reg.SetValue("TCPlistener", BtoI(rmData.checkTCPListen.Checked), RegistryValueKind.DWord);
-                reg.SetValue("ScrapeInfo", BtoI(rmData.checkRequestScrap.Checked), RegistryValueKind.DWord);
-                reg.SetValue("EnableLog", BtoI(rmData.checkLogEnabled.Checked), RegistryValueKind.DWord);
+                    // Random values
+                    RandomUpload = rmData.chkRandUP.Checked,
+                    RandomDownload = rmData.chkRandDown.Checked,
+                    MinRandUp = rmData.txtRandUpMin.Text,
+                    MaxRandUp = rmData.txtRandUpMax.Text,
+                    MinRandDown = rmData.txtRandDownMin.Text,
+                    MaxRandDown = rmData.txtRandDownMax.Text,
 
-                // Random values
-                reg.SetValue("GetRandUp", BtoI(rmData.chkRandUP.Checked), RegistryValueKind.DWord);
-                reg.SetValue("GetRandDown", BtoI(rmData.chkRandDown.Checked), RegistryValueKind.DWord);
-                reg.SetValue("MinRandUp", rmData.txtRandUpMin.Text, RegistryValueKind.String);
-                reg.SetValue("MaxRandUp", rmData.txtRandUpMax.Text, RegistryValueKind.String);
-                reg.SetValue("MinRandDown", rmData.txtRandDownMin.Text, RegistryValueKind.String);
-                reg.SetValue("MaxRandDown", rmData.txtRandDownMax.Text, RegistryValueKind.String);
+                    // Custom values
+                    CustomKey = rmData.customKey.Text,
+                    CustomPeerID = rmData.customPeerID.Text,
+                    CustomPeers = rmData.customPeersNum.Text,
+                    CustomPort = rmData.customPort.Text,
 
-                // Custom values
-                reg.SetValue("CustomKey", rmData.customKey.Text, RegistryValueKind.String);
-                reg.SetValue("CustomPeerID", rmData.customPeerID.Text, RegistryValueKind.String);
-                reg.SetValue("CustomPeers", rmData.customPeersNum.Text, RegistryValueKind.String);
-                reg.SetValue("CustomPort", rmData.customPort.Text, RegistryValueKind.String);
+                    // Stop after
+                    StopWhen = rmData.cmbStopAfter.SelectedItem?.ToString() ?? "Never",
+                    StopAfter = rmData.txtStopValue.Text,
 
-                // Stop after
-                reg.SetValue("StopWhen", rmData.cmbStopAfter.SelectedItem, RegistryValueKind.String);
-                reg.SetValue("StopAfter", rmData.txtStopValue.Text, RegistryValueKind.String);
+                    // Proxy
+                    ProxyType = rmData.comboProxyType.SelectedItem?.ToString() ?? "None",
+                    ProxyHost = rmData.textProxyHost.Text,
+                    ProxyUser = rmData.textProxyUser.Text,
+                    ProxyPass = rmData.textProxyPass.Text,
+                    ProxyPort = rmData.textProxyPort.Text,
 
-                // Proxy
-                reg.SetValue("ProxyType", rmData.comboProxyType.SelectedItem, RegistryValueKind.String);
-                reg.SetValue("ProxyAdress", rmData.textProxyHost.Text, RegistryValueKind.String);
-                reg.SetValue("ProxyUser", rmData.textProxyUser.Text, RegistryValueKind.String);
-                reg.SetValue("ProxyPass", rmData.textProxyPass.Text, RegistryValueKind.String);
-                reg.SetValue("ProxyPort", rmData.textProxyPort.Text, RegistryValueKind.String);
+                    // Random on next update
+                    RandomUploadNext = rmData.checkRandomUpload.Checked,
+                    RandomDownloadNext = rmData.checkRandomDownload.Checked,
+                    MinRandUpNext = rmData.RandomUploadFrom.Text,
+                    MaxRandUpNext = rmData.RandomUploadTo.Text,
+                    MinRandDownNext = rmData.RandomDownloadFrom.Text,
+                    MaxRandDownNext = rmData.RandomDownloadTo.Text,
 
-                // Random value on next update
-                reg.SetValue("GetRandUpNext", BtoI(rmData.checkRandomUpload.Checked), RegistryValueKind.DWord);
-                reg.SetValue("GetRandDownNext", BtoI(rmData.checkRandomDownload.Checked), RegistryValueKind.DWord);
-                reg.SetValue("MinRandUpNext", rmData.RandomUploadFrom.Text, RegistryValueKind.String);
-                reg.SetValue("MaxRandUpNext", rmData.RandomUploadTo.Text, RegistryValueKind.String);
-                reg.SetValue("MinRandDownNext", rmData.RandomDownloadFrom.Text, RegistryValueKind.String);
-                reg.SetValue("MaxRandDownNext", rmData.RandomDownloadTo.Text, RegistryValueKind.String);
-                reg.SetValue("IgnoreFailureReason", BtoI(rmData.checkIgnoreFailureReason.Checked), RegistryValueKind.DWord);
+                    IgnoreFailureReason = rmData.checkIgnoreFailureReason.Checked,
+                    Enable24HFormat = _24h_format_enabled,
+                };
+
+                SettingsManager.Save(settings);
             }
             catch (Exception e)
             {
-                Log += $"Error in SetSettings(): {e.Message}\n";
+                Log += $"Error in SaveSettings(): {e.Message}\n";
             }
         }
 
@@ -298,20 +293,12 @@ namespace RatioMaster_source
         internal static int ParseValidInt(string str, int defVal)
             => int.TryParse(str, out var result) ? result : defVal;
 
-        internal static int BtoI(bool b) => b ? 1 : 0;
-
-        internal static bool ItoB(int param) => param != 0;
-
         internal void MainForm_FormClosing(object sender, FormClosingEventArgs e)
         {
-            if (closeToTrayToolStripMenuItem.Checked && chkMinimize.Checked)
-            {
-                e.Cancel = true;
-                WindowState = FormWindowState.Minimized;
-                Hide();
-                trayIcon.Visible = true;
-            }
-            else Exit();
+            if (forceExit) return;
+
+            // Always exit when user clicks X — save settings and shut down
+            Exit();
         }
 
         internal void aboutToolStripMenuItem1_Click(object sender, EventArgs e)
