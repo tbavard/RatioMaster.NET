@@ -288,9 +288,9 @@ namespace RatioMaster_source
         public MagneticPanel()
         {
             this.marker = PanelMarkerStyle.Arrow;
-            this.captionStartColor = Color.SaddleBrown;
-            this.captionEndColor = Color.AntiqueWhite;
-            this.captionForeColor = Color.White;
+            this.captionStartColor = SystemColors.ControlDarkDark;
+            this.captionEndColor = SystemColors.Highlight;
+            this.captionForeColor = SystemColors.HighlightText;
         }
 
         private void DisposeGraphics()
@@ -501,17 +501,17 @@ namespace RatioMaster_source
 
         public bool ShouldSerializeCaptionEndColor()
         {
-            return (this.captionEndColor != Color.AntiqueWhite);
+            return (this.captionEndColor != SystemColors.Highlight);
         }
 
         public bool ShouldSerializeCaptionForeColor()
         {
-            return (this.captionForeColor != Color.White);
+            return (this.captionForeColor != SystemColors.HighlightText);
         }
 
         public bool ShouldSerializeCaptionStartColor()
         {
-            return (this.captionStartColor != Color.SaddleBrown);
+            return (this.captionStartColor != SystemColors.ControlDarkDark);
         }
 
 

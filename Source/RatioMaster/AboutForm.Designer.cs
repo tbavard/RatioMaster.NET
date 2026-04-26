@@ -45,7 +45,6 @@ namespace RatioMaster_source
             // lblProgramName
             // 
             this.lblProgramName.AutoSize = true;
-            this.lblProgramName.Font = new System.Drawing.Font("Microsoft Sans Serif", 28F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.lblProgramName.Location = new System.Drawing.Point(71, 27);
             this.lblProgramName.Name = "lblProgramName";
             this.lblProgramName.Size = new System.Drawing.Size(327, 44);
@@ -73,7 +72,6 @@ namespace RatioMaster_source
             // 
             this.linkGitHub.AutoSize = true;
             this.linkGitHub.Cursor = System.Windows.Forms.Cursors.Help;
-            this.linkGitHub.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.linkGitHub.Location = new System.Drawing.Point(272, 44);
             this.linkGitHub.Name = "linkGitHub";
             this.linkGitHub.Size = new System.Drawing.Size(104, 13);
@@ -85,7 +83,6 @@ namespace RatioMaster_source
             // lblGitHubAdress
             // 
             this.lblGitHubAdress.AutoSize = true;
-            this.lblGitHubAdress.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.lblGitHubAdress.Location = new System.Drawing.Point(221, 44);
             this.lblGitHubAdress.Name = "lblGitHubAdress";
             this.lblGitHubAdress.Size = new System.Drawing.Size(50, 13);
@@ -117,7 +114,6 @@ namespace RatioMaster_source
             // 
             this.linkEMail.AutoSize = true;
             this.linkEMail.Cursor = System.Windows.Forms.Cursors.Help;
-            this.linkEMail.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.linkEMail.Location = new System.Drawing.Point(50, 44);
             this.linkEMail.Name = "linkEMail";
             this.linkEMail.Size = new System.Drawing.Size(110, 13);
@@ -160,7 +156,6 @@ namespace RatioMaster_source
             // 
             this.button1.Cursor = System.Windows.Forms.Cursors.Hand;
             this.button1.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.button1.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.button1.Location = new System.Drawing.Point(12, 169);
             this.button1.Name = "button1";
             this.button1.Size = new System.Drawing.Size(443, 27);

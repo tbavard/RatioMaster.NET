@@ -350,7 +350,6 @@
             // jOINToOurForumPleaseToolStripMenuItem
             // 
             this.jOINToOurForumPleaseToolStripMenuItem.Alignment = System.Windows.Forms.ToolStripItemAlignment.Right;
-            this.jOINToOurForumPleaseToolStripMenuItem.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold);
             this.jOINToOurForumPleaseToolStripMenuItem.Name = "jOINToOurForumPleaseToolStripMenuItem";
             this.jOINToOurForumPleaseToolStripMenuItem.Size = new System.Drawing.Size(161, 20);
             this.jOINToOurForumPleaseToolStripMenuItem.Text = "We need your donation :)";
@@ -358,7 +357,6 @@
             // 
             // exitToolStripMenuItem
             // 
-            this.exitToolStripMenuItem.Font = new System.Drawing.Font("Tahoma", 8.25F);
             this.exitToolStripMenuItem.Name = "exitToolStripMenuItem";
             this.exitToolStripMenuItem.Size = new System.Drawing.Size(37, 20);
             this.exitToolStripMenuItem.Text = "Exit";
@@ -444,54 +442,50 @@
             // 
             // tab
             // 
-            this.tab.Location = new System.Drawing.Point(0, 23);
+            this.tab.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tab.Name = "tab";
             this.tab.SelectedIndex = 0;
-            this.tab.Size = new System.Drawing.Size(969, 463);
             this.tab.TabIndex = 1;
             this.tab.SelectedIndexChanged += new System.EventHandler(this.tab_TabIndexChanged);
             // 
             // lblCurrentVersion
             // 
-            this.lblCurrentVersion.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold);
+            this.lblCurrentVersion.Font = new System.Drawing.Font(this.Font.FontFamily, this.Font.Size, System.Drawing.FontStyle.Bold);
             this.lblCurrentVersion.Name = "lblCurrentVersion";
             this.lblCurrentVersion.Size = new System.Drawing.Size(52, 17);
             this.lblCurrentVersion.Text = "Version:";
             // 
             // txtVersion
             // 
-            this.txtVersion.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold);
-            this.txtVersion.ForeColor = System.Drawing.Color.Olive;
+            this.txtVersion.Font = new System.Drawing.Font(this.Font.FontFamily, this.Font.Size, System.Drawing.FontStyle.Bold);
             this.txtVersion.Name = "txtVersion";
             this.txtVersion.Size = new System.Drawing.Size(36, 17);
             this.txtVersion.Text = "error";
             // 
             // lblLocalVersion
             // 
-            this.lblLocalVersion.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold);
+            this.lblLocalVersion.Font = new System.Drawing.Font(this.Font.FontFamily, this.Font.Size, System.Drawing.FontStyle.Bold);
             this.lblLocalVersion.Name = "lblLocalVersion";
             this.lblLocalVersion.Size = new System.Drawing.Size(39, 17);
             this.lblLocalVersion.Text = "Local:";
             // 
             // txtLocal
             // 
-            this.txtLocal.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold);
-            this.txtLocal.ForeColor = System.Drawing.Color.Olive;
+            this.txtLocal.Font = new System.Drawing.Font(this.Font.FontFamily, this.Font.Size, System.Drawing.FontStyle.Bold);
             this.txtLocal.Name = "txtLocal";
             this.txtLocal.Size = new System.Drawing.Size(36, 17);
             this.txtLocal.Text = "error";
             // 
             // lblRemoteVersion
             // 
-            this.lblRemoteVersion.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold);
+            this.lblRemoteVersion.Font = new System.Drawing.Font(this.Font.FontFamily, this.Font.Size, System.Drawing.FontStyle.Bold);
             this.lblRemoteVersion.Name = "lblRemoteVersion";
             this.lblRemoteVersion.Size = new System.Drawing.Size(55, 17);
             this.lblRemoteVersion.Text = "Remote:";
             // 
             // txtRemote
             // 
-            this.txtRemote.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold);
-            this.txtRemote.ForeColor = System.Drawing.Color.Olive;
+            this.txtRemote.Font = new System.Drawing.Font(this.Font.FontFamily, this.Font.Size, System.Drawing.FontStyle.Bold);
             this.txtRemote.Name = "txtRemote";
             this.txtRemote.Size = new System.Drawing.Size(36, 17);
             this.txtRemote.Text = "error";
@@ -520,54 +514,49 @@
             // 
             // toolStripStatusLabel1
             // 
-            this.toolStripStatusLabel1.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold);
+            this.toolStripStatusLabel1.Font = new System.Drawing.Font(this.Font.FontFamily, this.Font.Size, System.Drawing.FontStyle.Bold);
             this.toolStripStatusLabel1.Name = "toolStripStatusLabel1";
             this.toolStripStatusLabel1.Size = new System.Drawing.Size(84, 17);
             this.toolStripStatusLabel1.Text = "Release date:";
             // 
             // txtReleaseDate
             // 
-            this.txtReleaseDate.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold);
-            this.txtReleaseDate.ForeColor = System.Drawing.Color.Red;
+            this.txtReleaseDate.Font = new System.Drawing.Font(this.Font.FontFamily, this.Font.Size, System.Drawing.FontStyle.Bold);
             this.txtReleaseDate.Name = "txtReleaseDate";
             this.txtReleaseDate.Size = new System.Drawing.Size(36, 17);
             this.txtReleaseDate.Text = "error";
             // 
             // toolStripStatusLabel2
             // 
-            this.toolStripStatusLabel2.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold);
-            this.toolStripStatusLabel2.ForeColor = System.Drawing.Color.Blue;
+            this.toolStripStatusLabel2.Font = new System.Drawing.Font(this.Font.FontFamily, this.Font.Size, System.Drawing.FontStyle.Bold);
             this.toolStripStatusLabel2.Name = "toolStripStatusLabel2";
             this.toolStripStatusLabel2.Size = new System.Drawing.Size(82, 17);
             this.toolStripStatusLabel2.Text = "Tabs opened:";
             // 
             // lblTabs
             // 
-            this.lblTabs.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold);
-            this.lblTabs.ForeColor = System.Drawing.Color.Teal;
+            this.lblTabs.Font = new System.Drawing.Font(this.Font.FontFamily, this.Font.Size, System.Drawing.FontStyle.Bold);
             this.lblTabs.Name = "lblTabs";
             this.lblTabs.Size = new System.Drawing.Size(14, 17);
             this.lblTabs.Text = "0";
             // 
             // toolStripStatusLabel4
             // 
-            this.toolStripStatusLabel4.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold);
-            this.toolStripStatusLabel4.ForeColor = System.Drawing.Color.Blue;
+            this.toolStripStatusLabel4.Font = new System.Drawing.Font(this.Font.FontFamily, this.Font.Size, System.Drawing.FontStyle.Bold);
             this.toolStripStatusLabel4.Name = "toolStripStatusLabel4";
             this.toolStripStatusLabel4.Size = new System.Drawing.Size(54, 17);
             this.toolStripStatusLabel4.Text = "Local IP:";
             // 
             // lblIp
             // 
-            this.lblIp.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold);
-            this.lblIp.ForeColor = System.Drawing.Color.Teal;
+            this.lblIp.Font = new System.Drawing.Font(this.Font.FontFamily, this.Font.Size, System.Drawing.FontStyle.Bold);
             this.lblIp.Name = "lblIp";
             this.lblIp.Size = new System.Drawing.Size(58, 17);
             this.lblIp.Text = "127.0.0.1";
             // 
             // lblCodedBy
             // 
-            this.lblCodedBy.Font = new System.Drawing.Font("Arial", 8.25F, System.Drawing.FontStyle.Bold);
+            this.lblCodedBy.Font = new System.Drawing.Font(this.Font.FontFamily, this.Font.Size, System.Drawing.FontStyle.Bold);
             this.lblCodedBy.Name = "lblCodedBy";
             this.lblCodedBy.Size = new System.Drawing.Size(362, 17);
             this.lblCodedBy.Spring = true;
@@ -591,14 +580,11 @@
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(959, 500);
+            this.Controls.Add(this.tab);
             this.Controls.Add(this.Status);
             this.Controls.Add(this.menu);
-            this.Controls.Add(this.tab);
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
-            this.IsMdiContainer = true;
             this.MainMenuStrip = this.menu;
-            this.MaximizeBox = false;
-            this.MaximumSize = new System.Drawing.Size(975, 539);
             this.MinimumSize = new System.Drawing.Size(975, 539);
             this.Name = "MainForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;

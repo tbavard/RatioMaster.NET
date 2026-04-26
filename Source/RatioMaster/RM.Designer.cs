@@ -145,16 +145,14 @@ namespace RatioMaster_source
             // 
             // btnDefault
             // 
-            this.btnDefault.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.btnDefault.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnDefault.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnDefault.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.btnDefault.Location = new System.Drawing.Point(353, 378);
             this.btnDefault.Name = "btnDefault";
             this.btnDefault.Size = new System.Drawing.Size(120, 34);
             this.btnDefault.TabIndex = 11;
             this.btnDefault.Text = "Set default values";
-            this.btnDefault.UseVisualStyleBackColor = false;
+            this.btnDefault.UseVisualStyleBackColor = true;
             this.btnDefault.Click += new System.EventHandler(this.btnDefault_Click);
             // 
             // txtRemTime
@@ -194,7 +192,6 @@ namespace RatioMaster_source
             // 
             // info
             // 
-            this.info.BackColor = System.Drawing.SystemColors.Control;
             this.info.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.lblUpdateIn,
             this.timerValue,
@@ -288,56 +285,47 @@ namespace RatioMaster_source
             // 
             // manualUpdateButton
             // 
-            this.manualUpdateButton.BackColor = System.Drawing.SystemColors.Control;
             this.manualUpdateButton.Cursor = System.Windows.Forms.Cursors.Hand;
             this.manualUpdateButton.Enabled = false;
             this.manualUpdateButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.manualUpdateButton.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.manualUpdateButton.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(0)))), ((int)(((byte)(64)))));
             this.manualUpdateButton.Location = new System.Drawing.Point(237, 378);
             this.manualUpdateButton.Name = "manualUpdateButton";
             this.manualUpdateButton.Size = new System.Drawing.Size(110, 34);
             this.manualUpdateButton.TabIndex = 10;
             this.manualUpdateButton.Text = "Manual Update";
-            this.manualUpdateButton.UseVisualStyleBackColor = false;
+            this.manualUpdateButton.UseVisualStyleBackColor = true;
             this.manualUpdateButton.Click += new System.EventHandler(this.manualUpdateButton_Click);
             // 
             // StartButton
             // 
-            this.StartButton.BackColor = System.Drawing.Color.Silver;
             this.StartButton.Cursor = System.Windows.Forms.Cursors.Hand;
             this.StartButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.StartButton.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.StartButton.ForeColor = System.Drawing.Color.Blue;
             this.StartButton.Location = new System.Drawing.Point(5, 378);
             this.StartButton.Name = "StartButton";
             this.StartButton.Size = new System.Drawing.Size(110, 34);
             this.StartButton.TabIndex = 8;
             this.StartButton.Text = "START";
-            this.StartButton.UseVisualStyleBackColor = false;
+            this.StartButton.UseVisualStyleBackColor = true;
             this.StartButton.Click += new System.EventHandler(this.StartButton_Click);
             // 
             // StopButton
             // 
-            this.StopButton.BackColor = System.Drawing.SystemColors.Control;
             this.StopButton.Cursor = System.Windows.Forms.Cursors.Hand;
             this.StopButton.Enabled = false;
             this.StopButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.StopButton.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.StopButton.ForeColor = System.Drawing.Color.Red;
             this.StopButton.Location = new System.Drawing.Point(121, 378);
             this.StopButton.Name = "StopButton";
             this.StopButton.Size = new System.Drawing.Size(110, 34);
             this.StopButton.TabIndex = 9;
             this.StopButton.Text = "STOP";
-            this.StopButton.UseVisualStyleBackColor = false;
+            this.StopButton.UseVisualStyleBackColor = true;
             this.StopButton.Click += new System.EventHandler(this.StopButton_Click);
             // 
             // magneticPanel9
             // 
             this.magneticPanel9.BevelStyle = RatioMaster_source.BevelStyles.Flat;
-            this.magneticPanel9.CaptionEndColor = System.Drawing.Color.Red;
-            this.magneticPanel9.CaptionStartColor = System.Drawing.Color.Black;
+            this.magneticPanel9.CaptionEndColor = System.Drawing.SystemColors.Highlight;
+            this.magneticPanel9.CaptionStartColor = System.Drawing.SystemColors.ControlDarkDark;
             this.magneticPanel9.Controls.Add(this.RandomDownloadTo);
             this.magneticPanel9.Controls.Add(this.RandomDownloadFrom);
             this.magneticPanel9.Controls.Add(this.checkRandomUpload);
@@ -358,7 +346,6 @@ namespace RatioMaster_source
             // 
             // RandomDownloadTo
             // 
-            this.RandomDownloadTo.BackColor = System.Drawing.Color.White;
             this.RandomDownloadTo.Location = new System.Drawing.Point(417, 28);
             this.RandomDownloadTo.Name = "RandomDownloadTo";
             this.RandomDownloadTo.Size = new System.Drawing.Size(37, 20);
@@ -367,7 +354,6 @@ namespace RatioMaster_source
             // 
             // RandomDownloadFrom
             // 
-            this.RandomDownloadFrom.BackColor = System.Drawing.Color.White;
             this.RandomDownloadFrom.Location = new System.Drawing.Point(338, 28);
             this.RandomDownloadFrom.Name = "RandomDownloadFrom";
             this.RandomDownloadFrom.Size = new System.Drawing.Size(37, 20);
@@ -407,7 +393,6 @@ namespace RatioMaster_source
             // 
             // RandomUploadTo
             // 
-            this.RandomUploadTo.BackColor = System.Drawing.Color.White;
             this.RandomUploadTo.Location = new System.Drawing.Point(182, 28);
             this.RandomUploadTo.Name = "RandomUploadTo";
             this.RandomUploadTo.Size = new System.Drawing.Size(37, 20);
@@ -434,7 +419,6 @@ namespace RatioMaster_source
             // 
             // RandomUploadFrom
             // 
-            this.RandomUploadFrom.BackColor = System.Drawing.Color.White;
             this.RandomUploadFrom.Location = new System.Drawing.Point(103, 28);
             this.RandomUploadFrom.Name = "RandomUploadFrom";
             this.RandomUploadFrom.Size = new System.Drawing.Size(37, 20);
@@ -453,8 +437,8 @@ namespace RatioMaster_source
             // magneticPanel8
             // 
             this.magneticPanel8.BevelStyle = RatioMaster_source.BevelStyles.Flat;
-            this.magneticPanel8.CaptionEndColor = System.Drawing.Color.Red;
-            this.magneticPanel8.CaptionStartColor = System.Drawing.Color.Black;
+            this.magneticPanel8.CaptionEndColor = System.Drawing.SystemColors.Highlight;
+            this.magneticPanel8.CaptionStartColor = System.Drawing.SystemColors.ControlDarkDark;
             this.magneticPanel8.Controls.Add(this.logWindow);
             this.magneticPanel8.Controls.Add(this.checkLogEnabled);
             this.magneticPanel8.Controls.Add(this.clearLogButton);
@@ -469,8 +453,8 @@ namespace RatioMaster_source
             // 
             // logWindow
             // 
-            this.logWindow.BackColor = System.Drawing.Color.Black;
-            this.logWindow.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(224)))), ((int)(((byte)(224)))));
+            this.logWindow.BackColor = System.Drawing.Color.FromArgb(30, 30, 30);
+            this.logWindow.ForeColor = System.Drawing.Color.FromArgb(220, 220, 220);
             this.logWindow.Location = new System.Drawing.Point(3, 45);
             this.logWindow.Name = "logWindow";
             this.logWindow.ReadOnly = true;
@@ -493,38 +477,33 @@ namespace RatioMaster_source
             // 
             // clearLogButton
             // 
-            this.clearLogButton.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(224)))), ((int)(((byte)(224)))));
             this.clearLogButton.Cursor = System.Windows.Forms.Cursors.Hand;
             this.clearLogButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.clearLogButton.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.clearLogButton.ForeColor = System.Drawing.Color.Blue;
             this.clearLogButton.Location = new System.Drawing.Point(296, 19);
             this.clearLogButton.Name = "clearLogButton";
             this.clearLogButton.Size = new System.Drawing.Size(85, 24);
             this.clearLogButton.TabIndex = 2;
             this.clearLogButton.Text = "Clear Log";
-            this.clearLogButton.UseVisualStyleBackColor = false;
+            this.clearLogButton.UseVisualStyleBackColor = true;
             this.clearLogButton.Click += new System.EventHandler(this.clearLogButton_Click);
             // 
             // btnSaveLog
             // 
-            this.btnSaveLog.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(224)))), ((int)(((byte)(224)))));
             this.btnSaveLog.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnSaveLog.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnSaveLog.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.btnSaveLog.Location = new System.Drawing.Point(387, 19);
             this.btnSaveLog.Name = "btnSaveLog";
             this.btnSaveLog.Size = new System.Drawing.Size(82, 24);
             this.btnSaveLog.TabIndex = 1;
             this.btnSaveLog.Text = "Save Log";
-            this.btnSaveLog.UseVisualStyleBackColor = false;
+            this.btnSaveLog.UseVisualStyleBackColor = true;
             this.btnSaveLog.Click += new System.EventHandler(this.btnSaveLog_Click);
             // 
             // magneticPanel7
             // 
             this.magneticPanel7.BevelStyle = RatioMaster_source.BevelStyles.Flat;
-            this.magneticPanel7.CaptionEndColor = System.Drawing.Color.Red;
-            this.magneticPanel7.CaptionStartColor = System.Drawing.Color.Black;
+            this.magneticPanel7.CaptionEndColor = System.Drawing.SystemColors.Highlight;
+            this.magneticPanel7.CaptionStartColor = System.Drawing.SystemColors.ControlDarkDark;
             this.magneticPanel7.Controls.Add(this.customPeersNum);
             this.magneticPanel7.Controls.Add(this.lblcustomPeersNum);
             this.magneticPanel7.Controls.Add(this.lblGenStatus);
@@ -572,7 +551,6 @@ namespace RatioMaster_source
             // 
             // customPort
             // 
-            this.customPort.BackColor = System.Drawing.Color.White;
             this.customPort.Location = new System.Drawing.Point(270, 21);
             this.customPort.Name = "customPort";
             this.customPort.Size = new System.Drawing.Size(49, 20);
@@ -611,7 +589,6 @@ namespace RatioMaster_source
             // 
             // customPeerID
             // 
-            this.customPeerID.BackColor = System.Drawing.Color.White;
             this.customPeerID.Location = new System.Drawing.Point(66, 45);
             this.customPeerID.Name = "customPeerID";
             this.customPeerID.Size = new System.Drawing.Size(404, 20);
@@ -619,7 +596,6 @@ namespace RatioMaster_source
             // 
             // customKey
             // 
-            this.customKey.BackColor = System.Drawing.Color.White;
             this.customKey.Location = new System.Drawing.Point(66, 21);
             this.customKey.Name = "customKey";
             this.customKey.Size = new System.Drawing.Size(163, 20);
@@ -637,8 +613,8 @@ namespace RatioMaster_source
             // magneticPanel6
             // 
             this.magneticPanel6.BevelStyle = RatioMaster_source.BevelStyles.Flat;
-            this.magneticPanel6.CaptionEndColor = System.Drawing.Color.Red;
-            this.magneticPanel6.CaptionStartColor = System.Drawing.Color.Black;
+            this.magneticPanel6.CaptionEndColor = System.Drawing.SystemColors.Highlight;
+            this.magneticPanel6.CaptionStartColor = System.Drawing.SystemColors.ControlDarkDark;
             this.magneticPanel6.Controls.Add(this.lblStopAfter);
             this.magneticPanel6.Controls.Add(this.cmbStopAfter);
             this.magneticPanel6.Controls.Add(this.txtStopValue);
@@ -688,7 +664,6 @@ namespace RatioMaster_source
             // 
             // txtStopValue
             // 
-            this.txtStopValue.BackColor = System.Drawing.Color.White;
             this.txtStopValue.Location = new System.Drawing.Point(331, 45);
             this.txtStopValue.Name = "txtStopValue";
             this.txtStopValue.Size = new System.Drawing.Size(59, 20);
@@ -716,7 +691,6 @@ namespace RatioMaster_source
             // 
             // fileSize
             // 
-            this.fileSize.BackColor = System.Drawing.Color.White;
             this.fileSize.Location = new System.Drawing.Point(75, 45);
             this.fileSize.MaxLength = 5;
             this.fileSize.Name = "fileSize";
@@ -727,7 +701,6 @@ namespace RatioMaster_source
             // 
             // cmbVersion
             // 
-            this.cmbVersion.BackColor = System.Drawing.Color.White;
             this.cmbVersion.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbVersion.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.cmbVersion.FormattingEnabled = true;
@@ -748,7 +721,6 @@ namespace RatioMaster_source
             // 
             // cmbClient
             // 
-            this.cmbClient.BackColor = System.Drawing.Color.White;
             this.cmbClient.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbClient.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.cmbClient.FormattingEnabled = true;
@@ -761,7 +733,6 @@ namespace RatioMaster_source
             // 
             // interval
             // 
-            this.interval.BackColor = System.Drawing.Color.White;
             this.interval.Location = new System.Drawing.Point(106, 21);
             this.interval.Name = "interval";
             this.interval.Size = new System.Drawing.Size(43, 20);
@@ -780,8 +751,8 @@ namespace RatioMaster_source
             // magneticPanel5
             // 
             this.magneticPanel5.BevelStyle = RatioMaster_source.BevelStyles.Flat;
-            this.magneticPanel5.CaptionEndColor = System.Drawing.Color.Red;
-            this.magneticPanel5.CaptionStartColor = System.Drawing.Color.Black;
+            this.magneticPanel5.CaptionEndColor = System.Drawing.SystemColors.Highlight;
+            this.magneticPanel5.CaptionStartColor = System.Drawing.SystemColors.ControlDarkDark;
             this.magneticPanel5.Controls.Add(this.uploadRateLabel);
             this.magneticPanel5.Controls.Add(this.uploadRate);
             this.magneticPanel5.Controls.Add(this.txtRandDownMax);
@@ -815,7 +786,6 @@ namespace RatioMaster_source
             // 
             // uploadRate
             // 
-            this.uploadRate.BackColor = System.Drawing.Color.White;
             this.uploadRate.Location = new System.Drawing.Point(133, 21);
             this.uploadRate.Name = "uploadRate";
             this.uploadRate.Size = new System.Drawing.Size(55, 20);
@@ -825,7 +795,6 @@ namespace RatioMaster_source
             // 
             // txtRandDownMax
             // 
-            this.txtRandDownMax.BackColor = System.Drawing.Color.White;
             this.txtRandDownMax.Location = new System.Drawing.Point(427, 45);
             this.txtRandDownMax.Name = "txtRandDownMax";
             this.txtRandDownMax.Size = new System.Drawing.Size(43, 20);
@@ -843,7 +812,6 @@ namespace RatioMaster_source
             // 
             // txtRandUpMax
             // 
-            this.txtRandUpMax.BackColor = System.Drawing.Color.White;
             this.txtRandUpMax.Location = new System.Drawing.Point(427, 21);
             this.txtRandUpMax.Name = "txtRandUpMax";
             this.txtRandUpMax.Size = new System.Drawing.Size(43, 20);
@@ -852,7 +820,6 @@ namespace RatioMaster_source
             // 
             // downloadRate
             // 
-            this.downloadRate.BackColor = System.Drawing.Color.White;
             this.downloadRate.Location = new System.Drawing.Point(133, 45);
             this.downloadRate.Name = "downloadRate";
             this.downloadRate.Size = new System.Drawing.Size(55, 20);
@@ -862,7 +829,6 @@ namespace RatioMaster_source
             // 
             // txtRandDownMin
             // 
-            this.txtRandDownMin.BackColor = System.Drawing.Color.White;
             this.txtRandDownMin.Location = new System.Drawing.Point(342, 45);
             this.txtRandDownMin.Name = "txtRandDownMin";
             this.txtRandDownMin.Size = new System.Drawing.Size(43, 20);
@@ -884,7 +850,6 @@ namespace RatioMaster_source
             // 
             // txtRandUpMin
             // 
-            this.txtRandUpMin.BackColor = System.Drawing.Color.White;
             this.txtRandUpMin.Location = new System.Drawing.Point(342, 21);
             this.txtRandUpMin.Name = "txtRandUpMin";
             this.txtRandUpMin.Size = new System.Drawing.Size(43, 20);
@@ -943,8 +908,8 @@ namespace RatioMaster_source
             // magneticPanel4
             // 
             this.magneticPanel4.BevelStyle = RatioMaster_source.BevelStyles.Flat;
-            this.magneticPanel4.CaptionEndColor = System.Drawing.Color.Red;
-            this.magneticPanel4.CaptionStartColor = System.Drawing.Color.Black;
+            this.magneticPanel4.CaptionEndColor = System.Drawing.SystemColors.Highlight;
+            this.magneticPanel4.CaptionStartColor = System.Drawing.SystemColors.ControlDarkDark;
             this.magneticPanel4.Controls.Add(this.txtTorrentSize);
             this.magneticPanel4.Controls.Add(this.trackerAddress);
             this.magneticPanel4.Controls.Add(this.lblTorrentSize);
@@ -969,7 +934,6 @@ namespace RatioMaster_source
             // 
             // trackerAddress
             // 
-            this.trackerAddress.BackColor = System.Drawing.Color.White;
             this.trackerAddress.Location = new System.Drawing.Point(56, 21);
             this.trackerAddress.Name = "trackerAddress";
             this.trackerAddress.Size = new System.Drawing.Size(414, 20);
@@ -1013,8 +977,8 @@ namespace RatioMaster_source
             // magneticPanel3
             // 
             this.magneticPanel3.BevelStyle = RatioMaster_source.BevelStyles.Flat;
-            this.magneticPanel3.CaptionEndColor = System.Drawing.Color.Red;
-            this.magneticPanel3.CaptionStartColor = System.Drawing.Color.Black;
+            this.magneticPanel3.CaptionEndColor = System.Drawing.SystemColors.Highlight;
+            this.magneticPanel3.CaptionStartColor = System.Drawing.SystemColors.ControlDarkDark;
             this.magneticPanel3.Controls.Add(this.labelProxyType);
             this.magneticPanel3.Controls.Add(this.labelProxyHost);
             this.magneticPanel3.Controls.Add(this.textProxyPass);
@@ -1053,7 +1017,6 @@ namespace RatioMaster_source
             // 
             // textProxyPass
             // 
-            this.textProxyPass.BackColor = System.Drawing.Color.White;
             this.textProxyPass.Location = new System.Drawing.Point(401, 21);
             this.textProxyPass.Name = "textProxyPass";
             this.textProxyPass.Size = new System.Drawing.Size(68, 20);
@@ -1061,7 +1024,6 @@ namespace RatioMaster_source
             // 
             // comboProxyType
             // 
-            this.comboProxyType.BackColor = System.Drawing.Color.White;
             this.comboProxyType.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.comboProxyType.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.comboProxyType.FormattingEnabled = true;
@@ -1078,7 +1040,6 @@ namespace RatioMaster_source
             // 
             // textProxyHost
             // 
-            this.textProxyHost.BackColor = System.Drawing.Color.White;
             this.textProxyHost.Location = new System.Drawing.Point(72, 45);
             this.textProxyHost.Name = "textProxyHost";
             this.textProxyHost.Size = new System.Drawing.Size(255, 20);
@@ -1095,7 +1056,6 @@ namespace RatioMaster_source
             // 
             // textProxyPort
             // 
-            this.textProxyPort.BackColor = System.Drawing.Color.White;
             this.textProxyPort.Location = new System.Drawing.Point(401, 45);
             this.textProxyPort.Name = "textProxyPort";
             this.textProxyPort.Size = new System.Drawing.Size(68, 20);
@@ -1121,7 +1081,6 @@ namespace RatioMaster_source
             // 
             // textProxyUser
             // 
-            this.textProxyUser.BackColor = System.Drawing.Color.White;
             this.textProxyUser.Location = new System.Drawing.Point(236, 21);
             this.textProxyUser.Name = "textProxyUser";
             this.textProxyUser.Size = new System.Drawing.Size(91, 20);
@@ -1130,8 +1089,8 @@ namespace RatioMaster_source
             // magneticPanel2
             // 
             this.magneticPanel2.BevelStyle = RatioMaster_source.BevelStyles.Flat;
-            this.magneticPanel2.CaptionEndColor = System.Drawing.Color.Red;
-            this.magneticPanel2.CaptionStartColor = System.Drawing.Color.Black;
+            this.magneticPanel2.CaptionEndColor = System.Drawing.SystemColors.Highlight;
+            this.magneticPanel2.CaptionStartColor = System.Drawing.SystemColors.ControlDarkDark;
             this.magneticPanel2.Controls.Add(this.checkIgnoreFailureReason);
             this.magneticPanel2.Controls.Add(this.checkRequestScrap);
             this.magneticPanel2.Controls.Add(this.checkTCPListen);
@@ -1183,8 +1142,8 @@ namespace RatioMaster_source
             // magneticPanel1
             // 
             this.magneticPanel1.BevelStyle = RatioMaster_source.BevelStyles.Flat;
-            this.magneticPanel1.CaptionEndColor = System.Drawing.Color.Red;
-            this.magneticPanel1.CaptionStartColor = System.Drawing.Color.Black;
+            this.magneticPanel1.CaptionEndColor = System.Drawing.SystemColors.Highlight;
+            this.magneticPanel1.CaptionStartColor = System.Drawing.SystemColors.ControlDarkDark;
             this.magneticPanel1.Controls.Add(this.browseButton);
             this.magneticPanel1.Controls.Add(this.torrentFile);
             this.magneticPanel1.ExpandSize = new System.Drawing.Size(473, 46);
@@ -1197,21 +1156,18 @@ namespace RatioMaster_source
             // 
             // browseButton
             // 
-            this.browseButton.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(224)))), ((int)(((byte)(224)))), ((int)(((byte)(224)))));
             this.browseButton.Cursor = System.Windows.Forms.Cursors.Hand;
             this.browseButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.browseButton.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.browseButton.Location = new System.Drawing.Point(399, 19);
             this.browseButton.Name = "browseButton";
             this.browseButton.Size = new System.Drawing.Size(71, 24);
             this.browseButton.TabIndex = 1;
             this.browseButton.Text = "Browse...";
-            this.browseButton.UseVisualStyleBackColor = false;
+            this.browseButton.UseVisualStyleBackColor = true;
             this.browseButton.Click += new System.EventHandler(this.browseButton_Click);
             // 
             // torrentFile
             // 
-            this.torrentFile.BackColor = System.Drawing.Color.White;
             this.torrentFile.Location = new System.Drawing.Point(6, 21);
             this.torrentFile.Name = "torrentFile";
             this.torrentFile.ReadOnly = true;
