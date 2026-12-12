@@ -300,21 +300,21 @@
             goToProgramPageToolStripMenuItem1.Name = "goToProgramPageToolStripMenuItem1";
             goToProgramPageToolStripMenuItem1.Size = new System.Drawing.Size(198, 22);
             goToProgramPageToolStripMenuItem1.Text = "Go to program page";
-            goToProgramPageToolStripMenuItem1.Click += goToProgramPageToolStripMenuItem_Click;
+            //goToProgramPageToolStripMenuItem1.Click += goToProgramPageToolStripMenuItem_Click;
             // 
             // goToAuthorPageToolStripMenuItem1
             // 
             goToAuthorPageToolStripMenuItem1.Name = "goToAuthorPageToolStripMenuItem1";
             goToAuthorPageToolStripMenuItem1.Size = new System.Drawing.Size(198, 22);
             goToAuthorPageToolStripMenuItem1.Text = "Go to author page";
-            goToAuthorPageToolStripMenuItem1.Click += goToAuthorPageToolStripMenuItem_Click;
+            //goToAuthorPageToolStripMenuItem1.Click += goToAuthorPageToolStripMenuItem_Click;
             // 
             // goToGitHubPageToolStripMenuItem1
             // 
             goToGitHubPageToolStripMenuItem1.Name = "goToGitHubPageToolStripMenuItem1";
             goToGitHubPageToolStripMenuItem1.Size = new System.Drawing.Size(198, 22);
             goToGitHubPageToolStripMenuItem1.Text = "Go to GitHub";
-            goToGitHubPageToolStripMenuItem1.Click += goToGitHubPageToolStripMenuItem_Click;
+            //goToGitHubPageToolStripMenuItem1.Click += goToGitHubPageToolStripMenuItem_Click;
             // 
             // jOINToOurForumPleaseToolStripMenuItem
             // 
@@ -322,7 +322,7 @@
             jOINToOurForumPleaseToolStripMenuItem.Name = "jOINToOurForumPleaseToolStripMenuItem";
             jOINToOurForumPleaseToolStripMenuItem.Size = new System.Drawing.Size(153, 20);
             jOINToOurForumPleaseToolStripMenuItem.Text = "We need your donation :)";
-            jOINToOurForumPleaseToolStripMenuItem.Click += jOINToOurForumPleaseToolStripMenuItem_Click;
+            //jOINToOurForumPleaseToolStripMenuItem.Click += jOINToOurForumPleaseToolStripMenuItem_Click;
             // 
             // exitToolStripMenuItem
             // 
@@ -374,7 +374,7 @@
             goToGitHubPageToolStripMenuItem.Name = "goToGitHubPageToolStripMenuItem";
             goToGitHubPageToolStripMenuItem.Size = new System.Drawing.Size(173, 22);
             goToGitHubPageToolStripMenuItem.Text = "Go to GitHub";
-            goToGitHubPageToolStripMenuItem.Click += goToGitHubPageToolStripMenuItem_Click;
+            //goToGitHubPageToolStripMenuItem.Click += goToGitHubPageToolStripMenuItem_Click;
             // 
             // toolStripMenuItem3
             // 
@@ -514,7 +514,7 @@
             lblCodedBy.Spring = true;
             lblCodedBy.Text = "Coded by: Nikolay.IT © 2005-2016";
             lblCodedBy.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            lblCodedBy.Click += lblCodedBy_Click;
+            //lblCodedBy.Click += lblCodedBy_Click;
             // 
             // saveSession
             // 

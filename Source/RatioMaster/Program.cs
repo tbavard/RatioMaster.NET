@@ -16,9 +16,10 @@ namespace RatioMaster_source
             Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
 
             Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
-            Application.SetColorMode(SystemColorMode.System);
             Application.EnableVisualStyles();
-            Application.SetCompatibleTextRenderingDefault(false);
+            Application.SetCompatibleTextRenderingDefault(false); // Must come BEFORE SetColorMode
+            Application.SetColorMode(SystemColorMode.System);
+
             Application.Run(new MainForm());
         }
     }

@@ -30,7 +30,7 @@ namespace RatioMaster_source
         private void MainForm_Load(object sender, EventArgs e)
         {
             versionChecker = new VersionChecker(Log);
-            if (versionChecker.CheckNewVersion()) verform.ShowDialog();
+            //if (versionChecker.CheckNewVersion()) verform.ShowDialog();
             txtVersion.Text = VersionChecker.PublicVersion;
             txtRemote.Text = versionChecker.RemoteVersion;
             txtLocal.Text = VersionChecker.LocalVersion;
@@ -206,11 +206,11 @@ namespace RatioMaster_source
             // Tab control uses Dock.Fill, no manual sizing needed
         }
 
-        private void goToProgramPageToolStripMenuItem_Click(object sender, EventArgs e) => Process.Start(Links.ProgramPage);
+        /*private void goToProgramPageToolStripMenuItem_Click(object sender, EventArgs e) => Process.Start(Links.ProgramPage);
         private void goToGitHubPageToolStripMenuItem_Click(object sender, EventArgs e) => Process.Start(Links.GitHubPage);
         private void goToAuthorPageToolStripMenuItem_Click(object sender, EventArgs e) => Process.Start(Links.AuthorPage);
         private void jOINToOurForumPleaseToolStripMenuItem_Click(object sender, EventArgs e) => Process.Start(Links.PayPal);
-        private void lblCodedBy_Click(object sender, EventArgs e) => Process.Start(Links.AuthorPage);
+        private void lblCodedBy_Click(object sender, EventArgs e) => Process.Start(Links.AuthorPage);*/
 
         private void LoadSettings()
         {
