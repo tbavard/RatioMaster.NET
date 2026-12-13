@@ -15,8 +15,11 @@ namespace RatioMaster_source
             // Register encoding provider for legacy codepages (28591, 1252)
             Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
 
+            Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
             Application.EnableVisualStyles();
-            //// Application.SetCompatibleTextRenderingDefault(false);
+            Application.SetCompatibleTextRenderingDefault(false); // Must come BEFORE SetColorMode
+            Application.SetColorMode(SystemColorMode.System);
+
             Application.Run(new MainForm());
         }
     }

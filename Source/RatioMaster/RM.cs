@@ -16,35 +16,32 @@ namespace RatioMaster_source
 
     using BytesRoad.Net.Sockets;
 
-    using Microsoft.Win32;
-
     internal partial class RM : UserControl
     {
         // Variables
         #region Variables
         private bool getnew = true;
-        private readonly Random rand = new Random(((int)DateTime.Now.Ticks));
-        private int remWork = 0;
+        private readonly Random rand = new();
+        private int remWork;
         internal string DefaultDirectory = "";
         private const string DefaultClient = "uTorrent";
         private const string DefaultClientVersion = "3.3.2";
 
-        // internal delegate SocketEx createSocketCallback();
         internal delegate void SetTextCallback(string logLine);
 
         internal delegate void updateScrapCallback(string seedStr, string leechStr, string finishedStr);
 
         private TorrentClient currentClient;
         private ProxyInfo currentProxy;
-        internal TorrentInfo currentTorrent = new TorrentInfo();
-        internal Torrent currentTorrentFile = new Torrent();
+        internal TorrentInfo currentTorrent = new();
+        internal Torrent currentTorrentFile = new();
         internal TcpListener localListen;
-        private bool seedMode = false;
-        private bool updateProcessStarted = false;
+        private bool seedMode;
+        private bool updateProcessStarted;
         private bool requestScrap;
         private bool scrapStatsUpdated;
-        private int temporaryIntervalCounter = 0;
-        bool IsExit = false;
+        private int temporaryIntervalCounter;
+        private bool IsExit;
         private readonly string version = "";
 
         #endregion
@@ -62,60 +59,37 @@ namespace RatioMaster_source
 
         internal void Form1_DragDrop(object sender, DragEventArgs e)
         {
-            string[] s = (string[])e.Data.GetData(DataFormats.FileDrop);
-            if (s == null)
-            {
-                s = (string[])e.Data.GetData("System.String[]", true);
-                if (s == null)
-                {
-                    return;
-                }
-            }
-
+            var s = (string[])e.Data.GetData(DataFormats.FileDrop)
+                ?? (string[])e.Data.GetData("System.String[]", true);
+            if (s == null) return;
             loadTorrentFileInfo(s[0]);
         }
 
         internal void Form1_DragEnter(object sender, DragEventArgs e)
         {
-            if (e.Data.GetDataPresent(DataFormats.FileDrop) || e.Data.GetDataPresent(DataFormats.Text) || e.Data.GetFormats().ToString().Equals("System.String[]"))
-            {
-                e.Effect = DragDropEffects.All;
-            }
-            else
-            {
-                e.Effect = DragDropEffects.None;
-            }
+            e.Effect = (e.Data.GetDataPresent(DataFormats.FileDrop) || e.Data.GetDataPresent(DataFormats.Text))
+                ? DragDropEffects.All
+                : DragDropEffects.None;
         }
 
         internal void ExitRatioMaster()
         {
             IsExit = true;
             if (updateProcessStarted)
-            {
-                @StopButton_Click(null, null);
-            }
-
-            // this.Close();
-            // Process.GetCurrentProcess().Kill();
-            // Application.Exit();
+                StopButton_Click(null, null);
         }
 
         internal void deployDefaultValues()
         {
-            // Populate client families from JSON config
             cmbClient.Items.Clear();
             foreach (var family in TorrentClientFactory.GetClientFamilies())
-            {
                 cmbClient.Items.Add(family.Name);
-            }
 
-            TorrentInfo torrent = new TorrentInfo(0, 0);
+            var torrent = new TorrentInfo(0, 0);
             trackerAddress.Text = torrent.tracker;
             shaHash.Text = torrent.hash;
-            long num1 = torrent.uploadRate / 1024;
-            uploadRate.Text = num1.ToString();
-            long num2 = torrent.downloadRate / 1024;
-            downloadRate.Text = num2.ToString();
+            uploadRate.Text = (torrent.uploadRate / 1024).ToString();
+            downloadRate.Text = (torrent.downloadRate / 1024).ToString();
             interval.Text = torrent.interval.ToString();
             comboProxyType.SelectedItem = "None";
         }
@@ -140,53 +114,35 @@ namespace RatioMaster_source
         {
             if (logWindow.InvokeRequired)
             {
-                SetTextCallback d = AddLogLine;
-                Invoke(d, new object[] { logLine });
+                Invoke(new SetTextCallback(AddLogLine), logLine);
             }
-            else
+            else if (checkLogEnabled.Checked && !IsExit)
             {
-                if (checkLogEnabled.Checked && IsExit != true)
+                try
                 {
-                    try
-                    {
-                        logWindow.AppendText(logLine);
-
-                        // logWindow.SelectionStart = logWindow.Text.Length;
-                        logWindow.ScrollToCaret();
-                    }
-                    catch (Exception) { }
+                    logWindow.AppendText(logLine);
+                    logWindow.ScrollToCaret();
                 }
+                catch { }
             }
         }
 
         internal void AddLogLine(string logLine)
         {
-            if (logWindow.InvokeRequired && IsExit != true)
+            if (logWindow.InvokeRequired && !IsExit)
             {
-                SetTextCallback d = AddLogLine;
-                Invoke(d, new object[] { logLine });
+                Invoke(new SetTextCallback(AddLogLine), logLine);
             }
-            else
+            else if (checkLogEnabled.Checked)
             {
-                if (checkLogEnabled.Checked)
+                try
                 {
-                    try
-                    {
-                        DateTime dtNow = DateTime.Now;
-                        string dateString;
-
-                        if (!MainForm._24h_format_enabled)
-                            dateString = "[" + String.Format("{0:hh:mm:ss}", dtNow) + "]";
-                        else
-                            dateString = "[" + String.Format("{0:HH:mm:ss}", dtNow) + "]";
-
-                        logWindow.AppendText(dateString + " " + logLine + "\r\n");
-
-                        // logWindow.SelectionStart = logWindow.Text.Length;
-                        logWindow.ScrollToCaret();
-                    }
-                    catch (Exception) { }
+                    var format = MainForm._24h_format_enabled ? "HH:mm:ss" : "hh:mm:ss";
+                    var timestamp = $"[{DateTime.Now.ToString(format)}]";
+                    logWindow.AppendText($"{timestamp} {logLine}\r\n");
+                    logWindow.ScrollToCaret();
                 }
+                catch { }
             }
         }
 
@@ -216,10 +172,8 @@ namespace RatioMaster_source
 
         internal void SaveLog_FileOk(object sender, CancelEventArgs e)
         {
-            string file = SaveLog.FileName;
-            StreamWriter sw = new StreamWriter(file);
+            using var sw = new StreamWriter(SaveLog.FileName);
             sw.Write(logWindow.Text);
-            sw.Close();
         }
 
         #endregion
@@ -546,10 +500,7 @@ namespace RatioMaster_source
 
         #endregion
         #region Buttons
-        internal void closeButton_Click(object sender, EventArgs e)
-        {
-            ExitRatioMaster();
-        }
+        internal void closeButton_Click(object sender, EventArgs e) => ExitRatioMaster();
 
         internal void StartButton_Click(object sender, EventArgs e)
         {
@@ -565,20 +516,10 @@ namespace RatioMaster_source
             // Check rem work
             if ((string)cmbStopAfter.SelectedItem == "After time:")
             {
-                int res;
-                bool bCheck = int.TryParse(txtStopValue.Text, out res);
-                if (bCheck == false)
+                if (!int.TryParse(txtStopValue.Text, out int res) || (res < 1000 && res != 0))
                 {
-                    MessageBox.Show("Please select valid number for Remaning Work\n\r- 0 - default - never stop\n\r- positive number (greater than 1000)", "RatioMaster.NET " + version + " - ERROR");
+                    MessageBox.Show("Please select valid number for Remaning Work\n\r- 0 - default - never stop\n\r- positive number (greater than 1000)", $"RatioMaster.NET {version} - ERROR");
                     return;
-                }
-                else
-                {
-                    if (res < 1000 && res != 0)
-                    {
-                        MessageBox.Show("Please select valid number for Remaning Work\n\r- 0 - default - never stop\n\r- positive number (greater than 1000)", "RatioMaster.NET " + version + " - ERROR");
-                        return;
-                    }
                 }
             }
 
@@ -613,9 +554,7 @@ namespace RatioMaster_source
             currentProxy = getCurrentProxy();
             AddClientInfo();
             OpenTcpListener();
-            Thread myThread = new Thread(startProcess);
-            myThread.Name = "startProcess() Thread";
-            myThread.Start();
+            new Thread(startProcess) { Name = "startProcess() Thread" }.Start();
             serverUpdateTimer.Start();
             remWork = 0;
             if ((string)cmbStopAfter.SelectedItem == "After time:") RemaningWork.Start();
@@ -668,9 +607,7 @@ namespace RatioMaster_source
         {
             if (!StopButton.Enabled) return;
             stopTimerAndCounters();
-            Thread thread1 = new Thread(stopProcess);
-            thread1.Name = "stopProcess() Thread";
-            thread1.Start();
+            new Thread(stopProcess) { Name = "stopProcess() Thread" }.Start();
         }
 
         internal void manualUpdateButton_Click(object sender, EventArgs e)
@@ -689,10 +626,7 @@ namespace RatioMaster_source
             openFileDialog1.ShowDialog();
         }
 
-        internal void clearLogButton_Click(object sender, EventArgs e)
-        {
-            ClearLog();
-        }
+        internal void clearLogButton_Click(object sender, EventArgs e) => ClearLog();
 
         internal void btnDefault_Click(object sender, EventArgs e)
         {
@@ -700,36 +634,28 @@ namespace RatioMaster_source
             cmbClient.SelectedItem = DefaultClient;
             cmbVersion.SelectedItem = DefaultClientVersion;
 
-            // custom
             chkNewValues.Checked = true;
             SetCustomValues();
             customPort.Text = "";
             customPeersNum.Text = "";
 
-            // proxy
             comboProxyType.SelectedItem = "None";
             textProxyHost.Text = "";
             textProxyPass.Text = "";
             textProxyPort.Text = "";
             textProxyUser.Text = "";
 
-            // check
             checkRequestScrap.Checked = true;
             checkTCPListen.Checked = true;
 
-            // Options
-            TorrentInfo torrent = new TorrentInfo(0, 0);
-            int defup = (int)(torrent.uploadRate / 1024);
-            int defd = (int)(torrent.downloadRate / 1024);
-            uploadRate.Text = defup.ToString();
-            downloadRate.Text = defd.ToString();
+            var torrent = new TorrentInfo(0, 0);
+            uploadRate.Text = (torrent.uploadRate / 1024).ToString();
+            downloadRate.Text = (torrent.downloadRate / 1024).ToString();
             fileSize.Text = "0";
             interval.Text = torrent.interval.ToString();
 
-            // Log
             checkLogEnabled.Checked = true;
 
-            // Random speeds
             chkRandUP.Checked = true;
             chkRandDown.Checked = true;
             txtRandUpMin.Text = "1";
@@ -737,7 +663,6 @@ namespace RatioMaster_source
             txtRandDownMin.Text = "1";
             txtRandDownMax.Text = "10";
 
-            // Random in next update
             checkRandomDownload.Checked = false;
             checkRandomUpload.Checked = false;
             RandomUploadFrom.Text = "10";
@@ -745,14 +670,10 @@ namespace RatioMaster_source
             RandomDownloadFrom.Text = "10";
             RandomDownloadTo.Text = "100";
 
-            // Other
             txtStopValue.Text = "0";
         }
 
-        internal void btnSaveLog_Click(object sender, EventArgs e)
-        {
-            SaveLog.ShowDialog();
-        }
+        internal void btnSaveLog_Click(object sender, EventArgs e) => SaveLog.ShowDialog();
 
         #endregion
         #region Send Event To Tracker
@@ -1670,99 +1591,74 @@ namespace RatioMaster_source
         {
             try
             {
-                RegistryKey reg = Registry.CurrentUser.OpenSubKey("Software\\RatioMaster.NET", true);
-
-                // TorrentInfo torrent = new TorrentInfo(0, 0);
-                if (reg == null)
-                {
-                    // The key doesn't exist; create it / open it
-                    Registry.CurrentUser.CreateSubKey("Software\\RatioMaster.NET");
-                    return;
-                }
-
-                string Version = (string)reg.GetValue("Version", "none");
-                if (Version == "none")
+                var settings = SettingsManager.Load();
+                if (settings.Version == "none")
                 {
                     btnDefault_Click(null, null);
                     return;
                 }
 
-                chkNewValues.Checked = ItoB((int)reg.GetValue("NewValues", true));
+                chkNewValues.Checked = settings.NewValues;
                 getnew = false;
-                cmbClient.SelectedItem = reg.GetValue("Client", DefaultClient);
+                cmbClient.SelectedItem = settings.Client;
                 getnew = false;
-                cmbVersion.SelectedItem = reg.GetValue("ClientVersion", DefaultClientVersion);
-                uploadRate.Text = ((string)reg.GetValue("UploadRate", uploadRate.Text));
-                downloadRate.Text = ((string)reg.GetValue("DownloadRate", downloadRate.Text));
-                fileSize.Text = (string)reg.GetValue("fileSize", "0");
+                cmbVersion.SelectedItem = settings.ClientVersion;
+                uploadRate.Text = settings.UploadRate;
+                downloadRate.Text = settings.DownloadRate;
+                fileSize.Text = settings.FileSize;
+                interval.Text = settings.Interval;
+                DefaultDirectory = settings.Directory;
+                checkTCPListen.Checked = settings.TCPListener;
+                checkRequestScrap.Checked = settings.ScrapeInfo;
+                checkLogEnabled.Checked = settings.EnableLog;
 
-                // fileSize.Text = "0";
-                interval.Text = (reg.GetValue("Interval", interval.Text)).ToString();
-                DefaultDirectory = (string)reg.GetValue("Directory", DefaultDirectory);
-                checkTCPListen.Checked = ItoB((int)reg.GetValue("TCPlistener", BtoI(checkTCPListen.Checked)));
-                checkRequestScrap.Checked = ItoB((int)reg.GetValue("ScrapeInfo", BtoI(checkRequestScrap.Checked)));
-                checkLogEnabled.Checked = ItoB((int)reg.GetValue("EnableLog", BtoI(checkLogEnabled.Checked)));
-
-                // Radnom value
-                chkRandUP.Checked = ItoB((int)reg.GetValue("GetRandUp", BtoI(chkRandUP.Checked)));
-                chkRandDown.Checked = ItoB((int)reg.GetValue("GetRandDown", BtoI(chkRandDown.Checked)));
-                txtRandUpMin.Text = (string)reg.GetValue("MinRandUp", txtRandUpMin.Text);
-                txtRandUpMax.Text = (string)reg.GetValue("MaxRandUp", txtRandUpMax.Text);
-                txtRandDownMin.Text = (string)reg.GetValue("MinRandDown", txtRandDownMin.Text);
-                txtRandDownMax.Text = (string)reg.GetValue("MaxRandDown", txtRandDownMax.Text);
+                // Random values
+                chkRandUP.Checked = settings.RandomUpload;
+                chkRandDown.Checked = settings.RandomDownload;
+                txtRandUpMin.Text = settings.MinRandUp;
+                txtRandUpMax.Text = settings.MaxRandUp;
+                txtRandDownMin.Text = settings.MinRandDown;
+                txtRandDownMax.Text = settings.MaxRandDown;
 
                 // Custom values
-                if (chkNewValues.Checked == false)
+                if (!chkNewValues.Checked)
                 {
-                    customKey.Text = (string)reg.GetValue("CustomKey", customKey.Text);
-                    customPeerID.Text = (string)reg.GetValue("CustomPeerID", customPeerID.Text);
-                    lblGenStatus.Text = "Generation status: " + "using last saved values";
+                    customKey.Text = settings.CustomKey;
+                    customPeerID.Text = settings.CustomPeerID;
+                    lblGenStatus.Text = "Generation status: using last saved values";
                 }
                 else
                 {
                     SetCustomValues();
                 }
 
-                customPort.Text = (string)reg.GetValue("CustomPort", customPort.Text);
-                customPeersNum.Text = (string)reg.GetValue("CustomPeers", customPeersNum.Text);
+                customPort.Text = settings.CustomPort;
+                customPeersNum.Text = settings.CustomPeers;
 
-                // Radnom value on next
-                checkRandomUpload.Checked = ItoB((int)reg.GetValue("GetRandUpNext", BtoI(checkRandomUpload.Checked)));
-                checkRandomDownload.Checked = ItoB((int)reg.GetValue("GetRandDownNext", BtoI(checkRandomDownload.Checked)));
-                RandomUploadFrom.Text = (string)reg.GetValue("MinRandUpNext", RandomUploadFrom.Text);
-                RandomUploadTo.Text = (string)reg.GetValue("MaxRandUpNext", RandomUploadTo.Text);
-                RandomDownloadFrom.Text = (string)reg.GetValue("MinRandDownNext", RandomDownloadFrom.Text);
-                RandomDownloadTo.Text = (string)reg.GetValue("MaxRandDownNext", RandomDownloadTo.Text);
+                // Random on next update
+                checkRandomUpload.Checked = settings.RandomUploadNext;
+                checkRandomDownload.Checked = settings.RandomDownloadNext;
+                RandomUploadFrom.Text = settings.MinRandUpNext;
+                RandomUploadTo.Text = settings.MaxRandUpNext;
+                RandomDownloadFrom.Text = settings.MinRandDownNext;
+                RandomDownloadTo.Text = settings.MaxRandDownNext;
 
-                // Stop after...
-                cmbStopAfter.SelectedItem = reg.GetValue("StopWhen", "Never");
-                txtStopValue.Text = (string)reg.GetValue("StopAfter", txtStopValue.Text);
+                // Stop after
+                cmbStopAfter.SelectedItem = settings.StopWhen;
+                txtStopValue.Text = settings.StopAfter;
 
                 // Proxy
-                comboProxyType.SelectedItem = reg.GetValue("ProxyType", comboProxyType.SelectedItem);
-                textProxyHost.Text = (string)reg.GetValue("ProxyAdress", textProxyHost.Text);
-                textProxyUser.Text = (string)reg.GetValue("ProxyUser", textProxyUser.Text);
-                textProxyPass.Text = (string)reg.GetValue("ProxyPass", textProxyPass.Text);
-                textProxyPort.Text = (string)reg.GetValue("ProxyPort", textProxyPort.Text);
-                checkIgnoreFailureReason.Checked = ItoB((int)reg.GetValue("IgnoreFailureReason", BtoI(checkIgnoreFailureReason.Checked)));
+                comboProxyType.SelectedItem = settings.ProxyType;
+                textProxyHost.Text = settings.ProxyHost;
+                textProxyUser.Text = settings.ProxyUser;
+                textProxyPass.Text = settings.ProxyPass;
+                textProxyPort.Text = settings.ProxyPort;
+                checkIgnoreFailureReason.Checked = settings.IgnoreFailureReason;
             }
             catch (Exception e)
             {
                 AddLogLine("Error in ReadSettings(): " + e.Message);
             }
-        }
-
-        internal static int BtoI(bool b)
-        {
-            if (b) return 1;
-            else return 0;
-        }
-
-        internal static bool ItoB(int param)
-        {
-            if (param == 0) return false;
-            if (param == 1) return true;
-            return true;
         }
 
         #endregion
@@ -1937,53 +1833,35 @@ namespace RatioMaster_source
         #endregion
         private void cmbStopAfter_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if ((string)cmbStopAfter.SelectedItem == "Never")
+            switch ((string)cmbStopAfter.SelectedItem)
             {
-                lblStopAfter.Text = "";
-                txtStopValue.Text = "";
-                txtStopValue.Visible = false;
-            }
-
-            if ((string)cmbStopAfter.SelectedItem == "After time:")
-            {
-                lblStopAfter.Text = "seconds";
-                txtStopValue.Text = "3600";
-                txtStopValue.Visible = true;
-            }
-
-            if ((string)cmbStopAfter.SelectedItem == "When seeders <")
-            {
-                lblStopAfter.Text = "";
-                txtStopValue.Text = "10";
-                txtStopValue.Visible = true;
-            }
-
-            if ((string)cmbStopAfter.SelectedItem == "When leechers <")
-            {
-                lblStopAfter.Text = "";
-                txtStopValue.Text = "10";
-                txtStopValue.Visible = true;
-            }
-
-            if ((string)cmbStopAfter.SelectedItem == "When uploaded >")
-            {
-                lblStopAfter.Text = "Mb";
-                txtStopValue.Text = "1024";
-                txtStopValue.Visible = true;
-            }
-
-            if ((string)cmbStopAfter.SelectedItem == "When downloaded >")
-            {
-                lblStopAfter.Text = "Mb";
-                txtStopValue.Text = "1024";
-                txtStopValue.Visible = true;
-            }
-
-            if ((string)cmbStopAfter.SelectedItem == "When leechers/seeders <")
-            {
-                lblStopAfter.Text = "";
-                txtStopValue.Text = "1,000";
-                txtStopValue.Visible = true;
+                case "Never":
+                    lblStopAfter.Text = "";
+                    txtStopValue.Text = "";
+                    txtStopValue.Visible = false;
+                    break;
+                case "After time:":
+                    lblStopAfter.Text = "seconds";
+                    txtStopValue.Text = "3600";
+                    txtStopValue.Visible = true;
+                    break;
+                case "When seeders <":
+                case "When leechers <":
+                    lblStopAfter.Text = "";
+                    txtStopValue.Text = "10";
+                    txtStopValue.Visible = true;
+                    break;
+                case "When uploaded >":
+                case "When downloaded >":
+                    lblStopAfter.Text = "Mb";
+                    txtStopValue.Text = "1024";
+                    txtStopValue.Visible = true;
+                    break;
+                case "When leechers/seeders <":
+                    lblStopAfter.Text = "";
+                    txtStopValue.Text = "1,000";
+                    txtStopValue.Visible = true;
+                    break;
             }
         }
 
@@ -1993,16 +1871,8 @@ namespace RatioMaster_source
             return "RatioMaster";
         }
 
-        private void fileSize_TextChanged(object sender, EventArgs e)
-        {
-            // fileSize.Text = fileSize.Text.Replace('.', ',');
-            // fileSize.Select(fileSize.Text.Length, 0);
-        }
+        private void fileSize_TextChanged(object sender, EventArgs e) { }
 
-        private void txtStopValue_TextChanged(object sender, EventArgs e)
-        {
-            // txtStopValue.Text = txtStopValue.Text.Replace('.', ',');
-            // txtStopValue.Select(txtStopValue.Text.Length, 0);
-        }
+        private void txtStopValue_TextChanged(object sender, EventArgs e) { }
     }
 }

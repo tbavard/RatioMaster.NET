@@ -24,598 +24,539 @@
         /// </summary>
         internal void InitializeComponent()
         {
-            this.components = new System.ComponentModel.Container();
+            components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));
-            this.menu = new System.Windows.Forms.MenuStrip();
-            this.newToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.currentToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.removeToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.renameToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.startToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.manualUpdateToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.stopToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.allRatioMastersToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.startToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
-            this.stopToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
-            this.updateToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.setUploadSpeedToToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.setDownloadSpeedToToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.clearAllLogsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.sessionsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.loadSessionToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.loadSessionAndStartToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.saveCurrentSessionToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.saveCurrentSessionToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
-            this.settingsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.chkMinimize = new System.Windows.Forms.ToolStripMenuItem();
-            this.checkShowTrayBaloon = new System.Windows.Forms.ToolStripMenuItem();
-            this.saveSettingsFromCurrentTabToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.closeToTrayToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.enable24hformat = new System.Windows.Forms.ToolStripMenuItem();
-            this.helpToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.aboutToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.goToProgramPageToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
-            this.goToAuthorPageToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
-            this.goToGitHubPageToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
-            this.jOINToOurForumPleaseToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.exitToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.trayIcon = new System.Windows.Forms.NotifyIcon(this.components);
-            this.menuRightClickTray = new System.Windows.Forms.ContextMenuStrip(this.components);
-            this.restoreToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.toolStripMenuItem1 = new System.Windows.Forms.ToolStripSeparator();
-            this.goToProgramSiteToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.goToGitHubPageToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.toolStripMenuItem3 = new System.Windows.Forms.ToolStripSeparator();
-            this.aboutToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
-            this.toolStripMenuItem2 = new System.Windows.Forms.ToolStripSeparator();
-            this.toolStripMenuItem4 = new System.Windows.Forms.ToolStripMenuItem();
-            this.tab = new System.Windows.Forms.TabControl();
-            this.lblCurrentVersion = new System.Windows.Forms.ToolStripStatusLabel();
-            this.txtVersion = new System.Windows.Forms.ToolStripStatusLabel();
-            this.lblLocalVersion = new System.Windows.Forms.ToolStripStatusLabel();
-            this.txtLocal = new System.Windows.Forms.ToolStripStatusLabel();
-            this.lblRemoteVersion = new System.Windows.Forms.ToolStripStatusLabel();
-            this.txtRemote = new System.Windows.Forms.ToolStripStatusLabel();
-            this.Status = new System.Windows.Forms.StatusStrip();
-            this.toolStripStatusLabel1 = new System.Windows.Forms.ToolStripStatusLabel();
-            this.txtReleaseDate = new System.Windows.Forms.ToolStripStatusLabel();
-            this.toolStripStatusLabel2 = new System.Windows.Forms.ToolStripStatusLabel();
-            this.lblTabs = new System.Windows.Forms.ToolStripStatusLabel();
-            this.toolStripStatusLabel4 = new System.Windows.Forms.ToolStripStatusLabel();
-            this.lblIp = new System.Windows.Forms.ToolStripStatusLabel();
-            this.lblCodedBy = new System.Windows.Forms.ToolStripStatusLabel();
-            this.saveSession = new System.Windows.Forms.SaveFileDialog();
-            this.loadSession = new System.Windows.Forms.OpenFileDialog();
-            this.menu.SuspendLayout();
-            this.menuRightClickTray.SuspendLayout();
-            this.Status.SuspendLayout();
-            this.SuspendLayout();
+            menu = new System.Windows.Forms.MenuStrip();
+            newToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            currentToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            removeToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            renameToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            startToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            manualUpdateToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            stopToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            allRatioMastersToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            startToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
+            stopToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
+            updateToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            setUploadSpeedToToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            setDownloadSpeedToToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            clearAllLogsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            sessionsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            loadSessionToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            loadSessionAndStartToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            saveCurrentSessionToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            saveCurrentSessionToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
+            settingsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            chkMinimize = new System.Windows.Forms.ToolStripMenuItem();
+            checkShowTrayBaloon = new System.Windows.Forms.ToolStripMenuItem();
+            saveSettingsFromCurrentTabToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            closeToTrayToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            enable24hformat = new System.Windows.Forms.ToolStripMenuItem();
+            helpToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            aboutToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            goToProgramPageToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
+            goToAuthorPageToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
+            goToGitHubPageToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
+            jOINToOurForumPleaseToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            exitToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            trayIcon = new System.Windows.Forms.NotifyIcon(components);
+            menuRightClickTray = new System.Windows.Forms.ContextMenuStrip(components);
+            restoreToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            toolStripMenuItem1 = new System.Windows.Forms.ToolStripSeparator();
+            goToProgramSiteToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            goToGitHubPageToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            toolStripMenuItem3 = new System.Windows.Forms.ToolStripSeparator();
+            aboutToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
+            toolStripMenuItem2 = new System.Windows.Forms.ToolStripSeparator();
+            toolStripMenuItem4 = new System.Windows.Forms.ToolStripMenuItem();
+            tab = new System.Windows.Forms.TabControl();
+            lblCurrentVersion = new System.Windows.Forms.ToolStripStatusLabel();
+            txtVersion = new System.Windows.Forms.ToolStripStatusLabel();
+            lblLocalVersion = new System.Windows.Forms.ToolStripStatusLabel();
+            txtLocal = new System.Windows.Forms.ToolStripStatusLabel();
+            lblRemoteVersion = new System.Windows.Forms.ToolStripStatusLabel();
+            txtRemote = new System.Windows.Forms.ToolStripStatusLabel();
+            Status = new System.Windows.Forms.StatusStrip();
+            toolStripStatusLabel1 = new System.Windows.Forms.ToolStripStatusLabel();
+            txtReleaseDate = new System.Windows.Forms.ToolStripStatusLabel();
+            toolStripStatusLabel2 = new System.Windows.Forms.ToolStripStatusLabel();
+            lblTabs = new System.Windows.Forms.ToolStripStatusLabel();
+            toolStripStatusLabel4 = new System.Windows.Forms.ToolStripStatusLabel();
+            lblIp = new System.Windows.Forms.ToolStripStatusLabel();
+            lblCodedBy = new System.Windows.Forms.ToolStripStatusLabel();
+            saveSession = new System.Windows.Forms.SaveFileDialog();
+            loadSession = new System.Windows.Forms.OpenFileDialog();
+            menu.SuspendLayout();
+            menuRightClickTray.SuspendLayout();
+            Status.SuspendLayout();
+            SuspendLayout();
             // 
             // menu
             // 
-            this.menu.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.newToolStripMenuItem,
-            this.currentToolStripMenuItem,
-            this.allRatioMastersToolStripMenuItem,
-            this.sessionsToolStripMenuItem,
-            this.settingsToolStripMenuItem,
-            this.helpToolStripMenuItem,
-            this.jOINToOurForumPleaseToolStripMenuItem,
-            this.exitToolStripMenuItem});
-            this.menu.Location = new System.Drawing.Point(0, 0);
-            this.menu.Name = "menu";
-            this.menu.Size = new System.Drawing.Size(959, 24);
-            this.menu.TabIndex = 0;
-            this.menu.Text = "Menu";
+            menu.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { newToolStripMenuItem, currentToolStripMenuItem, allRatioMastersToolStripMenuItem, sessionsToolStripMenuItem, settingsToolStripMenuItem, helpToolStripMenuItem, jOINToOurForumPleaseToolStripMenuItem, exitToolStripMenuItem });
+            menu.Location = new System.Drawing.Point(0, 0);
+            menu.Name = "menu";
+            menu.Padding = new System.Windows.Forms.Padding(7, 2, 0, 2);
+            menu.Size = new System.Drawing.Size(1119, 24);
+            menu.TabIndex = 0;
+            menu.Text = "Menu";
             // 
             // newToolStripMenuItem
             // 
-            this.newToolStripMenuItem.Name = "newToolStripMenuItem";
-            this.newToolStripMenuItem.ShortcutKeys = (System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.T);
-            this.newToolStripMenuItem.Size = new System.Drawing.Size(109, 20);
-            this.newToolStripMenuItem.Text = "New RatioMaster";
-            this.newToolStripMenuItem.Click += new System.EventHandler(this.newToolStripMenuItem_Click);
+            newToolStripMenuItem.Name = "newToolStripMenuItem";
+            newToolStripMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.T;
+            newToolStripMenuItem.Size = new System.Drawing.Size(109, 20);
+            newToolStripMenuItem.Text = "New RatioMaster";
+            newToolStripMenuItem.Click += newToolStripMenuItem_Click;
             // 
             // currentToolStripMenuItem
             // 
-            this.currentToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.removeToolStripMenuItem,
-            this.renameToolStripMenuItem,
-            this.startToolStripMenuItem,
-            this.manualUpdateToolStripMenuItem,
-            this.stopToolStripMenuItem});
-            this.currentToolStripMenuItem.Name = "currentToolStripMenuItem";
-            this.currentToolStripMenuItem.Size = new System.Drawing.Size(125, 20);
-            this.currentToolStripMenuItem.Text = "Current RatioMaster";
+            currentToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { removeToolStripMenuItem, renameToolStripMenuItem, startToolStripMenuItem, manualUpdateToolStripMenuItem, stopToolStripMenuItem });
+            currentToolStripMenuItem.Name = "currentToolStripMenuItem";
+            currentToolStripMenuItem.Size = new System.Drawing.Size(125, 20);
+            currentToolStripMenuItem.Text = "Current RatioMaster";
             // 
             // removeToolStripMenuItem
             // 
-            this.removeToolStripMenuItem.Name = "removeToolStripMenuItem";
-            this.removeToolStripMenuItem.ShortcutKeys = (System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.W);
-            this.removeToolStripMenuItem.Size = new System.Drawing.Size(154, 22);
-            this.removeToolStripMenuItem.Text = "Close";
-            this.removeToolStripMenuItem.Click += new System.EventHandler(this.removeCurrentToolStripMenuItem_Click);
+            removeToolStripMenuItem.Name = "removeToolStripMenuItem";
+            removeToolStripMenuItem.ShortcutKeys = System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.W;
+            removeToolStripMenuItem.Size = new System.Drawing.Size(154, 22);
+            removeToolStripMenuItem.Text = "Close";
+            removeToolStripMenuItem.Click += removeCurrentToolStripMenuItem_Click;
             // 
             // renameToolStripMenuItem
             // 
-            this.renameToolStripMenuItem.Name = "renameToolStripMenuItem";
-            this.renameToolStripMenuItem.Size = new System.Drawing.Size(154, 22);
-            this.renameToolStripMenuItem.Text = "Rename";
-            this.renameToolStripMenuItem.Click += new System.EventHandler(this.renameCurrentToolStripMenuItem_Click);
+            renameToolStripMenuItem.Name = "renameToolStripMenuItem";
+            renameToolStripMenuItem.Size = new System.Drawing.Size(154, 22);
+            renameToolStripMenuItem.Text = "Rename";
+            renameToolStripMenuItem.Click += renameCurrentToolStripMenuItem_Click;
             // 
             // startToolStripMenuItem
             // 
-            this.startToolStripMenuItem.Name = "startToolStripMenuItem";
-            this.startToolStripMenuItem.Size = new System.Drawing.Size(154, 22);
-            this.startToolStripMenuItem.Text = "Start";
-            this.startToolStripMenuItem.Click += new System.EventHandler(this.startToolStripMenuItem_Click);
+            startToolStripMenuItem.Name = "startToolStripMenuItem";
+            startToolStripMenuItem.Size = new System.Drawing.Size(154, 22);
+            startToolStripMenuItem.Text = "Start";
+            startToolStripMenuItem.Click += startToolStripMenuItem_Click;
             // 
             // manualUpdateToolStripMenuItem
             // 
-            this.manualUpdateToolStripMenuItem.Name = "manualUpdateToolStripMenuItem";
-            this.manualUpdateToolStripMenuItem.Size = new System.Drawing.Size(154, 22);
-            this.manualUpdateToolStripMenuItem.Text = "Manual update";
-            this.manualUpdateToolStripMenuItem.Click += new System.EventHandler(this.manualUpdateToolStripMenuItem_Click);
+            manualUpdateToolStripMenuItem.Name = "manualUpdateToolStripMenuItem";
+            manualUpdateToolStripMenuItem.Size = new System.Drawing.Size(154, 22);
+            manualUpdateToolStripMenuItem.Text = "Manual update";
+            manualUpdateToolStripMenuItem.Click += manualUpdateToolStripMenuItem_Click;
             // 
             // stopToolStripMenuItem
             // 
-            this.stopToolStripMenuItem.Name = "stopToolStripMenuItem";
-            this.stopToolStripMenuItem.Size = new System.Drawing.Size(154, 22);
-            this.stopToolStripMenuItem.Text = "Stop";
-            this.stopToolStripMenuItem.Click += new System.EventHandler(this.stopToolStripMenuItem_Click);
+            stopToolStripMenuItem.Name = "stopToolStripMenuItem";
+            stopToolStripMenuItem.Size = new System.Drawing.Size(154, 22);
+            stopToolStripMenuItem.Text = "Stop";
+            stopToolStripMenuItem.Click += stopToolStripMenuItem_Click;
             // 
             // allRatioMastersToolStripMenuItem
             // 
-            this.allRatioMastersToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.startToolStripMenuItem1,
-            this.stopToolStripMenuItem1,
-            this.updateToolStripMenuItem,
-            this.setUploadSpeedToToolStripMenuItem,
-            this.setDownloadSpeedToToolStripMenuItem,
-            this.clearAllLogsToolStripMenuItem});
-            this.allRatioMastersToolStripMenuItem.Name = "allRatioMastersToolStripMenuItem";
-            this.allRatioMastersToolStripMenuItem.Size = new System.Drawing.Size(107, 20);
-            this.allRatioMastersToolStripMenuItem.Text = "All RatioMasters ";
+            allRatioMastersToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { startToolStripMenuItem1, stopToolStripMenuItem1, updateToolStripMenuItem, setUploadSpeedToToolStripMenuItem, setDownloadSpeedToToolStripMenuItem, clearAllLogsToolStripMenuItem });
+            allRatioMastersToolStripMenuItem.Name = "allRatioMastersToolStripMenuItem";
+            allRatioMastersToolStripMenuItem.Size = new System.Drawing.Size(107, 20);
+            allRatioMastersToolStripMenuItem.Text = "All RatioMasters ";
             // 
             // startToolStripMenuItem1
             // 
-            this.startToolStripMenuItem1.Name = "startToolStripMenuItem1";
-            this.startToolStripMenuItem1.Size = new System.Drawing.Size(194, 22);
-            this.startToolStripMenuItem1.Text = "Start";
-            this.startToolStripMenuItem1.Click += new System.EventHandler(this.startToolStripMenuItem1_Click);
+            startToolStripMenuItem1.Name = "startToolStripMenuItem1";
+            startToolStripMenuItem1.Size = new System.Drawing.Size(194, 22);
+            startToolStripMenuItem1.Text = "Start";
+            startToolStripMenuItem1.Click += startToolStripMenuItem1_Click;
             // 
             // stopToolStripMenuItem1
             // 
-            this.stopToolStripMenuItem1.Name = "stopToolStripMenuItem1";
-            this.stopToolStripMenuItem1.Size = new System.Drawing.Size(194, 22);
-            this.stopToolStripMenuItem1.Text = "Stop";
-            this.stopToolStripMenuItem1.Click += new System.EventHandler(this.stopToolStripMenuItem1_Click);
+            stopToolStripMenuItem1.Name = "stopToolStripMenuItem1";
+            stopToolStripMenuItem1.Size = new System.Drawing.Size(194, 22);
+            stopToolStripMenuItem1.Text = "Stop";
+            stopToolStripMenuItem1.Click += stopToolStripMenuItem1_Click;
             // 
             // updateToolStripMenuItem
             // 
-            this.updateToolStripMenuItem.Name = "updateToolStripMenuItem";
-            this.updateToolStripMenuItem.Size = new System.Drawing.Size(194, 22);
-            this.updateToolStripMenuItem.Text = "Update";
-            this.updateToolStripMenuItem.Click += new System.EventHandler(this.updateToolStripMenuItem_Click);
+            updateToolStripMenuItem.Name = "updateToolStripMenuItem";
+            updateToolStripMenuItem.Size = new System.Drawing.Size(194, 22);
+            updateToolStripMenuItem.Text = "Update";
+            updateToolStripMenuItem.Click += updateToolStripMenuItem_Click;
             // 
             // setUploadSpeedToToolStripMenuItem
             // 
-            this.setUploadSpeedToToolStripMenuItem.Name = "setUploadSpeedToToolStripMenuItem";
-            this.setUploadSpeedToToolStripMenuItem.Size = new System.Drawing.Size(194, 22);
-            this.setUploadSpeedToToolStripMenuItem.Text = "Set upload speed to";
-            this.setUploadSpeedToToolStripMenuItem.Click += new System.EventHandler(this.setUploadSpeedToToolStripMenuItem_Click);
+            setUploadSpeedToToolStripMenuItem.Name = "setUploadSpeedToToolStripMenuItem";
+            setUploadSpeedToToolStripMenuItem.Size = new System.Drawing.Size(194, 22);
+            setUploadSpeedToToolStripMenuItem.Text = "Set upload speed to";
+            setUploadSpeedToToolStripMenuItem.Click += setUploadSpeedToToolStripMenuItem_Click;
             // 
             // setDownloadSpeedToToolStripMenuItem
             // 
-            this.setDownloadSpeedToToolStripMenuItem.Name = "setDownloadSpeedToToolStripMenuItem";
-            this.setDownloadSpeedToToolStripMenuItem.Size = new System.Drawing.Size(194, 22);
-            this.setDownloadSpeedToToolStripMenuItem.Text = "Set download speed to";
-            this.setDownloadSpeedToToolStripMenuItem.Click += new System.EventHandler(this.setDownloadSpeedToToolStripMenuItem_Click);
+            setDownloadSpeedToToolStripMenuItem.Name = "setDownloadSpeedToToolStripMenuItem";
+            setDownloadSpeedToToolStripMenuItem.Size = new System.Drawing.Size(194, 22);
+            setDownloadSpeedToToolStripMenuItem.Text = "Set download speed to";
+            setDownloadSpeedToToolStripMenuItem.Click += setDownloadSpeedToToolStripMenuItem_Click;
             // 
             // clearAllLogsToolStripMenuItem
             // 
-            this.clearAllLogsToolStripMenuItem.Name = "clearAllLogsToolStripMenuItem";
-            this.clearAllLogsToolStripMenuItem.Size = new System.Drawing.Size(194, 22);
-            this.clearAllLogsToolStripMenuItem.Text = "Clear all logs";
-            this.clearAllLogsToolStripMenuItem.Click += new System.EventHandler(this.clearAllLogsToolStripMenuItem_Click);
+            clearAllLogsToolStripMenuItem.Name = "clearAllLogsToolStripMenuItem";
+            clearAllLogsToolStripMenuItem.Size = new System.Drawing.Size(194, 22);
+            clearAllLogsToolStripMenuItem.Text = "Clear all logs";
+            clearAllLogsToolStripMenuItem.Click += clearAllLogsToolStripMenuItem_Click;
             // 
             // sessionsToolStripMenuItem
             // 
-            this.sessionsToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.loadSessionToolStripMenuItem,
-            this.loadSessionAndStartToolStripMenuItem,
-            this.saveCurrentSessionToolStripMenuItem,
-            this.saveCurrentSessionToolStripMenuItem1});
-            this.sessionsToolStripMenuItem.Name = "sessionsToolStripMenuItem";
-            this.sessionsToolStripMenuItem.Size = new System.Drawing.Size(63, 20);
-            this.sessionsToolStripMenuItem.Text = "Sessions";
+            sessionsToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { loadSessionToolStripMenuItem, loadSessionAndStartToolStripMenuItem, saveCurrentSessionToolStripMenuItem, saveCurrentSessionToolStripMenuItem1 });
+            sessionsToolStripMenuItem.Name = "sessionsToolStripMenuItem";
+            sessionsToolStripMenuItem.Size = new System.Drawing.Size(63, 20);
+            sessionsToolStripMenuItem.Text = "Sessions";
             // 
             // loadSessionToolStripMenuItem
             // 
-            this.loadSessionToolStripMenuItem.Name = "loadSessionToolStripMenuItem";
-            this.loadSessionToolStripMenuItem.Size = new System.Drawing.Size(230, 22);
-            this.loadSessionToolStripMenuItem.Text = "Load session";
-            this.loadSessionToolStripMenuItem.Click += new System.EventHandler(this.loadSessionToolStripMenuItem_Click);
+            loadSessionToolStripMenuItem.Name = "loadSessionToolStripMenuItem";
+            loadSessionToolStripMenuItem.Size = new System.Drawing.Size(230, 22);
+            loadSessionToolStripMenuItem.Text = "Load session";
+            loadSessionToolStripMenuItem.Click += loadSessionToolStripMenuItem_Click;
             // 
             // loadSessionAndStartToolStripMenuItem
             // 
-            this.loadSessionAndStartToolStripMenuItem.Name = "loadSessionAndStartToolStripMenuItem";
-            this.loadSessionAndStartToolStripMenuItem.Size = new System.Drawing.Size(230, 22);
-            this.loadSessionAndStartToolStripMenuItem.Text = "Load session and Start";
-            this.loadSessionAndStartToolStripMenuItem.Click += new System.EventHandler(this.loadSessionAndStartToolStripMenuItem_Click);
+            loadSessionAndStartToolStripMenuItem.Name = "loadSessionAndStartToolStripMenuItem";
+            loadSessionAndStartToolStripMenuItem.Size = new System.Drawing.Size(230, 22);
+            loadSessionAndStartToolStripMenuItem.Text = "Load session and Start";
+            loadSessionAndStartToolStripMenuItem.Click += loadSessionAndStartToolStripMenuItem_Click;
             // 
             // saveCurrentSessionToolStripMenuItem
             // 
-            this.saveCurrentSessionToolStripMenuItem.Name = "saveCurrentSessionToolStripMenuItem";
-            this.saveCurrentSessionToolStripMenuItem.Size = new System.Drawing.Size(230, 22);
-            this.saveCurrentSessionToolStripMenuItem.Text = "Stop and Save current session";
-            this.saveCurrentSessionToolStripMenuItem.Click += new System.EventHandler(this.saveCurrentSessionToolStripMenuItem_Click);
+            saveCurrentSessionToolStripMenuItem.Name = "saveCurrentSessionToolStripMenuItem";
+            saveCurrentSessionToolStripMenuItem.Size = new System.Drawing.Size(230, 22);
+            saveCurrentSessionToolStripMenuItem.Text = "Stop and Save current session";
+            saveCurrentSessionToolStripMenuItem.Click += saveCurrentSessionToolStripMenuItem_Click;
             // 
             // saveCurrentSessionToolStripMenuItem1
             // 
-            this.saveCurrentSessionToolStripMenuItem1.Name = "saveCurrentSessionToolStripMenuItem1";
-            this.saveCurrentSessionToolStripMenuItem1.Size = new System.Drawing.Size(230, 22);
-            this.saveCurrentSessionToolStripMenuItem1.Text = "Save current session";
-            this.saveCurrentSessionToolStripMenuItem1.Click += new System.EventHandler(this.saveCurrentSessionToolStripMenuItem1_Click);
+            saveCurrentSessionToolStripMenuItem1.Name = "saveCurrentSessionToolStripMenuItem1";
+            saveCurrentSessionToolStripMenuItem1.Size = new System.Drawing.Size(230, 22);
+            saveCurrentSessionToolStripMenuItem1.Text = "Save current session";
+            saveCurrentSessionToolStripMenuItem1.Click += saveCurrentSessionToolStripMenuItem1_Click;
             // 
             // settingsToolStripMenuItem
             // 
-            this.settingsToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.chkMinimize,
-            this.checkShowTrayBaloon,
-            this.saveSettingsFromCurrentTabToolStripMenuItem,
-            this.closeToTrayToolStripMenuItem,
-            this.enable24hformat});
-            this.settingsToolStripMenuItem.Name = "settingsToolStripMenuItem";
-            this.settingsToolStripMenuItem.Size = new System.Drawing.Size(61, 20);
-            this.settingsToolStripMenuItem.Text = "Settings";
+            settingsToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { chkMinimize, checkShowTrayBaloon, saveSettingsFromCurrentTabToolStripMenuItem, closeToTrayToolStripMenuItem, enable24hformat });
+            settingsToolStripMenuItem.Name = "settingsToolStripMenuItem";
+            settingsToolStripMenuItem.Size = new System.Drawing.Size(61, 20);
+            settingsToolStripMenuItem.Text = "Settings";
             // 
             // chkMinimize
             // 
-            this.chkMinimize.Checked = true;
-            this.chkMinimize.CheckOnClick = true;
-            this.chkMinimize.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.chkMinimize.Name = "chkMinimize";
-            this.chkMinimize.Size = new System.Drawing.Size(232, 22);
-            this.chkMinimize.Text = "Minimize to tray";
+            chkMinimize.Checked = true;
+            chkMinimize.CheckOnClick = true;
+            chkMinimize.CheckState = System.Windows.Forms.CheckState.Checked;
+            chkMinimize.Name = "chkMinimize";
+            chkMinimize.Size = new System.Drawing.Size(232, 22);
+            chkMinimize.Text = "Minimize to tray";
             // 
             // checkShowTrayBaloon
             // 
-            this.checkShowTrayBaloon.CheckOnClick = true;
-            this.checkShowTrayBaloon.Name = "checkShowTrayBaloon";
-            this.checkShowTrayBaloon.Size = new System.Drawing.Size(232, 22);
-            this.checkShowTrayBaloon.Text = "Show baloon";
+            checkShowTrayBaloon.CheckOnClick = true;
+            checkShowTrayBaloon.Name = "checkShowTrayBaloon";
+            checkShowTrayBaloon.Size = new System.Drawing.Size(232, 22);
+            checkShowTrayBaloon.Text = "Show baloon";
             // 
             // saveSettingsFromCurrentTabToolStripMenuItem
             // 
-            this.saveSettingsFromCurrentTabToolStripMenuItem.Name = "saveSettingsFromCurrentTabToolStripMenuItem";
-            this.saveSettingsFromCurrentTabToolStripMenuItem.Size = new System.Drawing.Size(232, 22);
-            this.saveSettingsFromCurrentTabToolStripMenuItem.Text = "Save settings from current tab";
-            this.saveSettingsFromCurrentTabToolStripMenuItem.Click += new System.EventHandler(this.saveSettingsFromCurrentTabToolStripMenuItem_Click);
+            saveSettingsFromCurrentTabToolStripMenuItem.Name = "saveSettingsFromCurrentTabToolStripMenuItem";
+            saveSettingsFromCurrentTabToolStripMenuItem.Size = new System.Drawing.Size(232, 22);
+            saveSettingsFromCurrentTabToolStripMenuItem.Text = "Save settings from current tab";
+            saveSettingsFromCurrentTabToolStripMenuItem.Click += saveSettingsFromCurrentTabToolStripMenuItem_Click;
             // 
             // closeToTrayToolStripMenuItem
             // 
-            this.closeToTrayToolStripMenuItem.CheckOnClick = true;
-            this.closeToTrayToolStripMenuItem.Name = "closeToTrayToolStripMenuItem";
-            this.closeToTrayToolStripMenuItem.Size = new System.Drawing.Size(232, 22);
-            this.closeToTrayToolStripMenuItem.Text = "Close to tray";
+            closeToTrayToolStripMenuItem.CheckOnClick = true;
+            closeToTrayToolStripMenuItem.Name = "closeToTrayToolStripMenuItem";
+            closeToTrayToolStripMenuItem.Size = new System.Drawing.Size(232, 22);
+            closeToTrayToolStripMenuItem.Text = "Close to tray";
             // 
             // enable24hformat
             // 
-            this.enable24hformat.CheckOnClick = true;
-            this.enable24hformat.Name = "enable24hformat";
-            this.enable24hformat.Size = new System.Drawing.Size(232, 22);
-            this.enable24hformat.Text = "Enable 24h format";
-            this.enable24hformat.Click += new System.EventHandler(this.enable24hformat_Click);
+            enable24hformat.CheckOnClick = true;
+            enable24hformat.Name = "enable24hformat";
+            enable24hformat.Size = new System.Drawing.Size(232, 22);
+            enable24hformat.Text = "Enable 24h format";
+            enable24hformat.Click += enable24hformat_Click;
             // 
             // helpToolStripMenuItem
             // 
-            this.helpToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.aboutToolStripMenuItem,
-            this.goToProgramPageToolStripMenuItem1,
-            this.goToAuthorPageToolStripMenuItem1,
-            this.goToGitHubPageToolStripMenuItem1});
-            this.helpToolStripMenuItem.Name = "helpToolStripMenuItem";
-            this.helpToolStripMenuItem.Size = new System.Drawing.Size(44, 20);
-            this.helpToolStripMenuItem.Text = "Help";
+            helpToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] { aboutToolStripMenuItem, goToProgramPageToolStripMenuItem1, goToAuthorPageToolStripMenuItem1, goToGitHubPageToolStripMenuItem1 });
+            helpToolStripMenuItem.Name = "helpToolStripMenuItem";
+            helpToolStripMenuItem.Size = new System.Drawing.Size(44, 20);
+            helpToolStripMenuItem.Text = "Help";
             // 
             // aboutToolStripMenuItem
             // 
-            this.aboutToolStripMenuItem.Name = "aboutToolStripMenuItem";
-            this.aboutToolStripMenuItem.Size = new System.Drawing.Size(198, 22);
-            this.aboutToolStripMenuItem.Text = "About RatioMaster.NET";
-            this.aboutToolStripMenuItem.Click += new System.EventHandler(this.aboutToolStripMenuItem_Click);
+            aboutToolStripMenuItem.Name = "aboutToolStripMenuItem";
+            aboutToolStripMenuItem.Size = new System.Drawing.Size(198, 22);
+            aboutToolStripMenuItem.Text = "About RatioMaster.NET";
+            aboutToolStripMenuItem.Click += aboutToolStripMenuItem_Click;
             // 
             // goToProgramPageToolStripMenuItem1
             // 
-            this.goToProgramPageToolStripMenuItem1.Name = "goToProgramPageToolStripMenuItem1";
-            this.goToProgramPageToolStripMenuItem1.Size = new System.Drawing.Size(198, 22);
-            this.goToProgramPageToolStripMenuItem1.Text = "Go to program page";
-            this.goToProgramPageToolStripMenuItem1.Click += new System.EventHandler(this.goToProgramPageToolStripMenuItem_Click);
+            goToProgramPageToolStripMenuItem1.Name = "goToProgramPageToolStripMenuItem1";
+            goToProgramPageToolStripMenuItem1.Size = new System.Drawing.Size(198, 22);
+            goToProgramPageToolStripMenuItem1.Text = "Go to program page";
+            //goToProgramPageToolStripMenuItem1.Click += goToProgramPageToolStripMenuItem_Click;
             // 
             // goToAuthorPageToolStripMenuItem1
             // 
-            this.goToAuthorPageToolStripMenuItem1.Name = "goToAuthorPageToolStripMenuItem1";
-            this.goToAuthorPageToolStripMenuItem1.Size = new System.Drawing.Size(198, 22);
-            this.goToAuthorPageToolStripMenuItem1.Text = "Go to author page";
-            this.goToAuthorPageToolStripMenuItem1.Click += new System.EventHandler(this.goToAuthorPageToolStripMenuItem_Click);
+            goToAuthorPageToolStripMenuItem1.Name = "goToAuthorPageToolStripMenuItem1";
+            goToAuthorPageToolStripMenuItem1.Size = new System.Drawing.Size(198, 22);
+            goToAuthorPageToolStripMenuItem1.Text = "Go to author page";
+            //goToAuthorPageToolStripMenuItem1.Click += goToAuthorPageToolStripMenuItem_Click;
             // 
             // goToGitHubPageToolStripMenuItem1
             // 
-            this.goToGitHubPageToolStripMenuItem1.Name = "goToGitHubPageToolStripMenuItem1";
-            this.goToGitHubPageToolStripMenuItem1.Size = new System.Drawing.Size(198, 22);
-            this.goToGitHubPageToolStripMenuItem1.Text = "Go to GitHub";
-            this.goToGitHubPageToolStripMenuItem1.Click += new System.EventHandler(this.goToGitHubPageToolStripMenuItem_Click);
+            goToGitHubPageToolStripMenuItem1.Name = "goToGitHubPageToolStripMenuItem1";
+            goToGitHubPageToolStripMenuItem1.Size = new System.Drawing.Size(198, 22);
+            goToGitHubPageToolStripMenuItem1.Text = "Go to GitHub";
+            //goToGitHubPageToolStripMenuItem1.Click += goToGitHubPageToolStripMenuItem_Click;
             // 
             // jOINToOurForumPleaseToolStripMenuItem
             // 
-            this.jOINToOurForumPleaseToolStripMenuItem.Alignment = System.Windows.Forms.ToolStripItemAlignment.Right;
-            this.jOINToOurForumPleaseToolStripMenuItem.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold);
-            this.jOINToOurForumPleaseToolStripMenuItem.Name = "jOINToOurForumPleaseToolStripMenuItem";
-            this.jOINToOurForumPleaseToolStripMenuItem.Size = new System.Drawing.Size(161, 20);
-            this.jOINToOurForumPleaseToolStripMenuItem.Text = "We need your donation :)";
-            this.jOINToOurForumPleaseToolStripMenuItem.Click += new System.EventHandler(this.jOINToOurForumPleaseToolStripMenuItem_Click);
+            jOINToOurForumPleaseToolStripMenuItem.Alignment = System.Windows.Forms.ToolStripItemAlignment.Right;
+            jOINToOurForumPleaseToolStripMenuItem.Name = "jOINToOurForumPleaseToolStripMenuItem";
+            jOINToOurForumPleaseToolStripMenuItem.Size = new System.Drawing.Size(153, 20);
+            jOINToOurForumPleaseToolStripMenuItem.Text = "We need your donation :)";
+            //jOINToOurForumPleaseToolStripMenuItem.Click += jOINToOurForumPleaseToolStripMenuItem_Click;
             // 
             // exitToolStripMenuItem
             // 
-            this.exitToolStripMenuItem.Font = new System.Drawing.Font("Tahoma", 8.25F);
-            this.exitToolStripMenuItem.Name = "exitToolStripMenuItem";
-            this.exitToolStripMenuItem.Size = new System.Drawing.Size(37, 20);
-            this.exitToolStripMenuItem.Text = "Exit";
-            this.exitToolStripMenuItem.Click += new System.EventHandler(this.exitToolStripMenuItem_Click);
+            exitToolStripMenuItem.Name = "exitToolStripMenuItem";
+            exitToolStripMenuItem.Size = new System.Drawing.Size(37, 20);
+            exitToolStripMenuItem.Text = "Exit";
+            exitToolStripMenuItem.Click += exitToolStripMenuItem_Click;
             // 
             // trayIcon
             // 
-            this.trayIcon.BalloonTipIcon = System.Windows.Forms.ToolTipIcon.Info;
-            this.trayIcon.BalloonTipTitle = "RatioMaster.NET";
-            this.trayIcon.ContextMenuStrip = this.menuRightClickTray;
-            this.trayIcon.Icon = ((System.Drawing.Icon)(resources.GetObject("trayIcon.Icon")));
-            this.trayIcon.Text = "RatioMaster.NET";
-            this.trayIcon.BalloonTipClicked += new System.EventHandler(this.trayIcon_BalloonTipClicked);
-            this.trayIcon.BalloonTipClosed += new System.EventHandler(this.trayIcon_BalloonTipClosed);
-            this.trayIcon.BalloonTipShown += new System.EventHandler(this.trayIcon_BalloonTipShown);
-            this.trayIcon.MouseDoubleClick += new System.Windows.Forms.MouseEventHandler(this.trayIcon_MouseDoubleClick);
-            this.trayIcon.MouseMove += new System.Windows.Forms.MouseEventHandler(this.trayIcon_MouseMove);
+            trayIcon.BalloonTipIcon = System.Windows.Forms.ToolTipIcon.Info;
+            trayIcon.BalloonTipTitle = "RatioMaster.NET";
+            trayIcon.ContextMenuStrip = menuRightClickTray;
+            trayIcon.Icon = (System.Drawing.Icon)resources.GetObject("trayIcon.Icon");
+            trayIcon.Text = "RatioMaster.NET";
+            trayIcon.BalloonTipClicked += trayIcon_BalloonTipClicked;
+            trayIcon.BalloonTipClosed += trayIcon_BalloonTipClosed;
+            trayIcon.BalloonTipShown += trayIcon_BalloonTipShown;
+            trayIcon.MouseDoubleClick += trayIcon_MouseDoubleClick;
+            trayIcon.MouseMove += trayIcon_MouseMove;
             // 
             // menuRightClickTray
             // 
-            this.menuRightClickTray.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.restoreToolStripMenuItem,
-            this.toolStripMenuItem1,
-            this.goToProgramSiteToolStripMenuItem,
-            this.goToGitHubPageToolStripMenuItem,
-            this.toolStripMenuItem3,
-            this.aboutToolStripMenuItem1,
-            this.toolStripMenuItem2,
-            this.toolStripMenuItem4});
-            this.menuRightClickTray.Name = "menuRightClickTray";
-            this.menuRightClickTray.Size = new System.Drawing.Size(174, 132);
+            menuRightClickTray.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { restoreToolStripMenuItem, toolStripMenuItem1, goToProgramSiteToolStripMenuItem, goToGitHubPageToolStripMenuItem, toolStripMenuItem3, aboutToolStripMenuItem1, toolStripMenuItem2, toolStripMenuItem4 });
+            menuRightClickTray.Name = "menuRightClickTray";
+            menuRightClickTray.Size = new System.Drawing.Size(174, 132);
             // 
             // restoreToolStripMenuItem
             // 
-            this.restoreToolStripMenuItem.Name = "restoreToolStripMenuItem";
-            this.restoreToolStripMenuItem.Size = new System.Drawing.Size(173, 22);
-            this.restoreToolStripMenuItem.Text = "Restore";
-            this.restoreToolStripMenuItem.Click += new System.EventHandler(this.restoreToolStripMenuItem_Click);
+            restoreToolStripMenuItem.Name = "restoreToolStripMenuItem";
+            restoreToolStripMenuItem.Size = new System.Drawing.Size(173, 22);
+            restoreToolStripMenuItem.Text = "Restore";
+            restoreToolStripMenuItem.Click += restoreToolStripMenuItem_Click;
             // 
             // toolStripMenuItem1
             // 
-            this.toolStripMenuItem1.Name = "toolStripMenuItem1";
-            this.toolStripMenuItem1.Size = new System.Drawing.Size(170, 6);
+            toolStripMenuItem1.Name = "toolStripMenuItem1";
+            toolStripMenuItem1.Size = new System.Drawing.Size(170, 6);
             // 
             // goToProgramSiteToolStripMenuItem
             // 
-            this.goToProgramSiteToolStripMenuItem.Name = "goToProgramSiteToolStripMenuItem";
-            this.goToProgramSiteToolStripMenuItem.Size = new System.Drawing.Size(173, 22);
-            this.goToProgramSiteToolStripMenuItem.Text = "Go to program site";
-            this.goToProgramSiteToolStripMenuItem.Click += new System.EventHandler(this.goToProgramSiteToolStripMenuItem_Click);
+            goToProgramSiteToolStripMenuItem.Name = "goToProgramSiteToolStripMenuItem";
+            goToProgramSiteToolStripMenuItem.Size = new System.Drawing.Size(173, 22);
+            goToProgramSiteToolStripMenuItem.Text = "Go to program site";
+            goToProgramSiteToolStripMenuItem.Click += goToProgramSiteToolStripMenuItem_Click;
             // 
             // goToGitHubPageToolStripMenuItem
             // 
-            this.goToGitHubPageToolStripMenuItem.Name = "goToGitHubPageToolStripMenuItem";
-            this.goToGitHubPageToolStripMenuItem.Size = new System.Drawing.Size(173, 22);
-            this.goToGitHubPageToolStripMenuItem.Text = "Go to GitHub";
-            this.goToGitHubPageToolStripMenuItem.Click += new System.EventHandler(this.goToGitHubPageToolStripMenuItem_Click);
+            goToGitHubPageToolStripMenuItem.Name = "goToGitHubPageToolStripMenuItem";
+            goToGitHubPageToolStripMenuItem.Size = new System.Drawing.Size(173, 22);
+            goToGitHubPageToolStripMenuItem.Text = "Go to GitHub";
+            //goToGitHubPageToolStripMenuItem.Click += goToGitHubPageToolStripMenuItem_Click;
             // 
             // toolStripMenuItem3
             // 
-            this.toolStripMenuItem3.Name = "toolStripMenuItem3";
-            this.toolStripMenuItem3.Size = new System.Drawing.Size(170, 6);
+            toolStripMenuItem3.Name = "toolStripMenuItem3";
+            toolStripMenuItem3.Size = new System.Drawing.Size(170, 6);
             // 
             // aboutToolStripMenuItem1
             // 
-            this.aboutToolStripMenuItem1.Name = "aboutToolStripMenuItem1";
-            this.aboutToolStripMenuItem1.Size = new System.Drawing.Size(173, 22);
-            this.aboutToolStripMenuItem1.Text = "About";
-            this.aboutToolStripMenuItem1.Click += new System.EventHandler(this.aboutToolStripMenuItem1_Click);
+            aboutToolStripMenuItem1.Name = "aboutToolStripMenuItem1";
+            aboutToolStripMenuItem1.Size = new System.Drawing.Size(173, 22);
+            aboutToolStripMenuItem1.Text = "About";
+            aboutToolStripMenuItem1.Click += aboutToolStripMenuItem1_Click;
             // 
             // toolStripMenuItem2
             // 
-            this.toolStripMenuItem2.Name = "toolStripMenuItem2";
-            this.toolStripMenuItem2.Size = new System.Drawing.Size(170, 6);
+            toolStripMenuItem2.Name = "toolStripMenuItem2";
+            toolStripMenuItem2.Size = new System.Drawing.Size(170, 6);
             // 
             // toolStripMenuItem4
             // 
-            this.toolStripMenuItem4.Name = "toolStripMenuItem4";
-            this.toolStripMenuItem4.Size = new System.Drawing.Size(173, 22);
-            this.toolStripMenuItem4.Text = "EXIT";
-            this.toolStripMenuItem4.Click += new System.EventHandler(this.toolStripMenuItem4_Click);
-            this.tab.MouseDoubleClick += new System.Windows.Forms.MouseEventHandler(this.renameCurrentTab_MouseDoubleClick);
+            toolStripMenuItem4.Name = "toolStripMenuItem4";
+            toolStripMenuItem4.Size = new System.Drawing.Size(173, 22);
+            toolStripMenuItem4.Text = "EXIT";
+            toolStripMenuItem4.Click += toolStripMenuItem4_Click;
             // 
             // tab
             // 
-            this.tab.Location = new System.Drawing.Point(0, 23);
-            this.tab.Name = "tab";
-            this.tab.SelectedIndex = 0;
-            this.tab.Size = new System.Drawing.Size(969, 463);
-            this.tab.TabIndex = 1;
-            this.tab.SelectedIndexChanged += new System.EventHandler(this.tab_TabIndexChanged);
+            tab.Dock = System.Windows.Forms.DockStyle.Fill;
+            tab.Location = new System.Drawing.Point(0, 24);
+            tab.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            tab.Name = "tab";
+            tab.SelectedIndex = 0;
+            tab.Size = new System.Drawing.Size(1119, 531);
+            tab.TabIndex = 1;
+            tab.SelectedIndexChanged += tab_TabIndexChanged;
+            tab.MouseDoubleClick += renameCurrentTab_MouseDoubleClick;
             // 
             // lblCurrentVersion
             // 
-            this.lblCurrentVersion.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold);
-            this.lblCurrentVersion.Name = "lblCurrentVersion";
-            this.lblCurrentVersion.Size = new System.Drawing.Size(52, 17);
-            this.lblCurrentVersion.Text = "Version:";
+            lblCurrentVersion.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            lblCurrentVersion.Name = "lblCurrentVersion";
+            lblCurrentVersion.Size = new System.Drawing.Size(51, 17);
+            lblCurrentVersion.Text = "Version:";
             // 
             // txtVersion
             // 
-            this.txtVersion.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold);
-            this.txtVersion.ForeColor = System.Drawing.Color.Olive;
-            this.txtVersion.Name = "txtVersion";
-            this.txtVersion.Size = new System.Drawing.Size(36, 17);
-            this.txtVersion.Text = "error";
+            txtVersion.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            txtVersion.Name = "txtVersion";
+            txtVersion.Size = new System.Drawing.Size(36, 17);
+            txtVersion.Text = "error";
             // 
             // lblLocalVersion
             // 
-            this.lblLocalVersion.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold);
-            this.lblLocalVersion.Name = "lblLocalVersion";
-            this.lblLocalVersion.Size = new System.Drawing.Size(39, 17);
-            this.lblLocalVersion.Text = "Local:";
+            lblLocalVersion.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            lblLocalVersion.Name = "lblLocalVersion";
+            lblLocalVersion.Size = new System.Drawing.Size(38, 17);
+            lblLocalVersion.Text = "Local:";
             // 
             // txtLocal
             // 
-            this.txtLocal.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold);
-            this.txtLocal.ForeColor = System.Drawing.Color.Olive;
-            this.txtLocal.Name = "txtLocal";
-            this.txtLocal.Size = new System.Drawing.Size(36, 17);
-            this.txtLocal.Text = "error";
+            txtLocal.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            txtLocal.Name = "txtLocal";
+            txtLocal.Size = new System.Drawing.Size(36, 17);
+            txtLocal.Text = "error";
             // 
             // lblRemoteVersion
             // 
-            this.lblRemoteVersion.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold);
-            this.lblRemoteVersion.Name = "lblRemoteVersion";
-            this.lblRemoteVersion.Size = new System.Drawing.Size(55, 17);
-            this.lblRemoteVersion.Text = "Remote:";
+            lblRemoteVersion.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            lblRemoteVersion.Name = "lblRemoteVersion";
+            lblRemoteVersion.Size = new System.Drawing.Size(55, 17);
+            lblRemoteVersion.Text = "Remote:";
             // 
             // txtRemote
             // 
-            this.txtRemote.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold);
-            this.txtRemote.ForeColor = System.Drawing.Color.Olive;
-            this.txtRemote.Name = "txtRemote";
-            this.txtRemote.Size = new System.Drawing.Size(36, 17);
-            this.txtRemote.Text = "error";
+            txtRemote.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            txtRemote.Name = "txtRemote";
+            txtRemote.Size = new System.Drawing.Size(36, 17);
+            txtRemote.Text = "error";
             // 
             // Status
             // 
-            this.Status.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.lblCurrentVersion,
-            this.txtVersion,
-            this.lblLocalVersion,
-            this.txtLocal,
-            this.toolStripStatusLabel1,
-            this.txtReleaseDate,
-            this.lblRemoteVersion,
-            this.txtRemote,
-            this.toolStripStatusLabel2,
-            this.lblTabs,
-            this.toolStripStatusLabel4,
-            this.lblIp,
-            this.lblCodedBy});
-            this.Status.Location = new System.Drawing.Point(0, 478);
-            this.Status.Name = "Status";
-            this.Status.Size = new System.Drawing.Size(959, 22);
-            this.Status.TabIndex = 2;
-            this.Status.Text = "Status";
+            Status.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { lblCurrentVersion, txtVersion, lblLocalVersion, txtLocal, toolStripStatusLabel1, txtReleaseDate, lblRemoteVersion, txtRemote, toolStripStatusLabel2, lblTabs, toolStripStatusLabel4, lblIp, lblCodedBy });
+            Status.Location = new System.Drawing.Point(0, 555);
+            Status.Name = "Status";
+            Status.Padding = new System.Windows.Forms.Padding(1, 0, 16, 0);
+            Status.Size = new System.Drawing.Size(1119, 22);
+            Status.TabIndex = 2;
+            Status.Text = "Status";
             // 
             // toolStripStatusLabel1
             // 
-            this.toolStripStatusLabel1.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold);
-            this.toolStripStatusLabel1.Name = "toolStripStatusLabel1";
-            this.toolStripStatusLabel1.Size = new System.Drawing.Size(84, 17);
-            this.toolStripStatusLabel1.Text = "Release date:";
+            toolStripStatusLabel1.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            toolStripStatusLabel1.Name = "toolStripStatusLabel1";
+            toolStripStatusLabel1.Size = new System.Drawing.Size(81, 17);
+            toolStripStatusLabel1.Text = "Release date:";
             // 
             // txtReleaseDate
             // 
-            this.txtReleaseDate.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold);
-            this.txtReleaseDate.ForeColor = System.Drawing.Color.Red;
-            this.txtReleaseDate.Name = "txtReleaseDate";
-            this.txtReleaseDate.Size = new System.Drawing.Size(36, 17);
-            this.txtReleaseDate.Text = "error";
+            txtReleaseDate.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            txtReleaseDate.Name = "txtReleaseDate";
+            txtReleaseDate.Size = new System.Drawing.Size(36, 17);
+            txtReleaseDate.Text = "error";
             // 
             // toolStripStatusLabel2
             // 
-            this.toolStripStatusLabel2.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold);
-            this.toolStripStatusLabel2.ForeColor = System.Drawing.Color.Blue;
-            this.toolStripStatusLabel2.Name = "toolStripStatusLabel2";
-            this.toolStripStatusLabel2.Size = new System.Drawing.Size(82, 17);
-            this.toolStripStatusLabel2.Text = "Tabs opened:";
+            toolStripStatusLabel2.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            toolStripStatusLabel2.Name = "toolStripStatusLabel2";
+            toolStripStatusLabel2.Size = new System.Drawing.Size(79, 17);
+            toolStripStatusLabel2.Text = "Tabs opened:";
             // 
             // lblTabs
             // 
-            this.lblTabs.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold);
-            this.lblTabs.ForeColor = System.Drawing.Color.Teal;
-            this.lblTabs.Name = "lblTabs";
-            this.lblTabs.Size = new System.Drawing.Size(14, 17);
-            this.lblTabs.Text = "0";
+            lblTabs.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            lblTabs.Name = "lblTabs";
+            lblTabs.Size = new System.Drawing.Size(14, 17);
+            lblTabs.Text = "0";
             // 
             // toolStripStatusLabel4
             // 
-            this.toolStripStatusLabel4.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold);
-            this.toolStripStatusLabel4.ForeColor = System.Drawing.Color.Blue;
-            this.toolStripStatusLabel4.Name = "toolStripStatusLabel4";
-            this.toolStripStatusLabel4.Size = new System.Drawing.Size(54, 17);
-            this.toolStripStatusLabel4.Text = "Local IP:";
+            toolStripStatusLabel4.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            toolStripStatusLabel4.Name = "toolStripStatusLabel4";
+            toolStripStatusLabel4.Size = new System.Drawing.Size(52, 17);
+            toolStripStatusLabel4.Text = "Local IP:";
             // 
             // lblIp
             // 
-            this.lblIp.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold);
-            this.lblIp.ForeColor = System.Drawing.Color.Teal;
-            this.lblIp.Name = "lblIp";
-            this.lblIp.Size = new System.Drawing.Size(58, 17);
-            this.lblIp.Text = "127.0.0.1";
+            lblIp.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            lblIp.Name = "lblIp";
+            lblIp.Size = new System.Drawing.Size(58, 17);
+            lblIp.Text = "127.0.0.1";
             // 
             // lblCodedBy
             // 
-            this.lblCodedBy.Font = new System.Drawing.Font("Arial", 8.25F, System.Drawing.FontStyle.Bold);
-            this.lblCodedBy.Name = "lblCodedBy";
-            this.lblCodedBy.Size = new System.Drawing.Size(362, 17);
-            this.lblCodedBy.Spring = true;
-            this.lblCodedBy.Text = "Coded by: Nikolay.IT © 2005-2016";
-            this.lblCodedBy.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.lblCodedBy.Click += new System.EventHandler(this.lblCodedBy_Click);
+            lblCodedBy.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            lblCodedBy.Name = "lblCodedBy";
+            lblCodedBy.Size = new System.Drawing.Size(530, 17);
+            lblCodedBy.Spring = true;
+            lblCodedBy.Text = "Coded by: Nikolay.IT © 2005-2016";
+            lblCodedBy.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            //lblCodedBy.Click += lblCodedBy_Click;
             // 
             // saveSession
             // 
-            this.saveSession.Filter = "Sessions|*.session";
-            this.saveSession.FileOk += new System.ComponentModel.CancelEventHandler(this.saveSession_FileOk);
+            saveSession.Filter = "Sessions|*.session";
+            saveSession.FileOk += saveSession_FileOk;
             // 
             // loadSession
             // 
-            this.loadSession.Filter = "Sessions|*.session";
-            this.loadSession.FileOk += new System.ComponentModel.CancelEventHandler(this.loadSession_FileOk);
+            loadSession.Filter = "Sessions|*.session";
+            loadSession.FileOk += loadSession_FileOk;
             // 
             // MainForm
             // 
-            this.AllowDrop = true;
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(959, 500);
-            this.Controls.Add(this.Status);
-            this.Controls.Add(this.menu);
-            this.Controls.Add(this.tab);
-            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
-            this.IsMdiContainer = true;
-            this.MainMenuStrip = this.menu;
-            this.MaximizeBox = false;
-            this.MaximumSize = new System.Drawing.Size(975, 539);
-            this.MinimumSize = new System.Drawing.Size(975, 539);
-            this.Name = "MainForm";
-            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "error";
-            this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.MainForm_FormClosing);
-            this.Load += new System.EventHandler(this.MainForm_Load);
-            this.DragDrop += new System.Windows.Forms.DragEventHandler(this.MainForm_DragDrop);
-            this.DragEnter += new System.Windows.Forms.DragEventHandler(this.MainForm_DragEnter);
-            this.Move += new System.EventHandler(this.MainForm_Move);
-            this.Resize += new System.EventHandler(this.MainForm_Resize);
-            this.menu.ResumeLayout(false);
-            this.menu.PerformLayout();
-            this.menuRightClickTray.ResumeLayout(false);
-            this.Status.ResumeLayout(false);
-            this.Status.PerformLayout();
-            this.ResumeLayout(false);
-            this.PerformLayout();
+            AllowDrop = true;
+            AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
+            AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            ClientSize = new System.Drawing.Size(1119, 577);
+            Controls.Add(tab);
+            Controls.Add(Status);
+            Controls.Add(menu);
+            Icon = (System.Drawing.Icon)resources.GetObject("$this.Icon");
+            MainMenuStrip = menu;
+            Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            MaximizeBox = false;
+            MaximumSize = new System.Drawing.Size(1135, 616);
+            MinimumSize = new System.Drawing.Size(1135, 616);
+            Name = "MainForm";
+            StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
+            Text = "error";
+            FormClosing += MainForm_FormClosing;
+            Load += MainForm_Load;
+            DragDrop += MainForm_DragDrop;
+            DragEnter += MainForm_DragEnter;
+            Move += MainForm_Move;
+            Resize += MainForm_Resize;
+            menu.ResumeLayout(false);
+            menu.PerformLayout();
+            menuRightClickTray.ResumeLayout(false);
+            Status.ResumeLayout(false);
+            Status.PerformLayout();
+            ResumeLayout(false);
+            PerformLayout();
 
         }
 
