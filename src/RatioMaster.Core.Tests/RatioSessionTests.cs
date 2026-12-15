@@ -1,0 +1,324 @@
+using Microsoft.Extensions.Time.Testing;
+using RatioMaster.Core.Bencode;
+using RatioMaster.Core.Engine;
+using RatioMaster.Core.Tests.Support;
+using RatioMaster.Core.Tracker;
+using static RatioMaster.Core.Tests.Support.SessionTestKit;
+
+namespace RatioMaster.Core.Tests;
+
+public class RatioSessionTests
+{
+    private readonly FakeTracker _tracker = new();
+    private readonly FakeTimeProvider _time = new();
+
+    private static SessionSettings Settings(Func<SessionSettings, SessionSettings>? tweak = null)
+    {
+        var settings = new SessionSettings
+        {
+            Port = 51413,
+            UploadRate = 16384,
+            DownloadRate = 0,
+            InitialPercentComplete = 100,
+            Interval = 60,
+            RequestScrape = false,
+        };
+        return tweak?.Invoke(settings) ?? settings;
+    }
+
+    private static BDictionary Swarm(long seeders, long leechers, long? interval = null)
+    {
+        var entries = new List<(string, BValue)> { ("complete", new BInteger(seeders)), ("incomplete", new BInteger(leechers)) };
+        if (interval is { } value)
+        {
+            entries.Add(("interval", new BInteger(value)));
+        }
+
+        return FakeTracker.Reply([.. entries]);
+    }
+
+    [Fact]
+    public async Task Start_announces_started_and_becomes_running()
+    {
+        await using var session = CreateSession(_tracker, _time, Settings());
+
+        await StartAndWaitRunningAsync(session);
+
+        Assert.Equal(SessionState.Running, session.Snapshot.State);
+        Assert.Equal(["started"], _tracker.Events);
+        Assert.Equal(51413, FakeTracker.Param(_tracker.Announces[0], "port"));
+    }
+
+    [Fact]
+    public async Task Counters_advance_every_second()
+    {
+        await using var session = CreateSession(_tracker, _time, Settings());
+        await StartAndWaitRunningAsync(session);
+
+        await AdvanceAsync(session, _time, 10);
+
+        Assert.Equal(16384 * 10, session.Snapshot.Uploaded);
+        Assert.Equal(TimeSpan.FromSeconds(10), session.Snapshot.Elapsed);
+    }
+
+    [Fact]
+    public async Task Announces_again_after_the_interval_with_current_counters()
+    {
+        await using var session = CreateSession(_tracker, _time, Settings());
+        await StartAndWaitRunningAsync(session);
+
+        await AdvanceAsync(session, _time, 60);
+        await WaitUntilAsync(() => _tracker.Announces.Count == 2);
+
+        Assert.Equal(["started", "none"], _tracker.Events);
+        Assert.Equal(16384L * 60, FakeTracker.Param(_tracker.Announces[1], "uploaded"));
+    }
+
+    [Fact]
+    public async Task Tracker_interval_replaces_the_configured_one_within_bounds()
+    {
+        _tracker.Handler = _ => Swarm(5, 5, interval: 120);
+        await using var session = CreateSession(_tracker, _time, Settings());
+        await StartAndWaitRunningAsync(session);
+
+        await AdvanceAsync(session, _time, 60);
+
+        Assert.Single(_tracker.Announces);
+        Assert.Equal(120, session.Snapshot.Interval);
+    }
+
+    [Fact]
+    public async Task Manual_announce_is_sent_at_the_next_tick()
+    {
+        await using var session = CreateSession(_tracker, _time, Settings());
+        await StartAndWaitRunningAsync(session);
+
+        session.RequestAnnounce();
+        await AdvanceAsync(session, _time, 1);
+        await WaitUntilAsync(() => _tracker.Announces.Count == 2);
+
+        Assert.Equal("none", _tracker.Events[1]);
+    }
+
+    [Fact]
+    public async Task Stop_sends_the_stopped_event()
+    {
+        var session = CreateSession(_tracker, _time, Settings());
+        await StartAndWaitRunningAsync(session);
+
+        await session.StopAsync();
+
+        Assert.Equal(SessionState.Stopped, session.Snapshot.State);
+        Assert.Equal(["started", "stopped"], _tracker.Events);
+        await session.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task Completed_is_announced_once_when_the_download_finishes()
+    {
+        await using var session = CreateSession(
+            _tracker,
+            _time,
+            Settings(s => s with { InitialPercentComplete = 0, DownloadRate = 600 }),
+            length: 1000);
+        await StartAndWaitRunningAsync(session);
+
+        await AdvanceAsync(session, _time, 5);
+        await WaitUntilAsync(() => _tracker.Announces.Count >= 2);
+
+        Assert.Equal(["started", "completed"], _tracker.Events);
+        Assert.Equal(0, session.Snapshot.Left);
+        Assert.Equal(100, session.Snapshot.PercentComplete);
+    }
+
+    [Fact]
+    public async Task Tracker_failure_faults_the_session_without_a_stopped_announce()
+    {
+        _tracker.Handler = _ => FakeTracker.Reply(("failure reason", new BString("not registered")));
+        await using var session = CreateSession(_tracker, _time, Settings());
+
+        await StartAndWaitRunningAsync(session);
+
+        Assert.Equal(SessionState.Faulted, session.Snapshot.State);
+        Assert.Equal("not registered", session.Snapshot.LastError);
+        Assert.Equal(["started"], _tracker.Events);
+    }
+
+    [Fact]
+    public async Task Tracker_failure_can_be_ignored()
+    {
+        _tracker.Handler = _ => FakeTracker.Reply(("failure reason", new BString("busy")));
+        await using var session = CreateSession(_tracker, _time, Settings(s => s with { IgnoreTrackerFailure = true }));
+
+        await StartAndWaitRunningAsync(session);
+
+        Assert.Equal(SessionState.Running, session.Snapshot.State);
+        Assert.Equal("busy", session.Snapshot.LastError);
+    }
+
+    [Fact]
+    public async Task Network_errors_do_not_end_the_session()
+    {
+        _tracker.Handler = _ => throw new TrackerException("unreachable");
+        await using var session = CreateSession(_tracker, _time, Settings());
+
+        await StartAndWaitRunningAsync(session);
+        await AdvanceAsync(session, _time, 3);
+
+        Assert.Equal(SessionState.Running, session.Snapshot.State);
+        Assert.Equal("unreachable", session.Snapshot.LastError);
+        Assert.Equal(16384 * 3, session.Snapshot.Uploaded);
+    }
+
+    [Fact]
+    public async Task Upload_pauses_without_leechers_and_resumes_when_they_return()
+    {
+        var leechers = 0;
+        _tracker.Handler = _ => Swarm(4, leechers);
+        await using var session = CreateSession(_tracker, _time, Settings());
+        await StartAndWaitRunningAsync(session);
+
+        await AdvanceAsync(session, _time, 30);
+        Assert.Equal(0, session.Snapshot.Uploaded);
+
+        leechers = 3;
+        await AdvanceAsync(session, _time, 30);
+        await WaitUntilAsync(() => _tracker.Announces.Count == 2);
+        await AdvanceAsync(session, _time, 10);
+
+        Assert.True(session.Snapshot.Uploaded > 0);
+        Assert.Equal(3, session.Snapshot.Leechers);
+    }
+
+    [Fact]
+    public async Task Scrape_fills_the_swarm_when_the_announce_has_no_counts()
+    {
+        var hash = CreateTorrent().InfoHash;
+        _tracker.Handler = url => FakeTracker.IsScrape(url)
+            ? FakeTracker.Reply(("files", FakeTracker.Reply((System.Text.Encoding.Latin1.GetString(hash), FakeTracker.Reply(
+                ("complete", new BInteger(9)), ("incomplete", new BInteger(2)), ("downloaded", new BInteger(40)))))))
+            : FakeTracker.Reply();
+        await using var session = CreateSession(_tracker, _time, Settings(s => s with { RequestScrape = true }));
+
+        await StartAndWaitRunningAsync(session);
+
+        Assert.Equal(9, session.Snapshot.Seeders);
+        Assert.Equal(2, session.Snapshot.Leechers);
+        Assert.Contains(_tracker.Requests, FakeTracker.IsScrape);
+    }
+
+    [Fact]
+    public async Task Stop_condition_ends_the_session_by_itself()
+    {
+        await using var session = CreateSession(
+            _tracker,
+            _time,
+            Settings(s => s with { StopCondition = new StopCondition(StopKind.AfterSeconds, 5) }));
+        await StartAndWaitRunningAsync(session);
+
+        await AdvanceAsync(session, _time, 5);
+        await WaitUntilAsync(() => session.Snapshot.State == SessionState.Stopped);
+
+        Assert.Equal(["started", "stopped"], _tracker.Events);
+    }
+
+    [Fact]
+    public async Task Uploaded_condition_stops_once_exceeded()
+    {
+        await using var session = CreateSession(
+            _tracker,
+            _time,
+            Settings(s => s with { UploadRate = 512 * 1024, StopCondition = new StopCondition(StopKind.UploadedAboveMiB, 1) }));
+        await StartAndWaitRunningAsync(session);
+
+        await AdvanceAsync(session, _time, 3);
+        await WaitUntilAsync(() => session.Snapshot.State == SessionState.Stopped);
+
+        Assert.Equal("stopped", _tracker.Events[^1]);
+    }
+
+    [Fact]
+    public async Task Rates_can_be_changed_while_running()
+    {
+        await using var session = CreateSession(_tracker, _time, Settings());
+        await StartAndWaitRunningAsync(session);
+
+        session.SetRates(1000, 0);
+        await AdvanceAsync(session, _time, 2);
+
+        Assert.Equal(2000, session.Snapshot.Uploaded);
+        Assert.Equal(1000, session.Snapshot.UploadRate);
+    }
+
+    [Fact]
+    public async Task Snapshots_are_published_to_subscribers()
+    {
+        var states = new List<SessionState>();
+        var session = CreateSession(_tracker, _time, Settings());
+        session.SnapshotChanged += snapshot =>
+        {
+            lock (states)
+            {
+                states.Add(snapshot.State);
+            }
+        };
+
+        await StartAndWaitRunningAsync(session);
+        await session.StopAsync();
+
+        lock (states)
+        {
+            Assert.Equal(
+                [SessionState.Starting, SessionState.Running, SessionState.Stopping, SessionState.Stopped],
+                states.Distinct());
+        }
+
+        await session.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task A_session_cannot_be_started_twice()
+    {
+        await using var session = CreateSession(_tracker, _time, Settings());
+        await StartAndWaitRunningAsync(session);
+
+        Assert.Throws<InvalidOperationException>(session.Start);
+    }
+
+    [Fact]
+    public void Stop_before_start_is_harmless()
+    {
+        var session = CreateSession(_tracker, _time, Settings());
+        Assert.True(session.StopAsync().IsCompletedSuccessfully);
+    }
+
+    [Theory]
+    [InlineData(StopKind.SeedersBelow, 10, 3, 5, true)]
+    [InlineData(StopKind.SeedersBelow, 2, 3, 5, false)]
+    [InlineData(StopKind.LeechersBelow, 10, 3, 5, true)]
+    [InlineData(StopKind.LeechersBelow, 5, 3, 5, false)]
+    [InlineData(StopKind.LeechersPerSeederBelow, 2, 3, 5, true)]
+    [InlineData(StopKind.LeechersPerSeederBelow, 0.5, 3, 5, false)]
+    [InlineData(StopKind.Never, 0, 3, 5, false)]
+    public void Swarm_conditions(StopKind kind, double value, int seeders, int leechers, bool expected)
+    {
+        var snapshot = new SessionSnapshot { Seeders = seeders, Leechers = leechers };
+        Assert.Equal(expected, new StopCondition(kind, value).IsMet(snapshot));
+    }
+
+    [Fact]
+    public void Swarm_conditions_wait_for_known_counts()
+    {
+        var unknown = new SessionSnapshot();
+
+        Assert.False(new StopCondition(StopKind.SeedersBelow, 10).IsMet(unknown));
+        Assert.False(new StopCondition(StopKind.LeechersPerSeederBelow, 10).IsMet(unknown));
+    }
+
+    [Fact]
+    public void Ratio_is_hidden_until_enough_has_been_downloaded()
+    {
+        Assert.Null(new SessionSnapshot { Downloaded = 50 * 1024, Uploaded = 1 }.Ratio);
+        Assert.Equal(2.5, new SessionSnapshot { Downloaded = 200 * 1024, Uploaded = 500 * 1024 }.Ratio);
+    }
+}

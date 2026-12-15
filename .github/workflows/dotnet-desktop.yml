@@ -26,3 +26,12 @@ jobs:
 
     - name: Test
       run: dotnet test Source/RatioMaster.sln --no-build --configuration Release --verbosity normal
+
+    - name: Restore (new solution)
+      run: dotnet restore src/RatioMaster.slnx
+
+    - name: Build (new solution)
+      run: dotnet build src/RatioMaster.slnx --no-restore --configuration Release
+
+    - name: Test (new solution)
+      run: dotnet test src/RatioMaster.slnx --no-build --configuration Release --verbosity normal
