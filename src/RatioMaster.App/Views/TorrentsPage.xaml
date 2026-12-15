@@ -92,6 +92,7 @@
 
         <StackPanel
             Grid.Row="2"
+            Grid.ColumnSpan="2"
             HorizontalAlignment="Center"
             VerticalAlignment="Center"
             Spacing="8"
