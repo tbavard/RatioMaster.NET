@@ -141,8 +141,12 @@ public sealed partial class TorrentItemViewModel : ObservableObject
     public string NextAnnounceText => IsRunning && Snapshot is { } s ? DurationFormat.Format(s.UntilNextAnnounce) : "–";
 
     public string SpeedText => IsRunning && Snapshot is { } s
-        ? $"↑ {ByteSize.Format(s.UploadRate)}/s   ↓ {ByteSize.Format(s.DownloadRate)}/s"
+        ? $"↑ {ByteSize.Format(s.ActualUploadRate)}/s   ↓ {ByteSize.Format(s.ActualDownloadRate)}/s"
         : string.Empty;
+
+    public string UploadSpeedText => IsRunning && Snapshot is { } s ? ByteSize.Format(s.ActualUploadRate) + "/s" : "–";
+
+    public string DownloadSpeedText => IsRunning && Snapshot is { } s ? ByteSize.Format(s.ActualDownloadRate) + "/s" : "–";
 
     public string ErrorText => Snapshot?.LastError ?? string.Empty;
 

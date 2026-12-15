@@ -364,6 +364,8 @@ public sealed class RatioSession : IAsyncDisposable
         TotalSize = _transfer.TotalSize,
         UploadRate = _transfer.UploadRate,
         DownloadRate = _transfer.DownloadRate,
+        ActualUploadRate = _transfer.CurrentUploadRate,
+        ActualDownloadRate = _transfer.CurrentDownloadRate,
         Seeders = _seeders,
         Leechers = _leechers,
         Interval = _interval,

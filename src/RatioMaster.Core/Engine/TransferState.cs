@@ -40,6 +40,12 @@ public sealed class TransferState
     /// <summary>Bytes per second.</summary>
     public long DownloadRate { get; set; }
 
+    /// <summary>Bytes per second actually added during the last tick, random variation included.</summary>
+    public long CurrentUploadRate { get; private set; }
+
+    /// <summary>Bytes per second actually added during the last tick, random variation included.</summary>
+    public long CurrentDownloadRate { get; private set; }
+
     public RateJitter? UploadJitter { get; set; }
 
     public RateJitter? DownloadJitter { get; set; }
@@ -56,19 +62,21 @@ public sealed class TransferState
             return false;
         }
 
-        if (!UploadSuspended)
-        {
-            Uploaded += Scale(UploadRate + (UploadJitter?.NextBytes(_random) ?? 0), seconds);
-        }
+        var uploadedNow = UploadSuspended ? 0 : Scale(UploadRate + (UploadJitter?.NextBytes(_random) ?? 0), seconds);
+        Uploaded += uploadedNow;
+        CurrentUploadRate = (long)(uploadedNow / seconds);
 
         if (IsSeeding)
         {
+            CurrentDownloadRate = 0;
             return false;
         }
 
-        if (DownloadRate > 0)
+        var downloadedNow = DownloadRate > 0 ? Scale(DownloadRate + (DownloadJitter?.NextBytes(_random) ?? 0), seconds) : 0;
+        Downloaded += downloadedNow;
+        CurrentDownloadRate = (long)(downloadedNow / seconds);
+        if (downloadedNow > 0)
         {
-            Downloaded += Scale(DownloadRate + (DownloadJitter?.NextBytes(_random) ?? 0), seconds);
             Left = TotalSize - Downloaded;
         }
 

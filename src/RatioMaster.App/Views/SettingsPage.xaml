@@ -80,6 +80,8 @@
             </Border>
 
             <TextBlock Text="Random variation" Style="{StaticResource SectionHeaderStyle}" />
+            <TextBlock Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" Margin="1,-4,0,8"
+                       Text="Every second, a random amount between Min and Max is added to the speed of the torrent. At every announce, the speed itself can instead be redrawn between Min and Max. Applied when a torrent is started." />
             <Border Style="{StaticResource SettingsCardStyle}">
                 <Grid ColumnSpacing="12">
                     <Grid.ColumnDefinitions>
@@ -87,7 +89,7 @@
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <ToggleSwitch Header="Vary upload speed" IsOn="{x:Bind ViewModel.UploadJitterEnabled, Mode=TwoWay}" OnContent="On" OffContent="Off" />
+                    <ToggleSwitch Header="Add a random amount to the upload speed" IsOn="{x:Bind ViewModel.UploadJitterEnabled, Mode=TwoWay}" OnContent="On" OffContent="Off" />
                     <NumberBox Grid.Column="1" Width="110" Header="Min (KiB/s)" Minimum="0" VerticalAlignment="Bottom" IsEnabled="{x:Bind ViewModel.UploadJitterEnabled, Mode=OneWay}" Value="{x:Bind ViewModel.UploadJitterMinKiB, Mode=TwoWay}" />
                     <NumberBox Grid.Column="2" Width="110" Header="Max (KiB/s)" Minimum="0" VerticalAlignment="Bottom" IsEnabled="{x:Bind ViewModel.UploadJitterEnabled, Mode=OneWay}" Value="{x:Bind ViewModel.UploadJitterMaxKiB, Mode=TwoWay}" />
                 </Grid>
@@ -99,7 +101,7 @@
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <ToggleSwitch Header="Vary download speed" IsOn="{x:Bind ViewModel.DownloadJitterEnabled, Mode=TwoWay}" OnContent="On" OffContent="Off" />
+                    <ToggleSwitch Header="Add a random amount to the download speed" IsOn="{x:Bind ViewModel.DownloadJitterEnabled, Mode=TwoWay}" OnContent="On" OffContent="Off" />
                     <NumberBox Grid.Column="1" Width="110" Header="Min (KiB/s)" Minimum="0" VerticalAlignment="Bottom" IsEnabled="{x:Bind ViewModel.DownloadJitterEnabled, Mode=OneWay}" Value="{x:Bind ViewModel.DownloadJitterMinKiB, Mode=TwoWay}" />
                     <NumberBox Grid.Column="2" Width="110" Header="Max (KiB/s)" Minimum="0" VerticalAlignment="Bottom" IsEnabled="{x:Bind ViewModel.DownloadJitterEnabled, Mode=OneWay}" Value="{x:Bind ViewModel.DownloadJitterMaxKiB, Mode=TwoWay}" />
                 </Grid>
@@ -112,7 +114,7 @@
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <ToggleSwitch Header="New upload speed at every announce" IsOn="{x:Bind ViewModel.AnnounceUploadRandomEnabled, Mode=TwoWay}" OnContent="On" OffContent="Off" />
+                    <ToggleSwitch Header="Redraw the upload speed at every announce" IsOn="{x:Bind ViewModel.AnnounceUploadRandomEnabled, Mode=TwoWay}" OnContent="On" OffContent="Off" />
                     <NumberBox Grid.Column="1" Width="110" Header="Min (KiB/s)" Minimum="0" VerticalAlignment="Bottom" IsEnabled="{x:Bind ViewModel.AnnounceUploadRandomEnabled, Mode=OneWay}" Value="{x:Bind ViewModel.AnnounceUploadMinKiB, Mode=TwoWay}" />
                     <NumberBox Grid.Column="2" Width="110" Header="Max (KiB/s)" Minimum="0" VerticalAlignment="Bottom" IsEnabled="{x:Bind ViewModel.AnnounceUploadRandomEnabled, Mode=OneWay}" Value="{x:Bind ViewModel.AnnounceUploadMaxKiB, Mode=TwoWay}" />
                 </Grid>
@@ -124,7 +126,7 @@
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <ToggleSwitch Header="New download speed at every announce" IsOn="{x:Bind ViewModel.AnnounceDownloadRandomEnabled, Mode=TwoWay}" OnContent="On" OffContent="Off" />
+                    <ToggleSwitch Header="Redraw the download speed at every announce" IsOn="{x:Bind ViewModel.AnnounceDownloadRandomEnabled, Mode=TwoWay}" OnContent="On" OffContent="Off" />
                     <NumberBox Grid.Column="1" Width="110" Header="Min (KiB/s)" Minimum="0" VerticalAlignment="Bottom" IsEnabled="{x:Bind ViewModel.AnnounceDownloadRandomEnabled, Mode=OneWay}" Value="{x:Bind ViewModel.AnnounceDownloadMinKiB, Mode=TwoWay}" />
                     <NumberBox Grid.Column="2" Width="110" Header="Max (KiB/s)" Minimum="0" VerticalAlignment="Bottom" IsEnabled="{x:Bind ViewModel.AnnounceDownloadRandomEnabled, Mode=OneWay}" Value="{x:Bind ViewModel.AnnounceDownloadMaxKiB, Mode=TwoWay}" />
                 </Grid>

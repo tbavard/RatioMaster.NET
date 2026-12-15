@@ -136,6 +136,7 @@
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
                             <StackPanel>
                                 <TextBlock Text="Status" Style="{StaticResource StatLabelStyle}" />
@@ -168,6 +169,14 @@
                             <StackPanel Grid.Row="3" Grid.Column="1">
                                 <TextBlock Text="Leechers" Style="{StaticResource StatLabelStyle}" />
                                 <TextBlock Text="{x:Bind ViewModel.Selected.LeechersText, Mode=OneWay}" Style="{StaticResource StatValueStyle}" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="4">
+                                <TextBlock Text="Upload speed" Style="{StaticResource StatLabelStyle}" />
+                                <TextBlock Text="{x:Bind ViewModel.Selected.UploadSpeedText, Mode=OneWay}" Style="{StaticResource StatValueStyle}" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="4" Grid.Column="1">
+                                <TextBlock Text="Download speed" Style="{StaticResource StatLabelStyle}" />
+                                <TextBlock Text="{x:Bind ViewModel.Selected.DownloadSpeedText, Mode=OneWay}" Style="{StaticResource StatValueStyle}" />
                             </StackPanel>
                         </Grid>
 

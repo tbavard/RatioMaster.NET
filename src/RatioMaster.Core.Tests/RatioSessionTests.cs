@@ -276,6 +276,29 @@ public class RatioSessionTests
     }
 
     [Fact]
+    public async Task Upload_variation_is_applied_every_second_within_its_range()
+    {
+        await using var session = CreateSession(
+            _tracker,
+            _time,
+            Settings(s => s with { UploadRate = 1000 * 1024, UploadJitter = new RateJitter(100, 1000) }));
+        await StartAndWaitRunningAsync(session);
+
+        var deltas = new List<long>();
+        var previous = session.Snapshot.Uploaded;
+        for (var i = 0; i < 20; i++)
+        {
+            await AdvanceAsync(session, _time, 1);
+            deltas.Add(session.Snapshot.Uploaded - previous);
+            Assert.Equal(deltas[^1], session.Snapshot.ActualUploadRate);
+            previous = session.Snapshot.Uploaded;
+        }
+
+        Assert.All(deltas, delta => Assert.InRange(delta, 1100L * 1024, 1999L * 1024));
+        Assert.True(deltas.Distinct().Count() > 5, "the uploaded amount should differ from one second to the next");
+    }
+
+    [Fact]
     public async Task Rates_can_be_changed_while_running()
     {
         await using var session = CreateSession(_tracker, _time, Settings());

@@ -98,6 +98,12 @@ public sealed record SessionSnapshot
 
     public long DownloadRate { get; init; }
 
+    /// <summary>Upload speed of the last second, random variation included (bytes per second).</summary>
+    public long ActualUploadRate { get; init; }
+
+    /// <summary>Download speed of the last second, random variation included (bytes per second).</summary>
+    public long ActualDownloadRate { get; init; }
+
     public int? Seeders { get; init; }
 
     public int? Leechers { get; init; }

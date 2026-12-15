@@ -85,6 +85,31 @@ public class TransferStateTests
     }
 
     [Fact]
+    public void Current_rates_report_what_was_really_added_including_the_variation()
+    {
+        var state = Create(up: 1000, down: 500);
+        state.UploadJitter = new RateJitter(5, 10);
+
+        state.Advance(Second);
+
+        Assert.InRange(state.CurrentUploadRate, 1000 + (5 * 1024), 1000 + (10 * 1024) - 1);
+        Assert.Equal(state.Uploaded, state.CurrentUploadRate);
+        Assert.Equal(500, state.CurrentDownloadRate);
+    }
+
+    [Fact]
+    public void Current_rates_are_zero_when_upload_is_paused_and_when_seeding()
+    {
+        var state = Create(percent: 100);
+        state.UploadSuspended = true;
+
+        state.Advance(Second);
+
+        Assert.Equal(0, state.CurrentUploadRate);
+        Assert.Equal(0, state.CurrentDownloadRate);
+    }
+
+    [Fact]
     public void Jitter_bounds_can_be_given_in_any_order()
     {
         var state = Create(up: 0);
