@@ -50,8 +50,8 @@ public static class LegacySettingsImporter
 
         return new AppSettings
         {
-            MinimizeToTray = Flag(root, "MinimizeToTray", true),
-            CloseToTray = Flag(root, "CloseToTray", true),
+            MinimizeToTray = Flag(root, "MinimizeToTray", false),
+            CloseToTray = Flag(root, "CloseToTray", false),
             ClientName = $"{client} {version}".Trim(),
             UploadRateKiB = Number(root, "UploadRate", defaults.UploadRateKiB),
             DownloadRateKiB = Number(root, "DownloadRate", defaults.DownloadRateKiB),
