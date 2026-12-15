@@ -44,6 +44,23 @@ dotnet publish src/RatioMaster.App/RatioMaster.App.csproj -c Release -p:Platform
 
 The GitHub Actions workflow builds, tests and publishes this artifact on every push and pull request.
 
+## Releases
+
+Binaries are published on the GitHub Releases page as `RatioMaster-<version>-win-x64.zip` (self-contained, nothing to install).
+To publish a version:
+
+1. Set `<Version>` in `src/Directory.Build.props` and describe the changes under a `## <version>` heading in `CHANGELOG.md`.
+2. Commit, then create and push a tag named `v<version>`:
+
+   ```
+   git tag v2.0.0
+   git push origin v2.0.0
+   ```
+
+The `Release` workflow checks that the tag matches the project version, builds, runs the tests, zips the application and
+creates the release with the notes from `CHANGELOG.md`. A tag with a suffix (for example `v2.1.0-beta.1`) is published as a pre-release.
+The executable is not code-signed, so Windows SmartScreen may warn on the first launch.
+
 ## Settings
 
 User settings are stored in `%AppData%\RatioMaster\settings.json`. The proxy password is encrypted with

@@ -1,0 +1,83 @@
+name: Release
+
+on:
+  push:
+    tags: [ 'v*' ]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v5
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: '10.0.x'
+
+    - name: Check that the tag matches the project version
+      shell: pwsh
+      env:
+        TAG: ${{ github.ref_name }}
+      run: |
+        $tagVersion = $env:TAG.TrimStart('v').Split('-')[0]
+        [xml]$props = Get-Content src/Directory.Build.props
+        $projectVersion = $props.SelectSingleNode('//Version').InnerText
+        if ($tagVersion -ne $projectVersion) {
+          throw "Tag $env:TAG does not match <Version>$projectVersion</Version> in src/Directory.Build.props."
+        }
+
+    - name: Restore
+      run: dotnet restore src/RatioMaster.slnx
+
+    - name: Build
+      run: dotnet build src/RatioMaster.slnx --no-restore --configuration Release
+
+    - name: Test
+      run: dotnet test src/RatioMaster.slnx --no-build --configuration Release --verbosity normal
+
+    - name: Publish (self-contained, win-x64)
+      run: >
+        dotnet publish src/RatioMaster.App/RatioMaster.App.csproj
+        --configuration Release
+        -p:Platform=x64
+        --runtime win-x64
+        --self-contained true
+        -p:WindowsAppSDKSelfContained=true
+        --output artifacts/RatioMaster
+
+    - name: Create the archive and the release notes
+      shell: pwsh
+      env:
+        TAG: ${{ github.ref_name }}
+      run: |
+        $version = $env:TAG.TrimStart('v')
+        Compress-Archive -Path artifacts/RatioMaster -DestinationPath "RatioMaster-$version-win-x64.zip"
+
+        $notes = @()
+        $inSection = $false
+        foreach ($line in Get-Content CHANGELOG.md) {
+          if ($line -match '^## ') {
+            $inSection = $line.Trim() -eq "## $($version.Split('-')[0])"
+            continue
+          }
+          if ($inSection) { $notes += $line }
+        }
+        $text = ($notes -join "`n").Trim()
+        if (-not $text) { $text = 'See CHANGELOG.md for the changes in this version.' }
+        Set-Content -Path release-notes.md -Value $text
+
+    - name: Create the GitHub release
+      shell: pwsh
+      env:
+        TAG: ${{ github.ref_name }}
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        $version = $env:TAG.TrimStart('v')
+        $arguments = @($env:TAG, "RatioMaster-$version-win-x64.zip", '--title', "RatioMaster $version", '--notes-file', 'release-notes.md', '--verify-tag')
+        if ($env:TAG.Contains('-')) { $arguments += '--prerelease' }
+        gh release create @arguments
