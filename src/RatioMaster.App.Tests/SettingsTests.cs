@@ -195,15 +195,15 @@ public sealed class SettingsTests : IDisposable
     }
 
     [Fact]
-    public void Legacy_missing_values_use_the_old_defaults_and_the_interval_is_bounded()
+    public void Legacy_missing_values_use_the_current_defaults_and_the_interval_is_bounded()
     {
         File.WriteAllText(LegacyPath, """{"Version":"1.0","Interval":"99999"}""");
 
         var settings = LegacySettingsImporter.TryLoad(LegacyPath)!;
 
         Assert.Equal(3600, settings.IntervalSeconds);
-        Assert.True(settings.MinimizeToTray);
-        Assert.True(settings.CloseToTray);
+        Assert.False(settings.MinimizeToTray);
+        Assert.False(settings.CloseToTray);
         Assert.Equal("uTorrent 3.3.2", settings.ClientName);
     }
 }

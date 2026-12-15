@@ -14,7 +14,7 @@ public sealed class TorrentEntry
 
     public int DownloadRateKiB { get; set; }
 
-    public double InitialPercent { get; set; }
+    public double InitialPercent { get; set; } = 100;
 
     public int StopKindIndex { get; set; }
 

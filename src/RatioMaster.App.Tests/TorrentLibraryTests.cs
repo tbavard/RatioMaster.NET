@@ -25,6 +25,13 @@ public sealed class TorrentLibraryTests : IDisposable
     }
 
     [Fact]
+    public void A_new_entry_starts_fully_downloaded()
+    {
+        Assert.Equal(100, new TorrentEntry().InitialPercent);
+        Assert.Equal(100, new TorrentEntry().Normalized().InitialPercent);
+    }
+
+    [Fact]
     public void Normalized_replaces_invalid_values()
     {
         var entry = new TorrentEntry
