@@ -1,4 +1,4 @@
-﻿name: .NET Desktop
+name: Build
 
 on:
   push:
@@ -18,20 +18,27 @@ jobs:
       with:
         dotnet-version: '10.0.x'
 
-    - name: Restore dependencies
-      run: dotnet restore Source/RatioMaster.sln
-
-    - name: Build
-      run: dotnet build Source/RatioMaster.sln --no-restore --configuration Release
-
-    - name: Test
-      run: dotnet test Source/RatioMaster.sln --no-build --configuration Release --verbosity normal
-
-    - name: Restore (new solution)
+    - name: Restore
       run: dotnet restore src/RatioMaster.slnx
 
-    - name: Build (new solution)
+    - name: Build
       run: dotnet build src/RatioMaster.slnx --no-restore --configuration Release
 
-    - name: Test (new solution)
+    - name: Test
       run: dotnet test src/RatioMaster.slnx --no-build --configuration Release --verbosity normal
+
+    - name: Publish (self-contained, win-x64)
+      run: >
+        dotnet publish src/RatioMaster.App/RatioMaster.App.csproj
+        --configuration Release
+        -p:Platform=x64
+        --runtime win-x64
+        --self-contained true
+        -p:WindowsAppSDKSelfContained=true
+        --output artifacts/RatioMaster-win-x64
+
+    - name: Upload artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: RatioMaster-win-x64
+        path: artifacts/RatioMaster-win-x64
