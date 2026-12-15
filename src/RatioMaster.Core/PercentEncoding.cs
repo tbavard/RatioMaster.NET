@@ -22,4 +22,24 @@ public static class PercentEncoding
 
         return builder.ToString();
     }
+
+    /// <summary>Reverses <see cref="Encode"/>: "%xx" becomes one byte, any other char its Latin-1 byte.</summary>
+    public static byte[] Decode(string text)
+    {
+        var bytes = new List<byte>(text.Length);
+        for (var i = 0; i < text.Length; i++)
+        {
+            if (text[i] == '%' && i + 2 < text.Length && Uri.IsHexDigit(text[i + 1]) && Uri.IsHexDigit(text[i + 2]))
+            {
+                bytes.Add(Convert.ToByte(text.Substring(i + 1, 2), 16));
+                i += 2;
+            }
+            else
+            {
+                bytes.Add((byte)text[i]);
+            }
+        }
+
+        return [.. bytes];
+    }
 }

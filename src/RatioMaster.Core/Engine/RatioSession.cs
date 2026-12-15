@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using RatioMaster.Core.Clients;
+using RatioMaster.Core.Net;
 using RatioMaster.Core.Torrents;
 using RatioMaster.Core.Tracker;
 
@@ -34,6 +35,7 @@ public sealed class RatioSession : IAsyncDisposable
     private int? _seeders;
     private int? _leechers;
     private string? _lastError;
+    private PeerListener? _listener;
 
     public RatioSession(
         TorrentMetadata torrent,
@@ -119,6 +121,7 @@ public sealed class RatioSession : IAsyncDisposable
         var announceStopped = true;
         try
         {
+            StartListener();
             if (!await AnnounceAsync(AnnounceEvent.Started, cancellationToken).ConfigureAwait(false))
             {
                 announceStopped = false;
@@ -171,10 +174,30 @@ public sealed class RatioSession : IAsyncDisposable
         }
         finally
         {
+            _listener?.Dispose();
+            _listener = null;
             if (announceStopped && _state != SessionState.Idle)
             {
                 await SendStoppedAsync().ConfigureAwait(false);
             }
+        }
+    }
+
+    private void StartListener()
+    {
+        if (!_settings.ListenForPeers)
+        {
+            return;
+        }
+
+        _listener = PeerListener.TryStart(_port, _torrent.InfoHash, PercentEncoding.Decode(_identity.PeerId));
+        if (_listener is null)
+        {
+            _logger.LogWarning("Port {Port} is already in use, not listening for peers.", _port);
+        }
+        else
+        {
+            _logger.LogInformation("Listening for peers on port {Port}.", _port);
         }
     }
 

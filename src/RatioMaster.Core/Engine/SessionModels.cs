@@ -73,6 +73,9 @@ public sealed record SessionSettings
 
     public bool IgnoreTrackerFailure { get; init; }
 
+    /// <summary>Answer BitTorrent handshakes on the announced port while the session runs.</summary>
+    public bool ListenForPeers { get; init; }
+
     public StopCondition StopCondition { get; init; } = StopCondition.Never;
 
     /// <summary>Value of the {localip} placeholder.</summary>
