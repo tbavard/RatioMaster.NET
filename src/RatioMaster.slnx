@@ -1,4 +1,7 @@
 <Solution>
+  <Project Path="RatioMaster.App/RatioMaster.App.csproj">
+    <Platform Project="x64" />
+  </Project>
   <Project Path="RatioMaster.Core.Tests/RatioMaster.Core.Tests.csproj" />
   <Project Path="RatioMaster.Core/RatioMaster.Core.csproj" />
 </Solution>

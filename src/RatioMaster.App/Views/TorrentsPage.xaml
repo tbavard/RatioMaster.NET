@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="RatioMaster.Views.TorrentsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:RatioMaster.ViewModels"
+    NavigationCacheMode="Required"
+    AllowDrop="True"
+    DragOver="OnDragOver"
+    Drop="OnDrop">
+
+    <Grid Padding="32,16,32,24" RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Torrents" Style="{StaticResource PageTitleStyle}" Margin="0" />
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
+            <Button Command="{x:Bind ViewModel.AddTorrentsCommand}" Style="{StaticResource AccentButtonStyle}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <SymbolIcon Symbol="Add" />
+                    <TextBlock Text="Add torrents" />
+                </StackPanel>
+            </Button>
+            <Button Command="{x:Bind ViewModel.RemoveSelectedCommand}" IsEnabled="{x:Bind ViewModel.HasTorrents, Mode=OneWay}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <SymbolIcon Symbol="Delete" />
+                    <TextBlock Text="Remove" />
+                </StackPanel>
+            </Button>
+        </StackPanel>
+
+        <ListView
+            Grid.Row="2"
+            ItemsSource="{x:Bind ViewModel.Torrents}"
+            SelectedItem="{x:Bind ViewModel.Selected, Mode=TwoWay}"
+            Visibility="{x:Bind ViewModel.HasTorrents, Mode=OneWay}">
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="vm:TorrentItemViewModel">
+                    <Grid Padding="4,10" ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="{x:Bind Name}" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{x:Bind Details}" Style="{StaticResource CaptionTextStyle}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Text="{x:Bind Status}" VerticalAlignment="Center" Style="{StaticResource CaptionTextStyle}" />
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+
+        <StackPanel
+            Grid.Row="2"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Spacing="8"
+            Visibility="{x:Bind EmptyVisibility(ViewModel.HasTorrents), Mode=OneWay}">
+            <FontIcon Glyph="&#xE896;" FontSize="48" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+            <TextBlock Text="No torrents yet" Style="{StaticResource SubtitleTextBlockStyle}" HorizontalAlignment="Center" />
+            <TextBlock Text="Add a .torrent file, or drop it onto this window." Style="{StaticResource CaptionTextStyle}" HorizontalAlignment="Center" />
+        </StackPanel>
+    </Grid>
+</Page>

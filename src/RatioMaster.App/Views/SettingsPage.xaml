@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="RatioMaster.Views.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer>
+        <StackPanel Padding="32,16,32,32" MaxWidth="860" HorizontalAlignment="Left">
+            <TextBlock Text="Settings" Style="{StaticResource PageTitleStyle}" />
+
+            <TextBlock Text="Appearance" Style="{StaticResource SectionHeaderStyle}" Margin="1,0,0,8" />
+            <Border Style="{StaticResource SettingsCardStyle}">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Theme" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1" Width="200" SelectedIndex="{x:Bind ViewModel.ThemeIndex, Mode=TwoWay}">
+                        <ComboBoxItem Content="Use system setting" />
+                        <ComboBoxItem Content="Light" />
+                        <ComboBoxItem Content="Dark" />
+                    </ComboBox>
+                </Grid>
+            </Border>
+
+            <TextBlock Text="Defaults for new torrents" Style="{StaticResource SectionHeaderStyle}" />
+            <Border Style="{StaticResource SettingsCardStyle}">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Emulated client" />
+                        <TextBlock Text="Identity the tracker sees" Style="{StaticResource CaptionTextStyle}" />
+                    </StackPanel>
+                    <ComboBox Grid.Column="1" Width="260" ItemsSource="{x:Bind ViewModel.ClientNames}" SelectedItem="{x:Bind ViewModel.ClientName, Mode=TwoWay}" />
+                </Grid>
+            </Border>
+            <Border Style="{StaticResource SettingsCardStyle}">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Upload speed (KiB/s)" VerticalAlignment="Center" />
+                    <NumberBox Grid.Column="1" Width="160" Minimum="0" SpinButtonPlacementMode="Inline" Value="{x:Bind ViewModel.UploadRateKiB, Mode=TwoWay}" />
+                </Grid>
+            </Border>
+            <Border Style="{StaticResource SettingsCardStyle}">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Download speed (KiB/s)" VerticalAlignment="Center" />
+                    <NumberBox Grid.Column="1" Width="160" Minimum="0" SpinButtonPlacementMode="Inline" Value="{x:Bind ViewModel.DownloadRateKiB, Mode=TwoWay}" />
+                </Grid>
+            </Border>
+            <Border Style="{StaticResource SettingsCardStyle}">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Announce interval (seconds)" />
+                        <TextBlock Text="Between 60 and 3600; the tracker may override it" Style="{StaticResource CaptionTextStyle}" />
+                    </StackPanel>
+                    <NumberBox Grid.Column="1" Width="160" Minimum="60" Maximum="3600" SpinButtonPlacementMode="Inline" SmallChange="60" Value="{x:Bind ViewModel.IntervalSeconds, Mode=TwoWay}" />
+                </Grid>
+            </Border>
+
+            <TextBlock Text="Random variation" Style="{StaticResource SectionHeaderStyle}" />
+            <Border Style="{StaticResource SettingsCardStyle}">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ToggleSwitch Header="Vary upload speed" IsOn="{x:Bind ViewModel.UploadJitterEnabled, Mode=TwoWay}" OnContent="On" OffContent="Off" />
+                    <NumberBox Grid.Column="1" Width="110" Header="Min (KiB/s)" Minimum="0" VerticalAlignment="Bottom" IsEnabled="{x:Bind ViewModel.UploadJitterEnabled, Mode=OneWay}" Value="{x:Bind ViewModel.UploadJitterMinKiB, Mode=TwoWay}" />
+                    <NumberBox Grid.Column="2" Width="110" Header="Max (KiB/s)" Minimum="0" VerticalAlignment="Bottom" IsEnabled="{x:Bind ViewModel.UploadJitterEnabled, Mode=OneWay}" Value="{x:Bind ViewModel.UploadJitterMaxKiB, Mode=TwoWay}" />
+                </Grid>
+            </Border>
+            <Border Style="{StaticResource SettingsCardStyle}">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ToggleSwitch Header="Vary download speed" IsOn="{x:Bind ViewModel.DownloadJitterEnabled, Mode=TwoWay}" OnContent="On" OffContent="Off" />
+                    <NumberBox Grid.Column="1" Width="110" Header="Min (KiB/s)" Minimum="0" VerticalAlignment="Bottom" IsEnabled="{x:Bind ViewModel.DownloadJitterEnabled, Mode=OneWay}" Value="{x:Bind ViewModel.DownloadJitterMinKiB, Mode=TwoWay}" />
+                    <NumberBox Grid.Column="2" Width="110" Header="Max (KiB/s)" Minimum="0" VerticalAlignment="Bottom" IsEnabled="{x:Bind ViewModel.DownloadJitterEnabled, Mode=OneWay}" Value="{x:Bind ViewModel.DownloadJitterMaxKiB, Mode=TwoWay}" />
+                </Grid>
+            </Border>
+
+            <TextBlock Text="Tracker behavior" Style="{StaticResource SectionHeaderStyle}" />
+            <Border Style="{StaticResource SettingsCardStyle}">
+                <StackPanel Spacing="4">
+                    <CheckBox Content="Ask the tracker for seeder and leecher counts (scrape)" IsChecked="{x:Bind ViewModel.RequestScrape, Mode=TwoWay}" />
+                    <CheckBox Content="Pause uploading while nobody is downloading" IsChecked="{x:Bind ViewModel.PauseUploadWithoutLeechers, Mode=TwoWay}" />
+                    <CheckBox Content="Keep going when the tracker reports an error" IsChecked="{x:Bind ViewModel.IgnoreTrackerFailure, Mode=TwoWay}" />
+                    <CheckBox Content="Accept invalid HTTPS certificates" IsChecked="{x:Bind ViewModel.AcceptInvalidCertificates, Mode=TwoWay}" />
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="Proxy" Style="{StaticResource SectionHeaderStyle}" />
+            <Border Style="{StaticResource SettingsCardStyle}">
+                <StackPanel Spacing="12">
+                    <ComboBox Header="Type" Width="200" SelectedIndex="{x:Bind ViewModel.ProxyTypeIndex, Mode=TwoWay}">
+                        <ComboBoxItem Content="None" />
+                        <ComboBoxItem Content="HTTP" />
+                        <ComboBoxItem Content="SOCKS4" />
+                        <ComboBoxItem Content="SOCKS4a" />
+                        <ComboBoxItem Content="SOCKS5" />
+                    </ComboBox>
+                    <Grid ColumnSpacing="12" Visibility="{x:Bind ViewModel.IsProxyEnabled, Mode=OneWay}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="140" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Header="Host" Text="{x:Bind ViewModel.ProxyHost, Mode=TwoWay}" />
+                        <NumberBox Grid.Column="1" Header="Port" Minimum="0" Maximum="65535" Value="{x:Bind ViewModel.ProxyPort, Mode=TwoWay}" />
+                    </Grid>
+                    <Grid ColumnSpacing="12" Visibility="{x:Bind ViewModel.IsProxyEnabled, Mode=OneWay}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Header="User name" Text="{x:Bind ViewModel.ProxyUser, Mode=TwoWay}" />
+                        <PasswordBox Grid.Column="1" Header="Password" Password="{x:Bind ViewModel.ProxyPassword, Mode=TwoWay}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>
