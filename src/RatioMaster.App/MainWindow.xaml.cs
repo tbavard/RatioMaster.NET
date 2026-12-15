@@ -25,7 +25,7 @@ public sealed partial class MainWindow : Window
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
         AppWindow.SetIcon(_iconPath);
-        AppWindow.Resize(new SizeInt32(1100, 720));
+        SetInitialSize();
 
         ApplyTheme();
         UpdateTray();
@@ -36,6 +36,23 @@ public sealed partial class MainWindow : Window
         AppWindow.Closing += OnClosing;
         AppWindow.Changed += OnAppWindowChanged;
     }
+
+    /// <summary>Opens at 1200x860 device-independent pixels, centered, and never larger than 90% of the screen.</summary>
+    private void SetInitialSize()
+    {
+        var scale = GetDpiForWindow(WindowNative.GetWindowHandle(this)) / 96.0;
+        var area = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
+        var width = (int)Math.Min(1200 * scale, area.Width * 0.9);
+        var height = (int)Math.Min(860 * scale, area.Height * 0.9);
+        AppWindow.MoveAndResize(new RectInt32(
+            area.X + ((area.Width - width) / 2),
+            area.Y + ((area.Height - height) / 2),
+            width,
+            height));
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern uint GetDpiForWindow(IntPtr window);
 
     private void OnSettingsChanged()
     {
