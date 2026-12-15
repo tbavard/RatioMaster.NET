@@ -124,7 +124,7 @@ public sealed partial class TorrentItemViewModel : ObservableObject
         _ => "Idle",
     };
 
-    public double ProgressPercent => Snapshot?.PercentComplete ?? InitialPercent;
+    public double ProgressPercent => Snapshot?.PercentComplete ?? (double.IsNaN(InitialPercent) ? 0 : Math.Clamp(InitialPercent, 0, 100));
 
     public string UploadedText => ByteSize.Format(Snapshot?.Uploaded ?? 0);
 
@@ -148,20 +148,20 @@ public sealed partial class TorrentItemViewModel : ObservableObject
 
     public bool HasError => !string.IsNullOrEmpty(ErrorText);
 
-    public TorrentEntry ToEntry() => new()
+    public TorrentEntry ToEntry() => new TorrentEntry
     {
         InfoHash = Torrent.InfoHashHex,
         ClientName = ClientName,
-        UploadRateKiB = (int)Math.Max(0, Math.Round(UploadRateKiB)),
-        DownloadRateKiB = (int)Math.Max(0, Math.Round(DownloadRateKiB)),
-        InitialPercent = Math.Clamp(InitialPercent, 0, 100),
+        UploadRateKiB = TorrentEntry.ToInt(UploadRateKiB),
+        DownloadRateKiB = TorrentEntry.ToInt(DownloadRateKiB),
+        InitialPercent = InitialPercent,
         StopKindIndex = StopKindIndex,
         StopValue = StopValue,
-        CustomPeerId = CustomPeerId.Trim(),
-        CustomKey = CustomKey.Trim(),
-        CustomPort = (int)Math.Clamp(double.IsNaN(CustomPort) ? 0 : Math.Round(CustomPort), 0, 65535),
-        CustomNumWant = (int)Math.Clamp(double.IsNaN(CustomNumWant) ? 0 : Math.Round(CustomNumWant), 0, 1000),
-    };
+        CustomPeerId = (CustomPeerId ?? string.Empty).Trim(),
+        CustomKey = (CustomKey ?? string.Empty).Trim(),
+        CustomPort = TorrentEntry.ToInt(CustomPort, 65535),
+        CustomNumWant = TorrentEntry.ToInt(CustomNumWant, 1000),
+    }.Normalized();
 
     public void Start()
     {
@@ -263,7 +263,7 @@ public sealed partial class TorrentItemViewModel : ObservableObject
     }
 
     private void ApplyRates() =>
-        _handle?.Session.SetRates((long)Math.Max(0, UploadRateKiB) * 1024, (long)Math.Max(0, DownloadRateKiB) * 1024);
+        _handle?.Session.SetRates(TorrentEntry.ToInt(UploadRateKiB) * 1024L, TorrentEntry.ToInt(DownloadRateKiB) * 1024L);
 
     private void OnSnapshot(SessionSnapshot snapshot) => _ui.TryEnqueue(() => Apply(snapshot));
 

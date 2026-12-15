@@ -67,7 +67,7 @@
             Visibility="{x:Bind ViewModel.HasTorrents, Mode=OneWay}">
             <ListView.ItemTemplate>
                 <DataTemplate x:DataType="vm:TorrentItemViewModel">
-                    <Grid Padding="4,10" ColumnSpacing="16" RowSpacing="6">
+                    <Grid Padding="4,10" ColumnSpacing="16" RowSpacing="6" AutomationProperties.Name="{x:Bind Name}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />

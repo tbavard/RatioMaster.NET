@@ -27,6 +27,29 @@ public sealed class TorrentEntry
     public int CustomPort { get; set; }
 
     public int CustomNumWant { get; set; }
+
+    /// <summary>Converts a value coming from a NumberBox (NaN when the box is empty) to a bounded integer.</summary>
+    public static int ToInt(double value, int max = int.MaxValue) =>
+        double.IsNaN(value) || double.IsInfinity(value) ? 0 : (int)Math.Clamp(Math.Round(value), 0, max);
+
+    /// <summary>A copy that is always safe to serialize and to feed to a session.</summary>
+    public TorrentEntry Normalized() => new()
+    {
+        InfoHash = InfoHash ?? string.Empty,
+        ClientName = ClientName ?? string.Empty,
+        UploadRateKiB = Math.Max(0, UploadRateKiB),
+        DownloadRateKiB = Math.Max(0, DownloadRateKiB),
+        InitialPercent = Clean(InitialPercent, 100),
+        StopKindIndex = Math.Clamp(StopKindIndex, 0, 6),
+        StopValue = Clean(StopValue, 1_000_000_000),
+        CustomPeerId = CustomPeerId ?? string.Empty,
+        CustomKey = CustomKey ?? string.Empty,
+        CustomPort = Math.Clamp(CustomPort, 0, 65535),
+        CustomNumWant = Math.Clamp(CustomNumWant, 0, 1000),
+    };
+
+    private static double Clean(double value, double max) =>
+        double.IsNaN(value) || double.IsInfinity(value) ? 0 : Math.Clamp(value, 0, max);
 }
 
 public sealed record LoadedTorrent(TorrentMetadata Torrent, TorrentEntry Entry);
@@ -108,10 +131,10 @@ public sealed class TorrentLibrary
         {
             Directory.CreateDirectory(_root);
             var temp = IndexPath + ".tmp";
-            File.WriteAllText(temp, JsonSerializer.Serialize(entries, JsonOptions));
+            File.WriteAllText(temp, JsonSerializer.Serialize(entries.Select(entry => entry.Normalized()).ToList(), JsonOptions));
             File.Move(temp, IndexPath, overwrite: true);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
             _logger.LogWarning("Could not save the torrent list: {Message}", ex.Message);
         }

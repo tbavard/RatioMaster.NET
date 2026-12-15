@@ -52,6 +52,8 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public IReadOnlyList<string> ClientNames { get; }
 
+    public string ClientsFilePath => ClientCatalogLoader.DefaultUserFilePath;
+
     public bool IsProxyEnabled => ProxyTypeIndex != (int)ProxyType.None;
 
     [ObservableProperty]
@@ -141,6 +143,19 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     public partial string ProxyPassword { get; set; } = string.Empty;
+
+    [RelayCommand]
+    private void EditClientsFile()
+    {
+        try
+        {
+            FileOpener.Open(ClientCatalogLoader.EnsureUserFile());
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+        {
+            _ = App.GetService<IDialogService>().ShowErrorAsync("Cannot open clients.json", ex.Message);
+        }
+    }
 
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {

@@ -65,7 +65,7 @@ public sealed partial class MainWindow : Window
         if (wanted && _tray is null)
         {
             _tray = new TrayIcon(WindowNative.GetWindowHandle(this), _iconPath, "RatioMaster");
-            _tray.OpenRequested += () => DispatcherQueue.TryEnqueue(RestoreFromTray);
+            _tray.OpenRequested += () => DispatcherQueue.TryEnqueue(Restore);
             _tray.ExitRequested += () => DispatcherQueue.TryEnqueue(ExitApplication);
         }
 
@@ -77,13 +77,14 @@ public sealed partial class MainWindow : Window
 
         if (!AppWindow.IsVisible)
         {
-            RestoreFromTray();
+            Restore();
         }
 
         _tray?.Hide();
     }
 
-    private void RestoreFromTray()
+    /// <summary>Brings the window back, whether it is minimized, hidden in the notification area or behind others.</summary>
+    public void Restore()
     {
         AppWindow.Show();
         (AppWindow.Presenter as OverlappedPresenter)?.Restore();

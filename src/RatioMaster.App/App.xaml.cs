@@ -19,6 +19,8 @@ public partial class App : Application
 
     public static new App Current => (App)Application.Current;
 
+    private SingleInstanceGuard? _instance;
+
     public static MainWindow MainWindow { get; private set; } = null!;
 
     public IServiceProvider Services { get; }
@@ -28,7 +30,15 @@ public partial class App : Application
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
+        _instance = new SingleInstanceGuard("RatioMaster");
+        if (!_instance.IsFirstInstance)
+        {
+            _instance.SignalFirstInstance();
+            Environment.Exit(0);
+        }
+
         MainWindow = new MainWindow(GetService<ISettingsService>());
+        _instance.ActivationRequested += () => MainWindow.DispatcherQueue.TryEnqueue(MainWindow.Restore);
         MainWindow.Activate();
 
         GetService<ILogger<App>>().LogInformation(
@@ -45,7 +55,7 @@ public partial class App : Application
             .SetMinimumLevel(LogLevel.Information)
             .AddProvider(new InMemoryLoggerProvider(logStore)));
 
-        services.AddSingleton(_ => ClientCatalog.LoadDefault());
+        services.AddSingleton(provider => ClientCatalogLoader.Load(provider.GetRequiredService<ILogger<ClientCatalog>>()));
         services.AddSingleton<ISettingsService>(provider =>
             new SettingsService(provider.GetRequiredService<ILogger<SettingsService>>()));
         services.AddSingleton<IDialogService, DialogService>();

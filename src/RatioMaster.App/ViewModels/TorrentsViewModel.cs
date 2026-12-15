@@ -194,5 +194,9 @@ public sealed partial class TorrentsViewModel : ObservableObject
         catch (OperationCanceledException)
         {
         }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        {
+            _logger.LogWarning("Could not save the torrent list: {Message}", ex.Message);
+        }
     }
 }

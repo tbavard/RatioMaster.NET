@@ -169,6 +169,22 @@
                     </Grid>
                 </StackPanel>
             </Border>
+
+            <TextBlock Text="Advanced" Style="{StaticResource SectionHeaderStyle}" />
+            <Border Style="{StaticResource SettingsCardStyle}">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Client definitions" />
+                        <TextBlock Text="Edit the emulated clients (peer id, headers, query format). Restart RatioMaster to apply changes." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                        <TextBlock Text="{x:Bind ViewModel.ClientsFilePath}" Style="{StaticResource CaptionTextStyle}" TextTrimming="CharacterEllipsis" IsTextSelectionEnabled="True" />
+                    </StackPanel>
+                    <Button Grid.Column="1" AutomationProperties.Name="Edit clients.json" Content="Edit clients.json" Command="{x:Bind ViewModel.EditClientsFileCommand}" VerticalAlignment="Center" />
+                </Grid>
+            </Border>
         </StackPanel>
     </ScrollViewer>
 </Page>
