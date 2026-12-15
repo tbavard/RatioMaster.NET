@@ -51,6 +51,7 @@ public partial class App : Application
         services.AddSingleton<IDialogService, DialogService>();
         services.AddSingleton<TorrentLibrary>();
         services.AddSingleton<ISessionFactory, SessionFactory>();
+        services.AddSingleton<IClientMemoryReader, ClientMemoryReader>();
 
         services.AddSingleton<TorrentsViewModel>();
         services.AddSingleton<LogViewModel>();

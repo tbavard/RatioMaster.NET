@@ -19,6 +19,15 @@ public sealed partial class SettingsViewModel : ObservableObject
         _loading = true;
         var s = settings.Current;
         ThemeIndex = (int)s.Theme;
+        MinimizeToTray = s.MinimizeToTray;
+        CloseToTray = s.CloseToTray;
+        ListenForPeers = s.ListenForPeers;
+        AnnounceUploadRandomEnabled = s.AnnounceUploadRandomEnabled;
+        AnnounceUploadMinKiB = s.AnnounceUploadMinKiB;
+        AnnounceUploadMaxKiB = s.AnnounceUploadMaxKiB;
+        AnnounceDownloadRandomEnabled = s.AnnounceDownloadRandomEnabled;
+        AnnounceDownloadMinKiB = s.AnnounceDownloadMinKiB;
+        AnnounceDownloadMaxKiB = s.AnnounceDownloadMaxKiB;
         ClientName = catalog.GetOrDefault(s.ClientName).Name;
         UploadRateKiB = s.UploadRateKiB;
         DownloadRateKiB = s.DownloadRateKiB;
@@ -47,6 +56,33 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     public partial int ThemeIndex { get; set; }
+
+    [ObservableProperty]
+    public partial bool MinimizeToTray { get; set; }
+
+    [ObservableProperty]
+    public partial bool CloseToTray { get; set; }
+
+    [ObservableProperty]
+    public partial bool ListenForPeers { get; set; }
+
+    [ObservableProperty]
+    public partial bool AnnounceUploadRandomEnabled { get; set; }
+
+    [ObservableProperty]
+    public partial double AnnounceUploadMinKiB { get; set; }
+
+    [ObservableProperty]
+    public partial double AnnounceUploadMaxKiB { get; set; }
+
+    [ObservableProperty]
+    public partial bool AnnounceDownloadRandomEnabled { get; set; }
+
+    [ObservableProperty]
+    public partial double AnnounceDownloadMinKiB { get; set; }
+
+    [ObservableProperty]
+    public partial double AnnounceDownloadMaxKiB { get; set; }
 
     [ObservableProperty]
     public partial string ClientName { get; set; } = string.Empty;
@@ -119,6 +155,15 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         var s = _settings.Current;
         s.Theme = (AppTheme)Math.Clamp(ThemeIndex, 0, 2);
+        s.MinimizeToTray = MinimizeToTray;
+        s.CloseToTray = CloseToTray;
+        s.ListenForPeers = ListenForPeers;
+        s.AnnounceUploadRandomEnabled = AnnounceUploadRandomEnabled;
+        s.AnnounceUploadMinKiB = ToInt(AnnounceUploadMinKiB);
+        s.AnnounceUploadMaxKiB = ToInt(AnnounceUploadMaxKiB);
+        s.AnnounceDownloadRandomEnabled = AnnounceDownloadRandomEnabled;
+        s.AnnounceDownloadMinKiB = ToInt(AnnounceDownloadMinKiB);
+        s.AnnounceDownloadMaxKiB = ToInt(AnnounceDownloadMaxKiB);
         s.ClientName = ClientName;
         s.UploadRateKiB = ToInt(UploadRateKiB);
         s.DownloadRateKiB = ToInt(DownloadRateKiB);

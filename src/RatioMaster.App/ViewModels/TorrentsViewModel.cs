@@ -16,6 +16,8 @@ public sealed partial class TorrentsViewModel : ObservableObject
     private readonly ISettingsService _settings;
     private readonly TorrentLibrary _library;
     private readonly ISessionFactory _factory;
+    private readonly IClientMemoryReader _memoryReader;
+    private readonly ClientCatalog _catalog;
     private readonly ILogger<TorrentsViewModel> _logger;
     private CancellationTokenSource? _saveDelay;
 
@@ -24,6 +26,7 @@ public sealed partial class TorrentsViewModel : ObservableObject
         ISettingsService settings,
         TorrentLibrary library,
         ISessionFactory factory,
+        IClientMemoryReader memoryReader,
         ClientCatalog catalog,
         ILogger<TorrentsViewModel> logger)
     {
@@ -31,6 +34,8 @@ public sealed partial class TorrentsViewModel : ObservableObject
         _settings = settings;
         _library = library;
         _factory = factory;
+        _memoryReader = memoryReader;
+        _catalog = catalog;
         _logger = logger;
         ClientNames = catalog.Profiles.Select(profile => profile.Name).ToList();
 
@@ -162,7 +167,7 @@ public sealed partial class TorrentsViewModel : ObservableObject
 
     private TorrentItemViewModel CreateItem(TorrentMetadata torrent, TorrentEntry entry)
     {
-        var item = new TorrentItemViewModel(torrent, entry, _factory, _logger);
+        var item = new TorrentItemViewModel(torrent, entry, _factory, _memoryReader, _catalog, _logger);
         item.OptionsChanged += ScheduleSave;
         item.PropertyChanged += (_, _) => OnPropertyChanged(nameof(AnyRunning));
         return item;

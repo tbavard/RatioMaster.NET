@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
+using RatioMaster.Core.Clients;
 using RatioMaster.Core.Engine;
 using RatioMaster.Core.Torrents;
 using RatioMaster.Services;
@@ -20,6 +21,8 @@ public sealed partial class TorrentItemViewModel : ObservableObject
     ];
 
     private readonly ISessionFactory _factory;
+    private readonly IClientMemoryReader _memoryReader;
+    private readonly ClientCatalog _catalog;
     private readonly DispatcherQueue _ui;
     private readonly ILogger _logger;
     private SessionHandle? _handle;
@@ -28,10 +31,14 @@ public sealed partial class TorrentItemViewModel : ObservableObject
         TorrentMetadata torrent,
         TorrentEntry entry,
         ISessionFactory factory,
+        IClientMemoryReader memoryReader,
+        ClientCatalog catalog,
         ILogger logger)
     {
         Torrent = torrent;
         _factory = factory;
+        _memoryReader = memoryReader;
+        _catalog = catalog;
         _logger = logger;
         _ui = DispatcherQueue.GetForCurrentThread();
 
@@ -41,6 +48,10 @@ public sealed partial class TorrentItemViewModel : ObservableObject
         InitialPercent = entry.InitialPercent;
         StopKindIndex = entry.StopKindIndex;
         StopValue = entry.StopValue;
+        CustomPeerId = entry.CustomPeerId;
+        CustomKey = entry.CustomKey;
+        CustomPort = entry.CustomPort;
+        CustomNumWant = entry.CustomNumWant;
     }
 
     public event Action? OptionsChanged;
@@ -64,6 +75,21 @@ public sealed partial class TorrentItemViewModel : ObservableObject
 
     [ObservableProperty]
     public partial double StopValue { get; set; }
+
+    [ObservableProperty]
+    public partial string CustomPeerId { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string CustomKey { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial double CustomPort { get; set; }
+
+    [ObservableProperty]
+    public partial double CustomNumWant { get; set; }
+
+    [ObservableProperty]
+    public partial string IdentityStatus { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial SessionSnapshot? Snapshot { get; set; }
@@ -131,6 +157,10 @@ public sealed partial class TorrentItemViewModel : ObservableObject
         InitialPercent = Math.Clamp(InitialPercent, 0, 100),
         StopKindIndex = StopKindIndex,
         StopValue = StopValue,
+        CustomPeerId = CustomPeerId.Trim(),
+        CustomKey = CustomKey.Trim(),
+        CustomPort = (int)Math.Clamp(double.IsNaN(CustomPort) ? 0 : Math.Round(CustomPort), 0, 65535),
+        CustomNumWant = (int)Math.Clamp(double.IsNaN(CustomNumWant) ? 0 : Math.Round(CustomNumWant), 0, 1000),
     };
 
     public void Start()
@@ -194,6 +224,43 @@ public sealed partial class TorrentItemViewModel : ObservableObject
     }
 
     partial void OnStopValueChanged(double value) => OptionsChanged?.Invoke();
+
+    partial void OnCustomPeerIdChanged(string value) => OptionsChanged?.Invoke();
+
+    partial void OnCustomKeyChanged(string value) => OptionsChanged?.Invoke();
+
+    partial void OnCustomPortChanged(double value) => OptionsChanged?.Invoke();
+
+    partial void OnCustomNumWantChanged(double value) => OptionsChanged?.Invoke();
+
+    [RelayCommand]
+    private async Task ReadFromClientAsync()
+    {
+        var profile = _catalog.GetOrDefault(ClientName);
+        IdentityStatus = "Looking for " + profile.Name + "...";
+
+        var result = await _memoryReader.ReadAsync(profile);
+        IdentityStatus = result.Describe(profile.Name);
+        _logger.LogInformation("{Status}", IdentityStatus);
+
+        if (result.Hint is { } hint)
+        {
+            CustomPeerId = hint.PeerId ?? string.Empty;
+            CustomKey = hint.Key ?? string.Empty;
+            CustomPort = hint.Port ?? 0;
+            CustomNumWant = hint.NumWant ?? 0;
+        }
+    }
+
+    [RelayCommand]
+    private void ClearIdentity()
+    {
+        CustomPeerId = string.Empty;
+        CustomKey = string.Empty;
+        CustomPort = 0;
+        CustomNumWant = 0;
+        IdentityStatus = "A new identity will be generated at every start.";
+    }
 
     private void ApplyRates() =>
         _handle?.Session.SetRates((long)Math.Max(0, UploadRateKiB) * 1024, (long)Math.Max(0, DownloadRateKiB) * 1024);

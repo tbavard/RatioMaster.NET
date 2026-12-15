@@ -1,15 +1,20 @@
+using Microsoft.UI.Windowing;
 using RatioMaster.Models;
 using RatioMaster.Services;
 using RatioMaster.ViewModels;
 using RatioMaster.Views;
 using Windows.Graphics;
+using WinRT.Interop;
 
 namespace RatioMaster;
 
 public sealed partial class MainWindow : Window
 {
     private readonly ISettingsService _settings;
+    private readonly string _iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "Main.ico");
+    private TrayIcon? _tray;
     private bool _closing;
+    private bool _exiting;
 
     public MainWindow(ISettingsService settings)
     {
@@ -19,28 +24,29 @@ public sealed partial class MainWindow : Window
         Title = "RatioMaster";
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
-        AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "Main.ico"));
+        AppWindow.SetIcon(_iconPath);
         AppWindow.Resize(new SizeInt32(1100, 720));
 
         ApplyTheme();
-        settings.Changed += ApplyTheme;
-        Closed += (_, _) => settings.Changed -= ApplyTheme;
+        UpdateTray();
+        settings.Changed += OnSettingsChanged;
+        Closed += OnClosed;
 
         Navigation.SelectedItem = TorrentsItem;
         AppWindow.Closing += OnClosing;
+        AppWindow.Changed += OnAppWindowChanged;
     }
 
-    private async void OnClosing(Microsoft.UI.Windowing.AppWindow sender, Microsoft.UI.Windowing.AppWindowClosingEventArgs args)
+    private void OnSettingsChanged()
     {
-        if (_closing)
-        {
-            return;
-        }
+        ApplyTheme();
+        UpdateTray();
+    }
 
-        args.Cancel = true;
-        _closing = true;
-        await App.GetService<TorrentsViewModel>().StopAllAsync();
-        Close();
+    private void OnClosed(object sender, WindowEventArgs args)
+    {
+        _settings.Changed -= OnSettingsChanged;
+        _tray?.Dispose();
     }
 
     private void ApplyTheme()
@@ -51,6 +57,73 @@ public sealed partial class MainWindow : Window
             AppTheme.Dark => ElementTheme.Dark,
             _ => ElementTheme.Default,
         };
+    }
+
+    private void UpdateTray()
+    {
+        var wanted = _settings.Current.MinimizeToTray || _settings.Current.CloseToTray;
+        if (wanted && _tray is null)
+        {
+            _tray = new TrayIcon(WindowNative.GetWindowHandle(this), _iconPath, "RatioMaster");
+            _tray.OpenRequested += () => DispatcherQueue.TryEnqueue(RestoreFromTray);
+            _tray.ExitRequested += () => DispatcherQueue.TryEnqueue(ExitApplication);
+        }
+
+        if (wanted)
+        {
+            _tray!.Show();
+            return;
+        }
+
+        if (!AppWindow.IsVisible)
+        {
+            RestoreFromTray();
+        }
+
+        _tray?.Hide();
+    }
+
+    private void RestoreFromTray()
+    {
+        AppWindow.Show();
+        (AppWindow.Presenter as OverlappedPresenter)?.Restore();
+        Activate();
+    }
+
+    private void ExitApplication()
+    {
+        _exiting = true;
+        Close();
+    }
+
+    private void OnAppWindowChanged(AppWindow sender, AppWindowChangedEventArgs args)
+    {
+        if (args.DidPresenterChange
+            && _settings.Current.MinimizeToTray
+            && sender.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized })
+        {
+            sender.Hide();
+        }
+    }
+
+    private async void OnClosing(AppWindow sender, AppWindowClosingEventArgs args)
+    {
+        if (_closing)
+        {
+            return;
+        }
+
+        args.Cancel = true;
+        if (!_exiting && _settings.Current.CloseToTray)
+        {
+            sender.Hide();
+            return;
+        }
+
+        _closing = true;
+        _tray?.Hide();
+        await App.GetService<TorrentsViewModel>().StopAllAsync();
+        Close();
     }
 
     private void OnSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)

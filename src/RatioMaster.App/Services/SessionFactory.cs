@@ -42,12 +42,17 @@ public sealed class SessionFactory(
 
         var sessionSettings = new SessionSettings
         {
+            Port = options.CustomPort,
+            NumWant = options.CustomNumWant,
             UploadRate = options.UploadRateKiB * 1024L,
             DownloadRate = options.DownloadRateKiB * 1024L,
             InitialPercentComplete = options.InitialPercent,
             Interval = s.IntervalSeconds,
             UploadJitter = s.UploadJitterEnabled ? new RateJitter(s.UploadJitterMinKiB, s.UploadJitterMaxKiB) : null,
             DownloadJitter = s.DownloadJitterEnabled ? new RateJitter(s.DownloadJitterMinKiB, s.DownloadJitterMaxKiB) : null,
+            RandomizeUploadOnAnnounce = s.AnnounceUploadRandomEnabled ? new RateJitter(s.AnnounceUploadMinKiB, s.AnnounceUploadMaxKiB) : null,
+            RandomizeDownloadOnAnnounce = s.AnnounceDownloadRandomEnabled ? new RateJitter(s.AnnounceDownloadMinKiB, s.AnnounceDownloadMaxKiB) : null,
+            ListenForPeers = s.ListenForPeers && !proxy.IsEnabled,
             RequestScrape = s.RequestScrape,
             PauseUploadWithoutLeechers = s.PauseUploadWithoutLeechers,
             IgnoreTrackerFailure = s.IgnoreTrackerFailure,
@@ -58,12 +63,20 @@ public sealed class SessionFactory(
         var session = new RatioSession(
             torrent,
             profile,
-            ClientIdentity.Generate(profile),
+            BuildIdentity(profile, options),
             sessionSettings,
             tracker,
             logger: loggerFactory.CreateLogger(torrent.Name));
 
         return new SessionHandle(session, tracker);
+    }
+
+    private static ClientIdentity BuildIdentity(ClientProfile profile, TorrentEntry options)
+    {
+        var generated = ClientIdentity.Generate(profile);
+        return new ClientIdentity(
+            string.IsNullOrWhiteSpace(options.CustomPeerId) ? generated.PeerId : options.CustomPeerId.Trim(),
+            string.IsNullOrWhiteSpace(options.CustomKey) ? generated.Key : options.CustomKey.Trim());
     }
 
     private static string DetectLocalIp()

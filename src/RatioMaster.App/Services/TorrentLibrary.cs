@@ -19,6 +19,14 @@ public sealed class TorrentEntry
     public int StopKindIndex { get; set; }
 
     public double StopValue { get; set; }
+
+    public string CustomPeerId { get; set; } = string.Empty;
+
+    public string CustomKey { get; set; } = string.Empty;
+
+    public int CustomPort { get; set; }
+
+    public int CustomNumWant { get; set; }
 }
 
 public sealed record LoadedTorrent(TorrentMetadata Torrent, TorrentEntry Entry);

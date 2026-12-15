@@ -25,14 +25,27 @@ public sealed class SettingsService : ISettingsService
     private readonly string _path;
     private readonly ILogger<SettingsService> _logger;
 
-    public SettingsService(ILogger<SettingsService> logger, string? path = null)
+    public SettingsService(ILogger<SettingsService> logger, string? path = null, string? legacyPath = null)
     {
         _logger = logger;
         _path = path ?? Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             "RatioMaster",
             "settings.json");
-        Current = Load();
+
+        if (File.Exists(_path))
+        {
+            Current = Load();
+            return;
+        }
+
+        var imported = LegacySettingsImporter.TryLoad(legacyPath ?? LegacySettingsImporter.DefaultPath);
+        Current = imported ?? new AppSettings();
+        if (imported is not null)
+        {
+            _logger.LogInformation("Imported the settings of the previous version");
+            Save();
+        }
     }
 
     public AppSettings Current { get; }

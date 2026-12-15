@@ -35,4 +35,19 @@ dotnet run --project src/RatioMaster.App -p:Platform=x64
 
 ## Settings
 
-User settings are stored in `%AppData%\RatioMaster\settings.json`.
+User settings are stored in `%AppData%\RatioMaster\settings.json`. The proxy password is encrypted with
+Windows DPAPI for the current user. On first start, the settings of the previous (Windows Forms) version are imported
+from `%AppData%\RatioMaster.NET\settings.json`.
+
+Added torrents are kept in `%AppData%\RatioMaster\torrents` together with their per-torrent options.
+
+## Features
+
+- Emulation of 43 client versions (peer id, key, headers and query format)
+- Several torrents at once, with live upload/download counters, ratio and swarm size
+- Random speed variation every second and/or at every announce
+- Automatic stop conditions (time, uploaded, downloaded, seeders, leechers)
+- HTTP, SOCKS4, SOCKS4a and SOCKS5 proxies
+- Reading the peer id and key of a running client from its memory ("Read from running client")
+- Optional listener answering BitTorrent handshakes on the announced port
+- Minimize or close to the notification area

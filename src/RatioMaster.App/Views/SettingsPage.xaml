@@ -24,6 +24,13 @@
                 </Grid>
             </Border>
 
+            <Border Style="{StaticResource SettingsCardStyle}">
+                <StackPanel Spacing="4">
+                    <CheckBox Content="Minimize to the notification area" IsChecked="{x:Bind ViewModel.MinimizeToTray, Mode=TwoWay}" />
+                    <CheckBox Content="Keep running in the notification area when the window is closed" IsChecked="{x:Bind ViewModel.CloseToTray, Mode=TwoWay}" />
+                </StackPanel>
+            </Border>
+
             <TextBlock Text="Defaults for new torrents" Style="{StaticResource SectionHeaderStyle}" />
             <Border Style="{StaticResource SettingsCardStyle}">
                 <Grid ColumnSpacing="16">
@@ -98,6 +105,31 @@
                 </Grid>
             </Border>
 
+            <Border Style="{StaticResource SettingsCardStyle}">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ToggleSwitch Header="New upload speed at every announce" IsOn="{x:Bind ViewModel.AnnounceUploadRandomEnabled, Mode=TwoWay}" OnContent="On" OffContent="Off" />
+                    <NumberBox Grid.Column="1" Width="110" Header="Min (KiB/s)" Minimum="0" VerticalAlignment="Bottom" IsEnabled="{x:Bind ViewModel.AnnounceUploadRandomEnabled, Mode=OneWay}" Value="{x:Bind ViewModel.AnnounceUploadMinKiB, Mode=TwoWay}" />
+                    <NumberBox Grid.Column="2" Width="110" Header="Max (KiB/s)" Minimum="0" VerticalAlignment="Bottom" IsEnabled="{x:Bind ViewModel.AnnounceUploadRandomEnabled, Mode=OneWay}" Value="{x:Bind ViewModel.AnnounceUploadMaxKiB, Mode=TwoWay}" />
+                </Grid>
+            </Border>
+            <Border Style="{StaticResource SettingsCardStyle}">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ToggleSwitch Header="New download speed at every announce" IsOn="{x:Bind ViewModel.AnnounceDownloadRandomEnabled, Mode=TwoWay}" OnContent="On" OffContent="Off" />
+                    <NumberBox Grid.Column="1" Width="110" Header="Min (KiB/s)" Minimum="0" VerticalAlignment="Bottom" IsEnabled="{x:Bind ViewModel.AnnounceDownloadRandomEnabled, Mode=OneWay}" Value="{x:Bind ViewModel.AnnounceDownloadMinKiB, Mode=TwoWay}" />
+                    <NumberBox Grid.Column="2" Width="110" Header="Max (KiB/s)" Minimum="0" VerticalAlignment="Bottom" IsEnabled="{x:Bind ViewModel.AnnounceDownloadRandomEnabled, Mode=OneWay}" Value="{x:Bind ViewModel.AnnounceDownloadMaxKiB, Mode=TwoWay}" />
+                </Grid>
+            </Border>
+
             <TextBlock Text="Tracker behavior" Style="{StaticResource SectionHeaderStyle}" />
             <Border Style="{StaticResource SettingsCardStyle}">
                 <StackPanel Spacing="4">
@@ -105,6 +137,7 @@
                     <CheckBox Content="Pause uploading while nobody is downloading" IsChecked="{x:Bind ViewModel.PauseUploadWithoutLeechers, Mode=TwoWay}" />
                     <CheckBox Content="Keep going when the tracker reports an error" IsChecked="{x:Bind ViewModel.IgnoreTrackerFailure, Mode=TwoWay}" />
                     <CheckBox Content="Accept invalid HTTPS certificates" IsChecked="{x:Bind ViewModel.AcceptInvalidCertificates, Mode=TwoWay}" />
+                    <CheckBox Content="Answer peers on the announced port (Windows may ask to allow the firewall)" IsChecked="{x:Bind ViewModel.ListenForPeers, Mode=TwoWay}" />
                 </StackPanel>
             </Border>
 
