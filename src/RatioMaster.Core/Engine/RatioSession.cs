@@ -13,6 +13,7 @@ public sealed class RatioSession : IAsyncDisposable
     private const int MaxInterval = 3600;
     private static readonly TimeSpan Tick = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan StopAnnounceTimeout = TimeSpan.FromSeconds(15);
+    private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(60);
 
     private readonly TorrentMetadata _torrent;
     private readonly ClientProfile _profile;
@@ -36,6 +37,7 @@ public sealed class RatioSession : IAsyncDisposable
     private int? _leechers;
     private string? _lastError;
     private PeerListener? _listener;
+    private bool _startAccepted;
 
     public RatioSession(
         TorrentMetadata torrent,
@@ -129,9 +131,9 @@ public sealed class RatioSession : IAsyncDisposable
                 return;
             }
 
-            SetState(SessionState.Running);
             using var timer = new PeriodicTimer(Tick, _time);
             var last = _time.GetTimestamp();
+            SetState(SessionState.Running);
 
             while (await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(false))
             {
@@ -160,7 +162,8 @@ public sealed class RatioSession : IAsyncDisposable
                 {
                     _announceRequested = false;
                     RandomizeRates();
-                    if (!await AnnounceAsync(AnnounceEvent.None, cancellationToken).ConfigureAwait(false))
+                    var regular = _startAccepted ? AnnounceEvent.None : AnnounceEvent.Started;
+                    if (!await AnnounceAsync(regular, cancellationToken).ConfigureAwait(false))
                     {
                         announceStopped = false;
                         SetState(SessionState.Faulted);
@@ -247,6 +250,7 @@ public sealed class RatioSession : IAsyncDisposable
         {
             _lastError = ex.Message;
             _logger.LogWarning("Announce failed: {Message}", ex.Message);
+            ScheduleRetry();
             Publish();
             return true;
         }
@@ -255,11 +259,13 @@ public sealed class RatioSession : IAsyncDisposable
         {
             _lastError = response.FailureReason;
             _logger.LogWarning("Tracker error: {Reason}", response.FailureReason);
+            ScheduleRetry();
             Publish();
             return _settings.IgnoreTrackerFailure;
         }
 
         _lastError = null;
+        _startAccepted |= announceEvent == AnnounceEvent.Started;
         if (response.WarningMessage is not null)
         {
             _logger.LogWarning("Tracker warning: {Message}", response.WarningMessage);
@@ -282,6 +288,10 @@ public sealed class RatioSession : IAsyncDisposable
         Publish();
         return true;
     }
+
+    /// <summary>After a failure, the next announce happens after <see cref="RetryDelay"/> instead of a full interval.</summary>
+    private void ScheduleRetry() =>
+        _sinceAnnounce = TimeSpan.FromSeconds(Math.Max(0, _interval - RetryDelay.TotalSeconds));
 
     private async Task ScrapeAsync(CancellationToken cancellationToken)
     {

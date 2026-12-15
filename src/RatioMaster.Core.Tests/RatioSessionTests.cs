@@ -171,6 +171,44 @@ public class RatioSessionTests
     }
 
     [Fact]
+    public async Task A_failed_start_is_retried_after_a_minute_with_the_started_event()
+    {
+        var down = true;
+        _tracker.Handler = _ => down ? throw new TrackerException("down") : FakeTracker.Reply();
+        await using var session = CreateSession(_tracker, _time, Settings(s => s with { Interval = 120 }));
+        await StartAndWaitRunningAsync(session);
+
+        down = false;
+        await AdvanceAsync(session, _time, 59);
+        Assert.Single(_tracker.Announces);
+
+        await AdvanceAsync(session, _time, 1);
+        await WaitUntilAsync(() => _tracker.Announces.Count == 2);
+        Assert.Equal(["started", "started"], _tracker.Events);
+        Assert.Null(session.Snapshot.LastError);
+
+        await AdvanceAsync(session, _time, 120);
+        await WaitUntilAsync(() => _tracker.Announces.Count == 3);
+        Assert.Equal("none", _tracker.Events[2]);
+    }
+
+    [Fact]
+    public async Task A_tracker_error_that_is_ignored_is_retried_after_a_minute()
+    {
+        _tracker.Handler = _ => FakeTracker.Reply(("failure reason", new BString("busy")));
+        await using var session = CreateSession(
+            _tracker,
+            _time,
+            Settings(s => s with { Interval = 600, IgnoreTrackerFailure = true }));
+        await StartAndWaitRunningAsync(session);
+
+        await AdvanceAsync(session, _time, 60);
+        await WaitUntilAsync(() => _tracker.Announces.Count == 2);
+
+        Assert.Equal(["started", "started"], _tracker.Events);
+    }
+
+    [Fact]
     public async Task Upload_pauses_without_leechers_and_resumes_when_they_return()
     {
         var leechers = 0;

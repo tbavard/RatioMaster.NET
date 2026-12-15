@@ -41,10 +41,20 @@ public sealed class ClientCatalog
 
     public static ClientCatalog LoadDefault()
     {
-        using var stream = typeof(ClientCatalog).Assembly.GetManifestResourceStream("RatioMaster.Core.clients.json")
-            ?? throw new InvalidOperationException("The embedded clients.json resource is missing.");
+        using var stream = OpenEmbedded();
         return Load(stream);
     }
+
+    /// <summary>The text of the embedded catalog, used as a starting point for a user-edited copy.</summary>
+    public static string ReadEmbeddedJson()
+    {
+        using var reader = new StreamReader(OpenEmbedded());
+        return reader.ReadToEnd();
+    }
+
+    private static Stream OpenEmbedded() =>
+        typeof(ClientCatalog).Assembly.GetManifestResourceStream("RatioMaster.Core.clients.json")
+        ?? throw new InvalidOperationException("The embedded clients.json resource is missing.");
 
     public static ClientCatalog Load(Stream json)
     {

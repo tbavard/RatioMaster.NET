@@ -73,10 +73,12 @@ public sealed class TorrentMetadata
         var info = root.Get<BDictionary>("info")
             ?? throw new TorrentFormatException("The torrent has no 'info' dictionary.");
 
-        var trackers = ReadTrackers(root);
+        var trackers = ReadTrackers(root, out var listed);
         if (trackers.Count == 0)
         {
-            throw new TorrentFormatException("The torrent does not declare any tracker.");
+            throw new TorrentFormatException(listed
+                ? "The torrent only lists trackers that are not supported. Only HTTP and HTTPS trackers can be used (UDP trackers cannot)."
+                : "The torrent does not declare any tracker.");
         }
 
         var pieces = info.Get<BString>("pieces")
@@ -103,7 +105,7 @@ public sealed class TorrentMetadata
             files);
     }
 
-    private static List<Uri> ReadTrackers(BDictionary root)
+    private static List<Uri> ReadTrackers(BDictionary root, out bool listed)
     {
         var candidates = new List<string>();
         if (root.GetString("announce") is { Length: > 0 } announce)
@@ -119,6 +121,7 @@ public sealed class TorrentMetadata
             }
         }
 
+        listed = candidates.Count > 0;
         var trackers = new List<Uri>();
         foreach (var candidate in candidates)
         {

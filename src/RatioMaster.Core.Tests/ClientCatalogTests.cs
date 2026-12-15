@@ -78,6 +78,15 @@ public class ClientCatalogTests
     }
 
     [Fact]
+    public void The_embedded_json_text_loads_back_to_the_same_catalog()
+    {
+        var json = ClientCatalog.ReadEmbeddedJson();
+        var reloaded = ClientCatalog.Load(new MemoryStream(Encoding.UTF8.GetBytes(json)));
+
+        Assert.Equal(Catalog.Profiles.Select(p => p.Name), reloaded.Profiles.Select(p => p.Name));
+    }
+
+    [Fact]
     public void An_empty_catalog_is_rejected()
     {
         Assert.Throws<ArgumentException>(() => ClientCatalog.Load(new MemoryStream("[]"u8.ToArray())));

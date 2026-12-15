@@ -94,6 +94,17 @@ public class TorrentMetadataTests
     }
 
     [Fact]
+    public void Explains_that_udp_only_torrents_are_not_supported()
+    {
+        var extra = "8:announce22:udp://t.example:80/ann";
+
+        var error = Assert.Throws<TorrentFormatException>(() => TorrentMetadata.Parse(Torrent(SingleFileInfo(), extra)));
+
+        Assert.Contains("HTTP", error.Message);
+        Assert.Contains("UDP", error.Message);
+    }
+
+    [Fact]
     public void Flags_private_torrents()
     {
         var info = Join(Latin1("d6:lengthi5e4:name1:a12:piece lengthi16384e6:pieces20:"), new byte[20], Latin1("7:privatei1ee"));
