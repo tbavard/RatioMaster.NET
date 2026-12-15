@@ -1,0 +1,9 @@
+<Project>
+  <!--
+    The WinUI XAML compiler looks for the MSVC tools (used by C++ projects only) when the project is built
+    from Visual Studio, and fails with a DirectoryNotFoundException when the "Desktop development with C++"
+    workload is not installed. This managed project does not need them, so the lookup is skipped,
+    which is what already happens in command line builds.
+  -->
+  <Target Name="GetVCInstallPath" />
+</Project>

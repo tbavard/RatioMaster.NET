@@ -1,0 +1,116 @@
+using System.Diagnostics;
+using System.Text;
+using System.Text.RegularExpressions;
+using RatioMaster.Core.Bencode;
+using RatioMaster.Core.Clients;
+using RatioMaster.Core.Engine;
+using RatioMaster.Core.Torrents;
+using RatioMaster.Core.Tracker;
+using Microsoft.Extensions.Time.Testing;
+
+namespace RatioMaster.Core.Tests.Support;
+
+internal sealed class FakeTracker : ITrackerClient
+{
+    private readonly object _gate = new();
+    private readonly List<Uri> _requests = [];
+
+    public Func<Uri, BDictionary> Handler { get; set; } = _ => Reply();
+
+    public IReadOnlyList<Uri> Requests
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _requests.ToList();
+            }
+        }
+    }
+
+    public IReadOnlyList<Uri> Announces => Requests.Where(url => !IsScrape(url)).ToList();
+
+    public IReadOnlyList<string> Events => Announces.Select(EventOf).ToList();
+
+    public static bool IsScrape(Uri url) => url.AbsolutePath.EndsWith("/scrape", StringComparison.Ordinal);
+
+    public static string EventOf(Uri url) => Regex.Match(url.Query, "event=(\\w+)") is { Success: true } match ? match.Groups[1].Value : "none";
+
+    public static long Param(Uri url, string name) => long.Parse(Regex.Match(url.Query, $"[?&]{name}=(\\d+)").Groups[1].Value);
+
+    public static BDictionary Reply(params (string Key, BValue Value)[] entries) =>
+        new(entries.ToDictionary(entry => entry.Key, entry => entry.Value));
+
+    public Task<BDictionary> RequestAsync(Uri url, ClientProfile profile, CancellationToken cancellationToken)
+    {
+        lock (_gate)
+        {
+            _requests.Add(url);
+        }
+
+        try
+        {
+            return Task.FromResult(Handler(url));
+        }
+        catch (TrackerException ex)
+        {
+            return Task.FromException<BDictionary>(ex);
+        }
+    }
+}
+
+internal static class SessionTestKit
+{
+    public static readonly ClientProfile Profile = new()
+    {
+        Name = "Test 1.0",
+        DefNumWant = 50,
+        Query = "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&key={key}&numwant={numwant}{event}",
+    };
+
+    public static TorrentMetadata CreateTorrent(long length = 1_000_000)
+    {
+        var info = Encoding.Latin1.GetBytes($"d6:lengthi{length}e4:name1:a12:piece lengthi16384e6:pieces20:")
+            .Concat(new byte[20])
+            .Concat("e"u8.ToArray())
+            .ToArray();
+        var data = "d8:announce25:http://t.example/announce4:info"u8.ToArray().Concat(info).Concat("e"u8.ToArray()).ToArray();
+        return TorrentMetadata.Parse(data);
+    }
+
+    public static RatioSession CreateSession(FakeTracker tracker, FakeTimeProvider time, SessionSettings settings, long length = 1_000_000) =>
+        new(CreateTorrent(length), Profile, new ClientIdentity("-TS0100-abc", "KEY1"), settings, tracker, time, new Random(1));
+
+    public static async Task WaitUntilAsync(Func<bool> condition)
+    {
+        var watch = Stopwatch.StartNew();
+        while (!condition())
+        {
+            if (watch.Elapsed > TimeSpan.FromSeconds(10))
+            {
+                throw new TimeoutException("Condition was not met in time.");
+            }
+
+            await Task.Delay(1);
+        }
+    }
+
+    public static async Task StartAndWaitRunningAsync(RatioSession session)
+    {
+        session.Start();
+        await WaitUntilAsync(() => session.Snapshot.State is SessionState.Running or SessionState.Faulted or SessionState.Stopped);
+    }
+
+    public static async Task AdvanceAsync(RatioSession session, FakeTimeProvider time, int seconds)
+    {
+        var target = session.Snapshot.Elapsed + TimeSpan.FromSeconds(seconds);
+        for (var i = 0; i < seconds; i++)
+        {
+            var expected = session.Snapshot.Elapsed + TimeSpan.FromSeconds(1);
+            time.Advance(TimeSpan.FromSeconds(1));
+            await WaitUntilAsync(() => session.Snapshot.Elapsed >= expected);
+        }
+
+        Assert.Equal(target, session.Snapshot.Elapsed);
+    }
+}

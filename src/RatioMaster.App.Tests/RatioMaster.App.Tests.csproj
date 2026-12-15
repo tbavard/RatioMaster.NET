@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>RatioMaster.App.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\RatioMaster.Core\RatioMaster.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- UI-free classes of the WinUI project, compiled here so they can be tested without WinUI. -->
+    <Compile Include="..\RatioMaster.App\Models\AppSettings.cs" Link="App\AppSettings.cs" />
+    <Compile Include="..\RatioMaster.App\Models\ProtectedStringConverter.cs" Link="App\ProtectedStringConverter.cs" />
+    <Compile Include="..\RatioMaster.App\Services\ByteSize.cs" Link="App\ByteSize.cs" />
+    <Compile Include="..\RatioMaster.App\Services\DurationFormat.cs" Link="App\DurationFormat.cs" />
+    <Compile Include="..\RatioMaster.App\Services\LegacySettingsImporter.cs" Link="App\LegacySettingsImporter.cs" />
+    <Compile Include="..\RatioMaster.App\Services\SettingsService.cs" Link="App\SettingsService.cs" />
+    <Compile Include="..\RatioMaster.App\Services\TorrentLibrary.cs" Link="App\TorrentLibrary.cs" />
+    <Compile Include="..\RatioMaster.App\Services\ClientCatalogLoader.cs" Link="App\ClientCatalogLoader.cs" />
+    <Compile Include="..\RatioMaster.App\Services\SingleInstanceGuard.cs" Link="App\SingleInstanceGuard.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+</Project>
