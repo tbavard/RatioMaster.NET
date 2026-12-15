@@ -8,6 +8,8 @@ public sealed record LogEntry(DateTime Time, LogLevel Level, string Category, st
 {
     public string TimeText => Time.ToString("HH:mm:ss");
 
+    public string Source => Category.StartsWith("RatioMaster.", StringComparison.Ordinal) ? string.Empty : Category;
+
     public string LevelText => Level switch
     {
         LogLevel.Warning => "WARN",

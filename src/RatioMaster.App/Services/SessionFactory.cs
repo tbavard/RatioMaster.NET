@@ -1,0 +1,82 @@
+using System.Net;
+using System.Net.Sockets;
+using Microsoft.Extensions.Logging;
+using RatioMaster.Core.Clients;
+using RatioMaster.Core.Engine;
+using RatioMaster.Core.Torrents;
+using RatioMaster.Core.Tracker;
+
+namespace RatioMaster.Services;
+
+/// <summary>A running session together with the transport it owns.</summary>
+public sealed class SessionHandle(RatioSession session, HttpTrackerClient tracker) : IAsyncDisposable
+{
+    public RatioSession Session { get; } = session;
+
+    public async ValueTask DisposeAsync()
+    {
+        await Session.DisposeAsync();
+        tracker.Dispose();
+    }
+}
+
+public interface ISessionFactory
+{
+    SessionHandle Create(TorrentMetadata torrent, TorrentEntry options);
+}
+
+public sealed class SessionFactory(
+    ISettingsService settings,
+    ClientCatalog catalog,
+    ILoggerFactory loggerFactory) : ISessionFactory
+{
+    private static readonly Lazy<string> LocalIp = new(DetectLocalIp);
+
+    public SessionHandle Create(TorrentMetadata torrent, TorrentEntry options)
+    {
+        var s = settings.Current;
+        var profile = catalog.GetOrDefault(options.ClientName);
+
+        var proxy = new ProxySettings(s.ProxyType, s.ProxyHost, s.ProxyPort, s.ProxyUser, s.ProxyPassword);
+        var tracker = new HttpTrackerClient(proxy, s.AcceptInvalidCertificates);
+
+        var sessionSettings = new SessionSettings
+        {
+            UploadRate = options.UploadRateKiB * 1024L,
+            DownloadRate = options.DownloadRateKiB * 1024L,
+            InitialPercentComplete = options.InitialPercent,
+            Interval = s.IntervalSeconds,
+            UploadJitter = s.UploadJitterEnabled ? new RateJitter(s.UploadJitterMinKiB, s.UploadJitterMaxKiB) : null,
+            DownloadJitter = s.DownloadJitterEnabled ? new RateJitter(s.DownloadJitterMinKiB, s.DownloadJitterMaxKiB) : null,
+            RequestScrape = s.RequestScrape,
+            PauseUploadWithoutLeechers = s.PauseUploadWithoutLeechers,
+            IgnoreTrackerFailure = s.IgnoreTrackerFailure,
+            StopCondition = new StopCondition((StopKind)Math.Clamp(options.StopKindIndex, 0, 6), options.StopValue),
+            LocalIp = LocalIp.Value,
+        };
+
+        var session = new RatioSession(
+            torrent,
+            profile,
+            ClientIdentity.Generate(profile),
+            sessionSettings,
+            tracker,
+            logger: loggerFactory.CreateLogger(torrent.Name));
+
+        return new SessionHandle(session, tracker);
+    }
+
+    private static string DetectLocalIp()
+    {
+        try
+        {
+            using var socket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
+            socket.Connect(IPAddress.Parse("192.0.2.1"), 9);
+            return ((IPEndPoint)socket.LocalEndPoint!).Address.ToString();
+        }
+        catch (SocketException)
+        {
+            return "127.0.0.1";
+        }
+    }
+}

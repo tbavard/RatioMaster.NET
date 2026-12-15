@@ -9,23 +9,50 @@
     DragOver="OnDragOver"
     Drop="OnDrop">
 
-    <Grid Padding="32,16,32,24" RowSpacing="12">
+    <Page.Resources>
+        <Style x:Key="StatLabelStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextStyle}" />
+        <Style x:Key="StatValueStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}" />
+    </Page.Resources>
+
+    <Grid Padding="32,16,32,24" RowSpacing="12" ColumnSpacing="16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="380" />
+        </Grid.ColumnDefinitions>
 
-        <TextBlock Text="Torrents" Style="{StaticResource PageTitleStyle}" Margin="0" />
+        <TextBlock Text="Torrents" Style="{StaticResource PageTitleStyle}" Margin="0" Grid.ColumnSpan="2" />
 
-        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
-            <Button Command="{x:Bind ViewModel.AddTorrentsCommand}" Style="{StaticResource AccentButtonStyle}">
+        <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8">
+            <Button AutomationProperties.Name="Add torrents" Command="{x:Bind ViewModel.AddTorrentsCommand}" Style="{StaticResource AccentButtonStyle}">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <SymbolIcon Symbol="Add" />
                     <TextBlock Text="Add torrents" />
                 </StackPanel>
             </Button>
-            <Button Command="{x:Bind ViewModel.RemoveSelectedCommand}" IsEnabled="{x:Bind ViewModel.HasTorrents, Mode=OneWay}">
+            <Button AutomationProperties.Name="Start" Command="{x:Bind ViewModel.StartSelectedCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <SymbolIcon Symbol="Play" />
+                    <TextBlock Text="Start" />
+                </StackPanel>
+            </Button>
+            <Button AutomationProperties.Name="Stop" Command="{x:Bind ViewModel.StopSelectedCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <SymbolIcon Symbol="Stop" />
+                    <TextBlock Text="Stop" />
+                </StackPanel>
+            </Button>
+            <Button AutomationProperties.Name="Announce now" Command="{x:Bind ViewModel.AnnounceSelectedCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <SymbolIcon Symbol="Refresh" />
+                    <TextBlock Text="Announce now" />
+                </StackPanel>
+            </Button>
+            <Button AutomationProperties.Name="Remove" Command="{x:Bind ViewModel.RemoveSelectedCommand}" IsEnabled="{x:Bind ViewModel.HasSelection, Mode=OneWay}">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <SymbolIcon Symbol="Delete" />
                     <TextBlock Text="Remove" />
@@ -40,16 +67,24 @@
             Visibility="{x:Bind ViewModel.HasTorrents, Mode=OneWay}">
             <ListView.ItemTemplate>
                 <DataTemplate x:DataType="vm:TorrentItemViewModel">
-                    <Grid Padding="4,10" ColumnSpacing="16">
+                    <Grid Padding="4,10" ColumnSpacing="16" RowSpacing="6">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
                         <StackPanel Spacing="2">
                             <TextBlock Text="{x:Bind Name}" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
                             <TextBlock Text="{x:Bind Details}" Style="{StaticResource CaptionTextStyle}" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
-                        <TextBlock Grid.Column="1" Text="{x:Bind Status}" VerticalAlignment="Center" Style="{StaticResource CaptionTextStyle}" />
+                        <StackPanel Grid.Column="1" HorizontalAlignment="Right" Spacing="2">
+                            <TextBlock Text="{x:Bind StateText, Mode=OneWay}" HorizontalAlignment="Right" />
+                            <TextBlock Text="{x:Bind SpeedText, Mode=OneWay}" HorizontalAlignment="Right" Style="{StaticResource CaptionTextStyle}" />
+                        </StackPanel>
+                        <ProgressBar Grid.Row="1" Grid.ColumnSpan="2" Minimum="0" Maximum="100" Value="{x:Bind ProgressPercent, Mode=OneWay}" />
                     </Grid>
                 </DataTemplate>
             </ListView.ItemTemplate>
@@ -65,5 +100,123 @@
             <TextBlock Text="No torrents yet" Style="{StaticResource SubtitleTextBlockStyle}" HorizontalAlignment="Center" />
             <TextBlock Text="Add a .torrent file, or drop it onto this window." Style="{StaticResource CaptionTextStyle}" HorizontalAlignment="Center" />
         </StackPanel>
+
+        <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource SettingsCardStyle}" Padding="0" Margin="0"
+                Visibility="{x:Bind ViewModel.HasTorrents, Mode=OneWay}">
+            <Grid>
+                <TextBlock
+                    Text="Select a torrent to see its details."
+                    Style="{StaticResource CaptionTextStyle}"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Visibility="{x:Bind EmptyVisibility(ViewModel.HasSelection), Mode=OneWay}" />
+
+                <ScrollViewer Visibility="{x:Bind ViewModel.HasSelection, Mode=OneWay}">
+                    <StackPanel Padding="16" Spacing="14">
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="{x:Bind ViewModel.Selected.Name, Mode=OneWay}" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap" />
+                            <TextBlock Text="{x:Bind ViewModel.Selected.Tracker, Mode=OneWay}" Style="{StaticResource CaptionTextStyle}" TextTrimming="CharacterEllipsis" IsTextSelectionEnabled="True" />
+                            <TextBlock Text="{x:Bind ViewModel.Selected.InfoHash, Mode=OneWay}" Style="{StaticResource CaptionTextStyle}" FontFamily="Consolas" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                        </StackPanel>
+
+                        <InfoBar
+                            Severity="Warning"
+                            IsClosable="False"
+                            IsOpen="{x:Bind ViewModel.Selected.HasError, Mode=OneWay}"
+                            Message="{x:Bind ViewModel.Selected.ErrorText, Mode=OneWay}" />
+
+                        <Grid ColumnSpacing="12" RowSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Status" Style="{StaticResource StatLabelStyle}" />
+                                <TextBlock Text="{x:Bind ViewModel.Selected.StateText, Mode=OneWay}" Style="{StaticResource StatValueStyle}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="Running time" Style="{StaticResource StatLabelStyle}" />
+                                <TextBlock Text="{x:Bind ViewModel.Selected.ElapsedText, Mode=OneWay}" Style="{StaticResource StatValueStyle}" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1">
+                                <TextBlock Text="Uploaded" Style="{StaticResource StatLabelStyle}" />
+                                <TextBlock Text="{x:Bind ViewModel.Selected.UploadedText, Mode=OneWay}" Style="{StaticResource StatValueStyle}" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="1">
+                                <TextBlock Text="Downloaded" Style="{StaticResource StatLabelStyle}" />
+                                <TextBlock Text="{x:Bind ViewModel.Selected.DownloadedText, Mode=OneWay}" Style="{StaticResource StatValueStyle}" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="2">
+                                <TextBlock Text="Ratio" Style="{StaticResource StatLabelStyle}" />
+                                <TextBlock Text="{x:Bind ViewModel.Selected.RatioText, Mode=OneWay}" Style="{StaticResource StatValueStyle}" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="2" Grid.Column="1">
+                                <TextBlock Text="Next announce" Style="{StaticResource StatLabelStyle}" />
+                                <TextBlock Text="{x:Bind ViewModel.Selected.NextAnnounceText, Mode=OneWay}" Style="{StaticResource StatValueStyle}" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="3">
+                                <TextBlock Text="Seeders" Style="{StaticResource StatLabelStyle}" />
+                                <TextBlock Text="{x:Bind ViewModel.Selected.SeedersText, Mode=OneWay}" Style="{StaticResource StatValueStyle}" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="3" Grid.Column="1">
+                                <TextBlock Text="Leechers" Style="{StaticResource StatLabelStyle}" />
+                                <TextBlock Text="{x:Bind ViewModel.Selected.LeechersText, Mode=OneWay}" Style="{StaticResource StatValueStyle}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="Options" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,8,0,0" />
+
+                        <ComboBox
+                            Header="Emulated client"
+                            HorizontalAlignment="Stretch"
+                            ItemsSource="{x:Bind ViewModel.ClientNames}"
+                            SelectedItem="{x:Bind ViewModel.Selected.ClientName, Mode=TwoWay}"
+                            IsEnabled="{x:Bind ViewModel.Selected.CanEdit, Mode=OneWay}" />
+
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <NumberBox Header="Upload (KiB/s)" Minimum="0" SpinButtonPlacementMode="Compact" Value="{x:Bind ViewModel.Selected.UploadRateKiB, Mode=TwoWay}" />
+                            <NumberBox Grid.Column="1" Header="Download (KiB/s)" Minimum="0" SpinButtonPlacementMode="Compact" Value="{x:Bind ViewModel.Selected.DownloadRateKiB, Mode=TwoWay}" />
+                        </Grid>
+
+                        <NumberBox
+                            Header="Already downloaded (%)"
+                            Minimum="0"
+                            Maximum="100"
+                            SpinButtonPlacementMode="Compact"
+                            Value="{x:Bind ViewModel.Selected.InitialPercent, Mode=TwoWay}"
+                            IsEnabled="{x:Bind ViewModel.Selected.CanEdit, Mode=OneWay}" />
+
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="120" />
+                            </Grid.ColumnDefinitions>
+                            <ComboBox
+                                Header="Stop automatically"
+                                HorizontalAlignment="Stretch"
+                                ItemsSource="{x:Bind ViewModel.StopOptions}"
+                                SelectedIndex="{x:Bind ViewModel.Selected.StopKindIndex, Mode=TwoWay}"
+                                IsEnabled="{x:Bind ViewModel.Selected.CanEdit, Mode=OneWay}" />
+                            <NumberBox
+                                Grid.Column="1"
+                                Header="Value"
+                                Minimum="0"
+                                Value="{x:Bind ViewModel.Selected.StopValue, Mode=TwoWay}"
+                                IsEnabled="{x:Bind ViewModel.Selected.StopValueEnabled, Mode=OneWay}" />
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
     </Grid>
 </Page>

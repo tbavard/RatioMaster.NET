@@ -1,5 +1,6 @@
 using RatioMaster.Models;
 using RatioMaster.Services;
+using RatioMaster.ViewModels;
 using RatioMaster.Views;
 using Windows.Graphics;
 
@@ -8,6 +9,7 @@ namespace RatioMaster;
 public sealed partial class MainWindow : Window
 {
     private readonly ISettingsService _settings;
+    private bool _closing;
 
     public MainWindow(ISettingsService settings)
     {
@@ -25,6 +27,20 @@ public sealed partial class MainWindow : Window
         Closed += (_, _) => settings.Changed -= ApplyTheme;
 
         Navigation.SelectedItem = TorrentsItem;
+        AppWindow.Closing += OnClosing;
+    }
+
+    private async void OnClosing(Microsoft.UI.Windowing.AppWindow sender, Microsoft.UI.Windowing.AppWindowClosingEventArgs args)
+    {
+        if (_closing)
+        {
+            return;
+        }
+
+        args.Cancel = true;
+        _closing = true;
+        await App.GetService<TorrentsViewModel>().StopAllAsync();
+        Close();
     }
 
     private void ApplyTheme()

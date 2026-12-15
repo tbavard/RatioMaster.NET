@@ -1,45 +1,81 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using Microsoft.Extensions.Logging;
+using RatioMaster.Core.Clients;
 using RatioMaster.Core.Torrents;
 using RatioMaster.Services;
 
 namespace RatioMaster.ViewModels;
 
-public sealed class TorrentItemViewModel(TorrentMetadata torrent, string path)
-{
-    public TorrentMetadata Torrent { get; } = torrent;
-
-    public string Path { get; } = path;
-
-    public string Name => Torrent.Name;
-
-    public string SizeText => ByteSize.Format(Torrent.TotalLength);
-
-    public string TrackerHost => Torrent.Announce.Host;
-
-    public string Details => $"{SizeText}  ·  {Torrent.Files.Count} file(s)  ·  {TrackerHost}";
-
-    public string Status => "Ready";
-}
-
 public sealed partial class TorrentsViewModel : ObservableObject
 {
-    private readonly IDialogService _dialogs;
-    private readonly ILogger<TorrentsViewModel> _logger;
+    private static readonly TimeSpan SaveDelay = TimeSpan.FromMilliseconds(500);
+    private static readonly TimeSpan StopTimeout = TimeSpan.FromSeconds(10);
 
-    public TorrentsViewModel(IDialogService dialogs, ILogger<TorrentsViewModel> logger)
+    private readonly IDialogService _dialogs;
+    private readonly ISettingsService _settings;
+    private readonly TorrentLibrary _library;
+    private readonly ISessionFactory _factory;
+    private readonly ILogger<TorrentsViewModel> _logger;
+    private CancellationTokenSource? _saveDelay;
+
+    public TorrentsViewModel(
+        IDialogService dialogs,
+        ISettingsService settings,
+        TorrentLibrary library,
+        ISessionFactory factory,
+        ClientCatalog catalog,
+        ILogger<TorrentsViewModel> logger)
     {
         _dialogs = dialogs;
+        _settings = settings;
+        _library = library;
+        _factory = factory;
         _logger = logger;
-        Torrents.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasTorrents));
+        ClientNames = catalog.Profiles.Select(profile => profile.Name).ToList();
+
+        foreach (var loaded in library.LoadAll())
+        {
+            Torrents.Add(CreateItem(loaded.Torrent, loaded.Entry));
+        }
+
+        Torrents.CollectionChanged += (_, _) =>
+        {
+            OnPropertyChanged(nameof(HasTorrents));
+            ScheduleSave();
+        };
     }
 
     public ObservableCollection<TorrentItemViewModel> Torrents { get; } = [];
 
+    public IReadOnlyList<string> ClientNames { get; }
+
+    public IReadOnlyList<string> StopOptions => TorrentItemViewModel.StopOptions;
+
     public bool HasTorrents => Torrents.Count > 0;
 
+    public bool HasSelection => Selected is not null;
+
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSelection))]
     public partial TorrentItemViewModel? Selected { get; set; }
+
+    public bool AnyRunning => Torrents.Any(item => item.IsRunning);
+
+    partial void OnSelectedChanged(TorrentItemViewModel? oldValue, TorrentItemViewModel? newValue)
+    {
+        if (oldValue is not null)
+        {
+            oldValue.PropertyChanged -= OnSelectedItemChanged;
+        }
+
+        if (newValue is not null)
+        {
+            newValue.PropertyChanged += OnSelectedItemChanged;
+        }
+
+        NotifyCommands();
+    }
 
     [RelayCommand]
     private async Task AddTorrentsAsync()
@@ -51,32 +87,107 @@ public sealed partial class TorrentsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void RemoveSelected()
+    private async Task RemoveSelectedAsync()
     {
-        if (Selected is { } item)
-        {
-            Torrents.Remove(item);
-            _logger.LogInformation("Removed {Name}", item.Name);
-        }
-    }
-
-    public async Task AddAsync(string path)
-    {
-        if (Torrents.Any(item => string.Equals(item.Path, path, StringComparison.OrdinalIgnoreCase)))
+        if (Selected is not { } item)
         {
             return;
         }
 
+        await item.StopAsync();
+        Torrents.Remove(item);
+        _library.Delete(item.InfoHash);
+        _logger.LogInformation("Removed {Name}", item.Name);
+    }
+
+    [RelayCommand(CanExecute = nameof(CanStartSelected))]
+    private void StartSelected() => Selected?.Start();
+
+    [RelayCommand(CanExecute = nameof(CanStopSelected))]
+    private async Task StopSelectedAsync()
+    {
+        if (Selected is { } item)
+        {
+            await item.StopAsync();
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanAnnounceSelected))]
+    private void AnnounceSelected() => Selected?.AnnounceNow();
+
+    private bool CanStartSelected() => Selected is { CanStart: true };
+
+    private bool CanStopSelected() => Selected is { CanStop: true };
+
+    private bool CanAnnounceSelected() => Selected is { CanAnnounce: true };
+
+    public async Task AddAsync(string path)
+    {
         try
         {
-            var torrent = TorrentMetadata.Load(path);
-            Torrents.Add(new TorrentItemViewModel(torrent, path));
-            _logger.LogInformation("Loaded {Name} ({Hash})", torrent.Name, torrent.InfoHashHex);
+            var torrent = _library.Import(path);
+            if (Torrents.Any(item => item.InfoHash == torrent.InfoHashHex))
+            {
+                _logger.LogInformation("{Name} is already in the list", torrent.Name);
+                return;
+            }
+
+            var defaults = _settings.Current;
+            var item = CreateItem(torrent, new TorrentEntry
+            {
+                InfoHash = torrent.InfoHashHex,
+                ClientName = defaults.ClientName,
+                UploadRateKiB = defaults.UploadRateKiB,
+                DownloadRateKiB = defaults.DownloadRateKiB,
+            });
+            Torrents.Add(item);
+            Selected = item;
+            _logger.LogInformation("Added {Name} ({Hash})", torrent.Name, torrent.InfoHashHex);
         }
         catch (Exception ex) when (ex is TorrentFormatException or IOException or UnauthorizedAccessException)
         {
             _logger.LogError("Could not open {Path}: {Message}", path, ex.Message);
             await _dialogs.ShowErrorAsync("Cannot open torrent", $"{Path.GetFileName(path)}\n\n{ex.Message}");
+        }
+    }
+
+    /// <summary>Stops every session, giving each tracker a chance to receive the "stopped" event.</summary>
+    public async Task StopAllAsync()
+    {
+        var stopping = Task.WhenAll(Torrents.Select(item => item.StopAsync()));
+        await Task.WhenAny(stopping, Task.Delay(StopTimeout));
+        _saveDelay?.Cancel();
+        _library.Save(Torrents.Select(item => item.ToEntry()));
+    }
+
+    private TorrentItemViewModel CreateItem(TorrentMetadata torrent, TorrentEntry entry)
+    {
+        var item = new TorrentItemViewModel(torrent, entry, _factory, _logger);
+        item.OptionsChanged += ScheduleSave;
+        item.PropertyChanged += (_, _) => OnPropertyChanged(nameof(AnyRunning));
+        return item;
+    }
+
+    private void OnSelectedItemChanged(object? sender, PropertyChangedEventArgs e) => NotifyCommands();
+
+    private void NotifyCommands()
+    {
+        StartSelectedCommand.NotifyCanExecuteChanged();
+        StopSelectedCommand.NotifyCanExecuteChanged();
+        AnnounceSelectedCommand.NotifyCanExecuteChanged();
+    }
+
+    private async void ScheduleSave()
+    {
+        _saveDelay?.Cancel();
+        var delay = _saveDelay = new CancellationTokenSource();
+        try
+        {
+            await Task.Delay(SaveDelay, delay.Token);
+            _library.Save(Torrents.Select(item => item.ToEntry()));
+        }
+        catch (OperationCanceledException)
+        {
         }
     }
 }

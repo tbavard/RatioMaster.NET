@@ -49,6 +49,8 @@ public partial class App : Application
         services.AddSingleton<ISettingsService>(provider =>
             new SettingsService(provider.GetRequiredService<ILogger<SettingsService>>()));
         services.AddSingleton<IDialogService, DialogService>();
+        services.AddSingleton<TorrentLibrary>();
+        services.AddSingleton<ISessionFactory, SessionFactory>();
 
         services.AddSingleton<TorrentsViewModel>();
         services.AddSingleton<LogViewModel>();
