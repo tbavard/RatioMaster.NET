@@ -2,7 +2,7 @@
 
 The history of the versions up to 0.43 (Windows Forms) is kept in `HISTORY.TXT`.
 
-## Unreleased
+## 2.0.1
 
 - Torrent details are more compact and fit the default window; the window opens less tall
 - The Log page is easier to read: one compact font, aligned columns, a color and a name per torrent, highlighted warnings and errors, filters by torrent and level, search, and a *Follow* switch
