@@ -4,6 +4,7 @@ The history of the versions up to 0.43 (Windows Forms) is kept in `HISTORY.TXT`.
 
 ## Unreleased
 
+- New emulated clients: uTorrent 3.5.5, Transmission 4.0.6, Deluge 2.1.1 and qBittorrent 4.6.7; clients from before 2012, which current trackers refuse, are removed (a torrent using one falls back to the default client)
 - *Announce now* can be used once a minute (or the tracker's minimum interval, if longer); the button shows the remaining time
 - A tracker refusing a torrent is shown in a red banner; a temporary failure stays a yellow banner with a countdown
 - Updates are installed only when GitHub publishes a checksum for the release
