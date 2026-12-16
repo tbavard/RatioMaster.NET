@@ -83,18 +83,28 @@
                     </MenuFlyout>
                 </SplitButton.Flyout>
             </SplitButton>
-            <Button AutomationProperties.Name="Announce now" Command="{x:Bind ViewModel.AnnounceSelectedCommand}">
+            <SplitButton AutomationProperties.Name="Announce now" Command="{x:Bind ViewModel.AnnounceSelectedCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <SymbolIcon Symbol="Refresh" />
                     <TextBlock Text="{x:Bind ViewModel.AnnounceLabel, Mode=OneWay}" MinWidth="104" />
                 </StackPanel>
-            </Button>
-            <Button AutomationProperties.Name="Remove" Command="{x:Bind ViewModel.RemoveSelectedCommand}" IsEnabled="{x:Bind ViewModel.HasSelection, Mode=OneWay}">
+                <SplitButton.Flyout>
+                    <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                        <MenuFlyoutItem Text="Announce all" Icon="Refresh" Command="{x:Bind ViewModel.AnnounceAllTorrentsCommand}" />
+                    </MenuFlyout>
+                </SplitButton.Flyout>
+            </SplitButton>
+            <SplitButton AutomationProperties.Name="Remove" Command="{x:Bind ViewModel.RemoveSelectedCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <SymbolIcon Symbol="Delete" />
                     <TextBlock x:Name="RemoveLabel" Text="Remove" />
                 </StackPanel>
-            </Button>
+                <SplitButton.Flyout>
+                    <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                        <MenuFlyoutItem Text="Remove all" Icon="Delete" Command="{x:Bind ViewModel.RemoveAllTorrentsCommand}" />
+                    </MenuFlyout>
+                </SplitButton.Flyout>
+            </SplitButton>
         </StackPanel>
 
         <ListView

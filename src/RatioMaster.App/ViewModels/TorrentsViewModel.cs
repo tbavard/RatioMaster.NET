@@ -47,6 +47,7 @@ public sealed partial class TorrentsViewModel : ObservableObject
         Torrents.CollectionChanged += (_, _) =>
         {
             OnPropertyChanged(nameof(HasTorrents));
+            RemoveAllTorrentsCommand.NotifyCanExecuteChanged();
             StartAllTorrentsCommand.NotifyCanExecuteChanged();
             StopAllTorrentsCommand.NotifyCanExecuteChanged();
             ScheduleSave();
@@ -95,7 +96,7 @@ public sealed partial class TorrentsViewModel : ObservableObject
         }
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(HasSelection))]
     private async Task RemoveSelectedAsync()
     {
         if (Selected is not { } item)
@@ -144,6 +145,37 @@ public sealed partial class TorrentsViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanStopAll))]
     private async Task StopAllTorrentsAsync() =>
         await Task.WhenAll(Torrents.Where(item => item.CanStop).Select(item => item.StopAsync()));
+
+    [RelayCommand(CanExecute = nameof(CanAnnounceAll))]
+    private void AnnounceAllTorrents()
+    {
+        foreach (var item in Torrents.Where(item => item.CanAnnounce))
+        {
+            item.AnnounceNow();
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(HasTorrents))]
+    private async Task RemoveAllTorrentsAsync()
+    {
+        var items = Torrents.ToList();
+        if (items.Count == 0
+            || !await _dialogs.ConfirmAsync("Remove all torrents?", $"The {items.Count} torrents will be stopped and removed from the list.", "Remove all"))
+        {
+            return;
+        }
+
+        await Task.WhenAll(items.Select(item => item.StopAsync()));
+        foreach (var item in items)
+        {
+            Torrents.Remove(item);
+            _library.Delete(item.InfoHash);
+        }
+
+        _logger.LogInformation("Removed {Count} torrents", items.Count);
+    }
+
+    private bool CanAnnounceAll() => Torrents.Any(item => item.CanAnnounce);
 
     private bool CanStartAll() => Torrents.Any(item => item.CanStart);
 
@@ -210,6 +242,7 @@ public sealed partial class TorrentsViewModel : ObservableObject
             OnPropertyChanged(nameof(AnyRunning));
             StartAllTorrentsCommand.NotifyCanExecuteChanged();
             StopAllTorrentsCommand.NotifyCanExecuteChanged();
+            AnnounceAllTorrentsCommand.NotifyCanExecuteChanged();
         };
         return item;
     }
@@ -221,6 +254,7 @@ public sealed partial class TorrentsViewModel : ObservableObject
         StartSelectedCommand.NotifyCanExecuteChanged();
         StopSelectedCommand.NotifyCanExecuteChanged();
         AnnounceSelectedCommand.NotifyCanExecuteChanged();
+        RemoveSelectedCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(AnnounceLabel));
     }
 
