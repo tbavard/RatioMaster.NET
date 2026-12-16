@@ -9,7 +9,7 @@ using RatioMaster.Core.Tracker;
 namespace RatioMaster.Services;
 
 /// <summary>A running session together with the transport it owns.</summary>
-public sealed class SessionHandle(RatioSession session, HttpTrackerClient tracker) : IAsyncDisposable
+public sealed class SessionHandle(RatioSession session, TrackerClient tracker) : IAsyncDisposable
 {
     public RatioSession Session { get; } = session;
 
@@ -38,7 +38,9 @@ public sealed class SessionFactory(
         var profile = catalog.GetOrDefault(options.ClientName);
 
         var proxy = new ProxySettings(s.ProxyType, s.ProxyHost, s.ProxyPort, s.ProxyUser, s.ProxyPassword);
-        var tracker = new HttpTrackerClient(proxy, s.AcceptInvalidCertificates);
+        var tracker = new TrackerClient(
+            new HttpTrackerClient(proxy, s.AcceptInvalidCertificates),
+            proxy.IsEnabled ? new NoUdpThroughProxy() : new UdpTrackerClient());
 
         var sessionSettings = new SessionSettings
         {
@@ -92,4 +94,11 @@ public sealed class SessionFactory(
             return "127.0.0.1";
         }
     }
+}
+
+/// <summary>UDP cannot go through an HTTP or SOCKS proxy; refusing it keeps the real address of the user hidden.</summary>
+internal sealed class NoUdpThroughProxy : ITrackerClient
+{
+    public Task<RatioMaster.Core.Bencode.BDictionary> RequestAsync(Uri url, RatioMaster.Core.Clients.ClientProfile profile, CancellationToken cancellationToken) =>
+        Task.FromException<RatioMaster.Core.Bencode.BDictionary>(new TrackerException("UDP trackers are not used while a proxy is configured."));
 }

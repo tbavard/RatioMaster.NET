@@ -85,18 +85,18 @@ public class TorrentMetadataTests
     }
 
     [Fact]
-    public void Ignores_non_http_trackers()
+    public void Keeps_http_and_udp_trackers_and_ignores_the_others()
     {
-        var extra = "8:announce22:udp://t.example:80/ann13:announce-listll19:https://u.example/aee";
+        var extra = "8:announce22:udp://t.example:80/ann13:announce-listll19:https://u.example/ael17:wss://w.example/xee";
         var torrent = TorrentMetadata.Parse(Torrent(SingleFileInfo(), extra));
 
-        Assert.Single(torrent.Trackers);
+        Assert.Equal(["udp", "https"], torrent.Trackers.Select(tracker => tracker.Scheme));
     }
 
     [Fact]
-    public void Explains_that_udp_only_torrents_are_not_supported()
+    public void Explains_which_trackers_are_supported_when_none_is()
     {
-        var extra = "8:announce22:udp://t.example:80/ann";
+        var extra = "8:announce17:wss://w.example/x";
 
         var error = Assert.Throws<TorrentFormatException>(() => TorrentMetadata.Parse(Torrent(SingleFileInfo(), extra)));
 

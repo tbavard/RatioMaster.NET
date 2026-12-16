@@ -77,7 +77,7 @@ public sealed class TorrentMetadata
         if (trackers.Count == 0)
         {
             throw new TorrentFormatException(listed
-                ? "The torrent only lists trackers that are not supported. Only HTTP and HTTPS trackers can be used (UDP trackers cannot)."
+                ? "The torrent only lists trackers that are not supported. Only HTTP, HTTPS and UDP trackers can be used."
                 : "The torrent does not declare any tracker.");
         }
 
@@ -134,7 +134,7 @@ public sealed class TorrentMetadata
         foreach (var candidate in candidates)
         {
             if (Uri.TryCreate(candidate.Trim(), UriKind.Absolute, out var uri)
-                && uri.Scheme is "http" or "https"
+                && uri.Scheme is "http" or "https" or "udp"
                 && !trackers.Contains(uri))
             {
                 trackers.Add(uri);
