@@ -86,3 +86,7 @@ Windows DPAPI for the current user. On first start, the settings of the previous
 from `%AppData%\RatioMaster.NET\settings.json`.
 
 Added torrents are kept in `%AppData%\RatioMaster\torrents` together with their per-torrent options.
+
+## Credits
+
+RatioMaster.NET was created by [Nikolay Kostov](https://github.com/NikolayIT/RatioMaster.NET). This version is a complete rewrite on .NET 10 and WinUI 3 that keeps the original idea and its list of emulated clients. It is released under the same MIT license, which keeps the original copyright notice.
