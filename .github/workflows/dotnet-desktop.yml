@@ -6,6 +6,13 @@ on:
   pull_request:
     branches: [ master ]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: windows-latest
@@ -49,3 +56,4 @@ jobs:
       with:
         name: RatioMaster-win-x64
         path: artifacts/RatioMaster-win-x64
+        retention-days: 7

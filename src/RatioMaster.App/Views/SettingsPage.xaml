@@ -16,7 +16,7 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="Theme" VerticalAlignment="Center" />
-                    <ComboBox Grid.Column="1" Width="200" SelectedIndex="{x:Bind ViewModel.ThemeIndex, Mode=TwoWay}">
+                    <ComboBox Grid.Column="1" Width="200" AutomationProperties.Name="Theme" SelectedIndex="{x:Bind ViewModel.ThemeIndex, Mode=TwoWay}">
                         <ComboBoxItem Content="Use system setting" />
                         <ComboBoxItem Content="Light" />
                         <ComboBoxItem Content="Dark" />
@@ -42,7 +42,7 @@
                         <TextBlock Text="Emulated client" />
                         <TextBlock Text="Identity the tracker sees" Style="{StaticResource CaptionTextStyle}" />
                     </StackPanel>
-                    <ComboBox Grid.Column="1" Width="260" ItemsSource="{x:Bind ViewModel.ClientNames}" SelectedItem="{x:Bind ViewModel.ClientName, Mode=TwoWay}" />
+                    <ComboBox Grid.Column="1" Width="260" AutomationProperties.Name="Emulated client" ItemsSource="{x:Bind ViewModel.ClientNames}" SelectedItem="{x:Bind ViewModel.ClientName, Mode=TwoWay}" />
                 </Grid>
             </Border>
             <Border Style="{StaticResource SettingsCardStyle}">
@@ -52,7 +52,7 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="Upload speed (KiB/s)" VerticalAlignment="Center" />
-                    <NumberBox Grid.Column="1" Width="160" Minimum="0" SpinButtonPlacementMode="Inline" Value="{x:Bind ViewModel.UploadRateKiB, Mode=TwoWay}" />
+                    <NumberBox Grid.Column="1" Width="160" Minimum="0" SpinButtonPlacementMode="Inline" AutomationProperties.Name="Upload speed (KiB/s)" Value="{x:Bind ViewModel.UploadRateKiB, Mode=TwoWay}" />
                 </Grid>
             </Border>
             <Border Style="{StaticResource SettingsCardStyle}">
@@ -62,7 +62,7 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="Download speed (KiB/s)" VerticalAlignment="Center" />
-                    <NumberBox Grid.Column="1" Width="160" Minimum="0" SpinButtonPlacementMode="Inline" Value="{x:Bind ViewModel.DownloadRateKiB, Mode=TwoWay}" />
+                    <NumberBox Grid.Column="1" Width="160" Minimum="0" SpinButtonPlacementMode="Inline" AutomationProperties.Name="Download speed (KiB/s)" Value="{x:Bind ViewModel.DownloadRateKiB, Mode=TwoWay}" />
                 </Grid>
             </Border>
             <Border Style="{StaticResource SettingsCardStyle}">
@@ -75,7 +75,7 @@
                         <TextBlock Text="Announce interval (seconds)" />
                         <TextBlock Text="Between 60 and 3600; the tracker may override it" Style="{StaticResource CaptionTextStyle}" />
                     </StackPanel>
-                    <NumberBox Grid.Column="1" Width="160" Minimum="60" Maximum="3600" SpinButtonPlacementMode="Inline" SmallChange="60" Value="{x:Bind ViewModel.IntervalSeconds, Mode=TwoWay}" />
+                    <NumberBox Grid.Column="1" Width="160" Minimum="60" Maximum="3600" SpinButtonPlacementMode="Inline" SmallChange="60" AutomationProperties.Name="Announce interval (seconds)" Value="{x:Bind ViewModel.IntervalSeconds, Mode=TwoWay}" />
                 </Grid>
             </Border>
 

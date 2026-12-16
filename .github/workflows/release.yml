@@ -7,6 +7,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: windows-latest
@@ -64,6 +68,17 @@ jobs:
       run: |
         $version = $env:TAG.TrimStart('v')
         Compress-Archive -Path artifacts/RatioMaster -DestinationPath "RatioMaster-$version-win-x64.zip"
+
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        $zip = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path "RatioMaster-$version-win-x64.zip"))
+        try {
+          $entries = $zip.Entries | ForEach-Object { $_.FullName.Replace('\', '/') }
+        } finally {
+          $zip.Dispose()
+        }
+        foreach ($entry in 'RatioMaster/RatioMaster.exe', 'RatioMaster/Assets/Main.ico') {
+          if ($entries -notcontains $entry) { throw "Missing from the archive: $entry" }
+        }
 
         $notes = @()
         $inSection = $false
