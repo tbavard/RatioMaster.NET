@@ -1,0 +1,229 @@
+using RatioMaster.Services;
+
+namespace RatioMaster.App.Tests;
+
+public sealed class UpdateApplierTests : IDisposable
+{
+    private readonly TempDirectory _dir = new();
+
+    public void Dispose() => _dir.Dispose();
+
+    private string Folder(string name, params (string Path, string Content)[] files)
+    {
+        var folder = _dir.File(name);
+        Directory.CreateDirectory(folder);
+        foreach (var (path, content) in files)
+        {
+            var full = Path.Combine(folder, path);
+            Directory.CreateDirectory(Path.GetDirectoryName(full)!);
+            File.WriteAllText(full, content);
+        }
+
+        return folder;
+    }
+
+    private string InstalledApp() => Folder(
+        "install",
+        ("RatioMaster.exe", "old exe"),
+        ("RatioMaster.dll", "old dll"),
+        ("stale-library.dll", "removed in the new version"),
+        ("Assets/Main.ico", "old icon"));
+
+    private string NewApp() => Folder(
+        "staged",
+        ("RatioMaster.exe", "new exe"),
+        ("RatioMaster.dll", "new dll"),
+        ("Assets/Main.ico", "new icon"),
+        ("Assets/Added.png", "new asset"));
+
+    private static bool Apply(string source, string target, Func<bool> wait, List<string> started, List<string> log, int attempts = 3) =>
+        UpdateApplier.Apply(source, target, wait, started.Add, log.Add, attempts, TimeSpan.FromMilliseconds(5));
+
+    [Fact]
+    public void Replaces_the_installation_with_the_new_version_and_keeps_a_backup()
+    {
+        var target = InstalledApp();
+        var started = new List<string>();
+
+        var applied = Apply(NewApp(), target, () => true, started, []);
+
+        Assert.True(applied);
+        Assert.Equal("new exe", File.ReadAllText(Path.Combine(target, "RatioMaster.exe")));
+        Assert.Equal("new icon", File.ReadAllText(Path.Combine(target, "Assets", "Main.ico")));
+        Assert.True(File.Exists(Path.Combine(target, "Assets", "Added.png")));
+        Assert.False(File.Exists(Path.Combine(target, "stale-library.dll")));
+        Assert.Equal("old exe", File.ReadAllText(Path.Combine(target + UpdateApplier.BackupSuffix, "RatioMaster.exe")));
+        Assert.Equal([Path.Combine(target, "RatioMaster.exe")], started);
+    }
+
+    [Fact]
+    public void A_previous_backup_is_replaced()
+    {
+        var target = InstalledApp();
+        Folder("install" + UpdateApplier.BackupSuffix, ("RatioMaster.exe", "very old"), ("junk.txt", "junk"));
+
+        Assert.True(Apply(NewApp(), target, () => true, [], []));
+
+        Assert.False(File.Exists(Path.Combine(target + UpdateApplier.BackupSuffix, "junk.txt")));
+        Assert.Equal("old exe", File.ReadAllText(Path.Combine(target + UpdateApplier.BackupSuffix, "RatioMaster.exe")));
+    }
+
+    [Fact]
+    public void Does_nothing_when_the_old_process_never_exits()
+    {
+        var target = InstalledApp();
+        var started = new List<string>();
+        var log = new List<string>();
+
+        var applied = Apply(NewApp(), target, () => false, started, log);
+
+        Assert.False(applied);
+        Assert.Equal("old exe", File.ReadAllText(Path.Combine(target, "RatioMaster.exe")));
+        Assert.False(Directory.Exists(target + UpdateApplier.BackupSuffix));
+        Assert.Empty(started);
+        Assert.Contains(log, line => line.Contains("did not close"));
+    }
+
+    [Fact]
+    public void Restores_the_previous_version_when_the_copy_fails()
+    {
+        var target = InstalledApp();
+        var source = NewApp();
+        var started = new List<string>();
+        var log = new List<string>();
+
+        using (new FileStream(Path.Combine(source, "RatioMaster.dll"), FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            var applied = Apply(source, target, () => true, started, log);
+
+            Assert.False(applied);
+        }
+
+        Assert.Equal("old exe", File.ReadAllText(Path.Combine(target, "RatioMaster.exe")));
+        Assert.Equal("old dll", File.ReadAllText(Path.Combine(target, "RatioMaster.dll")));
+        Assert.True(File.Exists(Path.Combine(target, "stale-library.dll")));
+        Assert.False(Directory.Exists(target + UpdateApplier.BackupSuffix));
+        Assert.Equal([Path.Combine(target, "RatioMaster.exe")], started);
+        Assert.Contains(log, line => line.Contains("Restoring"));
+    }
+
+    [Fact]
+    public void Leaves_the_installation_untouched_when_it_cannot_be_moved()
+    {
+        var target = InstalledApp();
+        var started = new List<string>();
+        var log = new List<string>();
+
+        using (new FileStream(Path.Combine(target, "RatioMaster.dll"), FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            var applied = Apply(NewApp(), target, () => true, started, log, attempts: 2);
+
+            Assert.False(applied);
+        }
+
+        Assert.Equal("old exe", File.ReadAllText(Path.Combine(target, "RatioMaster.exe")));
+        Assert.False(Directory.Exists(target + UpdateApplier.BackupSuffix));
+        Assert.Equal([Path.Combine(target, "RatioMaster.exe")], started);
+        Assert.Contains(log, line => line.Contains("could not be moved"));
+    }
+
+    [Fact]
+    public void Reads_the_command_line_written_by_CreateStartInfo()
+    {
+        var staged = Folder("staged with spaces", ("RatioMaster.exe", "x"));
+        var info = UpdateApplier.CreateStartInfo(staged, @"C:\Program Files\My Tools\RatioMaster", 4242);
+        var arguments = new[] { info.FileName }.Concat(info.ArgumentList).ToList();
+
+        Assert.Equal(Path.Combine(staged, "RatioMaster.exe"), info.FileName);
+        Assert.True(UpdateApplier.TryParse(arguments, out var request));
+        Assert.Equal(4242, request!.ProcessId);
+        Assert.Equal(@"C:\Program Files\My Tools\RatioMaster", request.TargetDirectory);
+        Assert.False(info.UseShellExecute);
+    }
+
+    [Theory]
+    [InlineData("RatioMaster.exe")]
+    [InlineData("RatioMaster.exe", "--pid", "5", "--target", "C:\\x")]
+    [InlineData("RatioMaster.exe", "--apply-update", "--target", "C:\\x")]
+    [InlineData("RatioMaster.exe", "--apply-update", "--pid", "abc", "--target", "C:\\x")]
+    [InlineData("RatioMaster.exe", "--apply-update", "--pid", "5")]
+    [InlineData("RatioMaster.exe", "--apply-update", "--pid", "5", "--target")]
+    public void Ignores_command_lines_that_are_not_a_complete_update_request(params string[] arguments)
+    {
+        Assert.False(UpdateApplier.TryParse(arguments, out var request));
+        Assert.Null(request);
+    }
+
+    [Fact]
+    public void The_executable_path_alone_is_never_a_request()
+    {
+        Assert.False(UpdateApplier.TryParse(["--apply-update"], out _));
+    }
+}
+
+public sealed class UpdateEnvironmentTests : IDisposable
+{
+    private readonly TempDirectory _dir = new();
+
+    public void Dispose() => _dir.Dispose();
+
+    private string Install(string relativePath = "RatioMaster", bool withLibrary = true)
+    {
+        var folder = _dir.File(relativePath);
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, "RatioMaster.exe"), "exe");
+        if (withLibrary)
+        {
+            File.WriteAllText(Path.Combine(folder, "RatioMaster.dll"), "dll");
+        }
+
+        return folder;
+    }
+
+    [Theory]
+    [InlineData(@"C:\src\RatioMaster.App\bin\x64\Debug\net10.0-windows10.0.19041.0", true)]
+    [InlineData(@"C:\src\RatioMaster.App\bin\Release\net10.0", true)]
+    [InlineData(@"C:\src\RatioMaster.App\BIN\debug", true)]
+    [InlineData(@"C:\Tools\RatioMaster", false)]
+    [InlineData(@"C:\Program Files\RatioMaster", false)]
+    [InlineData(@"C:\binaries\Debug\RatioMaster", false)]
+    public void Recognizes_build_folders(string path, bool expected)
+    {
+        Assert.Equal(expected, UpdateEnvironment.IsDevelopmentFolder(path));
+    }
+
+    [Fact]
+    public void A_regular_writable_installation_can_be_updated()
+    {
+        Assert.Null(UpdateEnvironment.WhyCannotUpdate(Install()));
+    }
+
+    [Fact]
+    public void A_trailing_separator_is_accepted()
+    {
+        Assert.Null(UpdateEnvironment.WhyCannotUpdate(Install() + Path.DirectorySeparatorChar));
+    }
+
+    [Fact]
+    public void A_build_folder_cannot_be_updated()
+    {
+        var reason = UpdateEnvironment.WhyCannotUpdate(Install(Path.Combine("bin", "Debug", "app")));
+
+        Assert.Contains("build folder", reason);
+    }
+
+    [Fact]
+    public void A_folder_that_is_not_an_installation_cannot_be_updated()
+    {
+        Assert.Contains("does not look like", UpdateEnvironment.WhyCannotUpdate(Install(withLibrary: false)));
+        Assert.Contains("does not look like", UpdateEnvironment.WhyCannotUpdate(_dir.File("missing")));
+    }
+
+    [Fact]
+    public void Unwritable_or_missing_folders_are_reported()
+    {
+        Assert.False(UpdateEnvironment.CanWrite(_dir.File("does-not-exist")));
+        Assert.True(UpdateEnvironment.CanWrite(_dir.Path));
+        Assert.Empty(Directory.GetFiles(_dir.Path));
+    }
+}

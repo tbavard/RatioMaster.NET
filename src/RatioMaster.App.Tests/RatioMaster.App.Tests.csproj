@@ -19,6 +19,9 @@
     <Compile Include="..\RatioMaster.App\Services\TorrentLibrary.cs" Link="App\TorrentLibrary.cs" />
     <Compile Include="..\RatioMaster.App\Services\ClientCatalogLoader.cs" Link="App\ClientCatalogLoader.cs" />
     <Compile Include="..\RatioMaster.App\Services\SingleInstanceGuard.cs" Link="App\SingleInstanceGuard.cs" />
+    <Compile Include="..\RatioMaster.App\Services\UpdateApplier.cs" Link="App\UpdateApplier.cs" />
+    <Compile Include="..\RatioMaster.App\Services\UpdateEnvironment.cs" Link="App\UpdateEnvironment.cs" />
+    <Compile Include="..\RatioMaster.App\Services\UpdateService.cs" Link="App\UpdateService.cs" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

@@ -2,6 +2,11 @@
 
 The history of the versions up to 0.43 (Windows Forms) is kept in `HISTORY.TXT`.
 
+## Unreleased
+
+- RatioMaster checks GitHub for a newer version at startup and, with your agreement, downloads, verifies and installs it
+- *Check for updates* in the About page, *Skip this version*, and the update options in the settings (check at startup, include pre-releases)
+
 ## 2.0.0
 
 Complete rewrite on .NET 10.

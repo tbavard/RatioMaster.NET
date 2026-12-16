@@ -61,6 +61,24 @@ The `Release` workflow checks that the tag matches the project version, builds, 
 creates the release with the notes from `CHANGELOG.md`. A tag with a suffix (for example `v2.1.0-beta.1`) is published as a pre-release.
 The executable is not code-signed, so Windows SmartScreen may warn on the first launch.
 
+## Updates
+
+RatioMaster looks for a newer version on the GitHub Releases page a few seconds after it starts (this can be turned off in the
+settings; pre-releases are only offered on request or when you already run one). When a version is available, a bar offers to:
+
+- **Install and restart**: the archive is downloaded and checked (size and the SHA-256 published by GitHub), then unpacked next to the
+  application. RatioMaster stops its torrents properly and closes, and the new version replaces the installed folder and starts.
+  The previous version is kept in a `RatioMaster.update-backup` folder until the new one has started, and is restored if anything goes wrong.
+- **Release notes**: opens the release page.
+- **Skip this version**: stops offering this version. A newer version is still offered, and *About > Check for updates* always reports it.
+
+A copy that runs from a build folder, or that is installed in a folder that needs administrator rights, only gets the link to the release page.
+Only HTTPS addresses served by GitHub are accepted for the download. The log of an installation is written to
+`%LocalAppData%\RatioMaster\update.log`.
+
+For this to work, a release must contain an archive named `RatioMaster-<version>-win-x64.zip` that holds the application folder,
+which is what the `Release` workflow produces.
+
 ## Settings
 
 User settings are stored in `%AppData%\RatioMaster\settings.json`. The proxy password is encrypted with

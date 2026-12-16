@@ -61,6 +61,12 @@ public sealed class AppSettings
 
     public bool ListenForPeers { get; set; }
 
+    public bool CheckForUpdates { get; set; } = true;
+
+    public bool IncludePreReleases { get; set; }
+
+    public string SkippedUpdateVersion { get; set; } = string.Empty;
+
     public ProxyType ProxyType { get; set; } = ProxyType.None;
 
     public string ProxyHost { get; set; } = string.Empty;

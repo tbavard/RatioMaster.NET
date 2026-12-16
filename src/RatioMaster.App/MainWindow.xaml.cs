@@ -19,6 +19,7 @@ public sealed partial class MainWindow : Window
     public MainWindow(ISettingsService settings)
     {
         _settings = settings;
+        Updates = App.GetService<UpdateViewModel>();
         InitializeComponent();
 
         Title = "RatioMaster";
@@ -98,6 +99,15 @@ public sealed partial class MainWindow : Window
         }
 
         _tray?.Hide();
+    }
+
+    public UpdateViewModel Updates { get; }
+
+    /// <summary>Closes the application for good (sessions are stopped first) so the update can replace its files.</summary>
+    public void CloseForUpdate()
+    {
+        _exiting = true;
+        Close();
     }
 
     /// <summary>Brings the window back, whether it is minimized, hidden in the notification area or behind others.</summary>
