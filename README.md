@@ -3,13 +3,13 @@ RatioMaster.NET
 
 RatioMaster.NET is a small standalone application which fakes upload and download stats of a torrent to almost all bittorrent trackers.
 
-This means that it does NOT rely on your bittorrent client (uTorrent, Azureus, BitComet, ABC and etc.) and it will NOT download/upload the files on a torrent - it only can fake download/upload.
+This means that it does NOT rely on your bittorrent client (uTorrent, qBittorrent, Transmission and etc.) and it will NOT download/upload the files on a torrent - it only can fake download/upload.
 
-RatioMaster.NET has built-in emulations for the most commonly used BitTorrent clients: uTorrent, BitComet, Azureus, ABC, BitLord, BTuga, BitTornado, Burst, BitTyrant, BitSpirit, Deluge, Transmission, qBittorrent and more (see `src/RatioMaster.Core/Clients/clients.json`).
+RatioMaster.NET has built-in emulations for the most commonly used BitTorrent clients: uTorrent, qBittorrent, Transmission, Deluge, BitComet and Vuze (see `src/RatioMaster.Core/Clients/clients.json`).
 
 ## Features
 
-- Emulation of 43 client versions (peer id, key, headers and query format)
+- Emulation of 14 client versions (peer id, key, headers and query format)
 - Several torrents at once, with live upload/download counters, ratio and swarm size
 - Random speed variation every second and/or at every announce
 - Automatic stop conditions (time, uploaded, downloaded, seeders, leechers)
