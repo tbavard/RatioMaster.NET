@@ -1,3 +1,4 @@
+using Microsoft.UI.Xaml.Input;
 using RatioMaster.ViewModels;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Storage;
@@ -15,6 +16,14 @@ public sealed partial class TorrentsPage : Page
     public TorrentsViewModel ViewModel { get; }
 
     public Visibility EmptyVisibility(bool hasTorrents) => hasTorrents ? Visibility.Collapsed : Visibility.Visible;
+
+    private void OnListRightTapped(object sender, RightTappedRoutedEventArgs e)
+    {
+        if ((e.OriginalSource as FrameworkElement)?.DataContext is TorrentItemViewModel item)
+        {
+            ViewModel.Selected = item;
+        }
+    }
 
     private void OnDragOver(object sender, DragEventArgs e)
     {

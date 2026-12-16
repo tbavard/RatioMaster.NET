@@ -15,14 +15,41 @@
     </Page.Resources>
 
     <Grid Padding="32,16,32,24" RowSpacing="12" ColumnSpacing="16">
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup>
+                <VisualState x:Name="Wide">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="900" />
+                    </VisualState.StateTriggers>
+                </VisualState>
+                <VisualState x:Name="Narrow">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="0" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="DetailsColumn.Width" Value="0" />
+                        <Setter Target="ListRow.Height" Value="*" />
+                        <Setter Target="DetailsRow.Height" Value="1.4*" />
+                        <Setter Target="DetailsPanel.(Grid.Column)" Value="0" />
+                        <Setter Target="DetailsPanel.(Grid.Row)" Value="3" />
+                        <Setter Target="DetailsPanel.(Grid.ColumnSpan)" Value="2" />
+                        <Setter Target="AddLabel.Visibility" Value="Collapsed" />
+                        <Setter Target="StartLabel.Visibility" Value="Collapsed" />
+                        <Setter Target="StopLabel.Visibility" Value="Collapsed" />
+                        <Setter Target="RemoveLabel.Visibility" Value="Collapsed" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
+            <RowDefinition x:Name="ListRow" Height="*" />
+            <RowDefinition x:Name="DetailsRow" Height="0" />
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="420" />
+            <ColumnDefinition x:Name="DetailsColumn" Width="420" />
         </Grid.ColumnDefinitions>
 
         <TextBlock Text="Torrents" Style="{StaticResource PageTitleStyle}" Margin="0" Grid.ColumnSpan="2" />
@@ -31,40 +58,70 @@
             <Button AutomationProperties.Name="Add torrents" Command="{x:Bind ViewModel.AddTorrentsCommand}" Style="{StaticResource AccentButtonStyle}">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <SymbolIcon Symbol="Add" />
-                    <TextBlock Text="Add torrents" />
+                    <TextBlock x:Name="AddLabel" Text="Add torrents" />
                 </StackPanel>
             </Button>
-            <Button AutomationProperties.Name="Start" Command="{x:Bind ViewModel.StartSelectedCommand}">
+            <SplitButton AutomationProperties.Name="Start" Command="{x:Bind ViewModel.StartSelectedCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <SymbolIcon Symbol="Play" />
-                    <TextBlock Text="Start" />
+                    <TextBlock x:Name="StartLabel" Text="Start" />
                 </StackPanel>
-            </Button>
-            <Button AutomationProperties.Name="Stop" Command="{x:Bind ViewModel.StopSelectedCommand}">
+                <SplitButton.Flyout>
+                    <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                        <MenuFlyoutItem Text="Start all" Icon="Play" Command="{x:Bind ViewModel.StartAllTorrentsCommand}" />
+                    </MenuFlyout>
+                </SplitButton.Flyout>
+            </SplitButton>
+            <SplitButton AutomationProperties.Name="Stop" Command="{x:Bind ViewModel.StopSelectedCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <SymbolIcon Symbol="Stop" />
-                    <TextBlock Text="Stop" />
+                    <TextBlock x:Name="StopLabel" Text="Stop" />
                 </StackPanel>
-            </Button>
-            <Button AutomationProperties.Name="Announce now" Command="{x:Bind ViewModel.AnnounceSelectedCommand}">
+                <SplitButton.Flyout>
+                    <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                        <MenuFlyoutItem Text="Stop all" Icon="Stop" Command="{x:Bind ViewModel.StopAllTorrentsCommand}" />
+                    </MenuFlyout>
+                </SplitButton.Flyout>
+            </SplitButton>
+            <SplitButton AutomationProperties.Name="Announce now" Command="{x:Bind ViewModel.AnnounceSelectedCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <SymbolIcon Symbol="Refresh" />
                     <TextBlock Text="{x:Bind ViewModel.AnnounceLabel, Mode=OneWay}" MinWidth="104" />
                 </StackPanel>
-            </Button>
-            <Button AutomationProperties.Name="Remove" Command="{x:Bind ViewModel.RemoveSelectedCommand}" IsEnabled="{x:Bind ViewModel.HasSelection, Mode=OneWay}">
+                <SplitButton.Flyout>
+                    <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                        <MenuFlyoutItem Text="Announce all" Icon="Refresh" Command="{x:Bind ViewModel.AnnounceAllTorrentsCommand}" />
+                    </MenuFlyout>
+                </SplitButton.Flyout>
+            </SplitButton>
+            <SplitButton AutomationProperties.Name="Remove" Command="{x:Bind ViewModel.RemoveSelectedCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <SymbolIcon Symbol="Delete" />
-                    <TextBlock Text="Remove" />
+                    <TextBlock x:Name="RemoveLabel" Text="Remove" />
                 </StackPanel>
-            </Button>
+                <SplitButton.Flyout>
+                    <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                        <MenuFlyoutItem Text="Remove all" Icon="Delete" Command="{x:Bind ViewModel.RemoveAllTorrentsCommand}" />
+                    </MenuFlyout>
+                </SplitButton.Flyout>
+            </SplitButton>
         </StackPanel>
 
         <ListView
             Grid.Row="2"
             ItemsSource="{x:Bind ViewModel.Torrents}"
             SelectedItem="{x:Bind ViewModel.Selected, Mode=TwoWay}"
+            RightTapped="OnListRightTapped"
             Visibility="{x:Bind ViewModel.HasTorrents, Mode=OneWay}">
+            <ListView.ContextFlyout>
+                <MenuFlyout>
+                    <MenuFlyoutItem Text="Start" Icon="Play" Command="{x:Bind ViewModel.StartSelectedCommand}" />
+                    <MenuFlyoutItem Text="Stop" Icon="Stop" Command="{x:Bind ViewModel.StopSelectedCommand}" />
+                    <MenuFlyoutItem Text="Announce now" Icon="Refresh" Command="{x:Bind ViewModel.AnnounceSelectedCommand}" />
+                    <MenuFlyoutSeparator />
+                    <MenuFlyoutItem Text="Remove" Icon="Delete" Command="{x:Bind ViewModel.RemoveSelectedCommand}" />
+                </MenuFlyout>
+            </ListView.ContextFlyout>
             <ListView.ItemTemplate>
                 <DataTemplate x:DataType="vm:TorrentItemViewModel">
                     <Grid Padding="4,10" ColumnSpacing="16" RowSpacing="6" AutomationProperties.Name="{x:Bind Name}">
@@ -102,7 +159,7 @@
             <TextBlock Text="Add a .torrent file, or drop it onto this window." Style="{StaticResource CaptionTextStyle}" HorizontalAlignment="Center" />
         </StackPanel>
 
-        <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource SettingsCardStyle}" Padding="0" Margin="0"
+        <Border x:Name="DetailsPanel" Grid.Row="2" Grid.Column="1" Style="{StaticResource SettingsCardStyle}" Padding="0" Margin="0"
                 Visibility="{x:Bind ViewModel.HasTorrents, Mode=OneWay}">
             <Grid>
                 <TextBlock
