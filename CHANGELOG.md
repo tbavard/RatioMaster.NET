@@ -4,6 +4,7 @@ The history of the versions up to 0.43 (Windows Forms) is kept in `HISTORY.TXT`.
 
 ## Unreleased
 
+- UDP trackers (`udp://`) are supported (not used while a proxy is configured, because UDP would bypass it)
 - *Announce now* can be used once a minute (or the tracker's minimum interval, if longer); the button shows the remaining time
 - A tracker refusing a torrent is shown in a red banner; a temporary failure stays a yellow banner with a countdown
 - Updates are installed only when GitHub publishes a checksum for the release
