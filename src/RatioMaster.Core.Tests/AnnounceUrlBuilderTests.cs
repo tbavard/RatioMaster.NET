@@ -58,11 +58,11 @@ public class AnnounceUrlBuilderTests
     [Fact]
     public void Uploaded_and_downloaded_are_rounded_down_to_client_granularity()
     {
-        var url = AnnounceUrlBuilder.BuildAnnounce(Profile, Parameters(uploaded: 0x4000 * 3 + 5, downloaded: 0x10 * 7 + 3, left: 500, total: 1000)).AbsoluteUri;
+        var url = AnnounceUrlBuilder.BuildAnnounce(Profile, Parameters(uploaded: 0x4000 * 3 + 5, downloaded: 0x10 * 7 + 3, left: 500 - (0x10 * 7 + 3), total: 1000)).AbsoluteUri;
 
         Assert.Contains($"uploaded={0x4000 * 3}&", url);
         Assert.Contains("downloaded=112&", url);
-        Assert.Contains("left=888&", url);
+        Assert.Contains("left=388&", url);
     }
 
     [Fact]
@@ -77,6 +77,14 @@ public class AnnounceUrlBuilderTests
     {
         Assert.Contains("numwant=50&", AnnounceUrlBuilder.BuildAnnounce(Profile, Parameters(numWant: 0)).AbsoluteUri);
         Assert.Contains("numwant=0&", AnnounceUrlBuilder.BuildAnnounce(Profile, Parameters(numWant: 0, announceEvent: AnnounceEvent.Stopped)).AbsoluteUri);
+    }
+
+    [Fact]
+    public void A_partly_complete_torrent_announces_only_what_is_missing()
+    {
+        var url = AnnounceUrlBuilder.BuildAnnounce(Profile, Parameters(downloaded: 0, left: 750, total: 1000)).AbsoluteUri;
+
+        Assert.Contains("downloaded=0&left=750&", url);
     }
 
     [Fact]

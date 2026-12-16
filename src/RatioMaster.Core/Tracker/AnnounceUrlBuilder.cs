@@ -34,7 +34,8 @@ public static class AnnounceUrlBuilder
     {
         var uploaded = RoundDown(p.Uploaded, UploadGranularity);
         var downloaded = RoundDown(p.Downloaded, DownloadGranularity);
-        var left = p.Left > 0 ? Math.Max(0, p.TotalSize - downloaded) : 0;
+        // What the rounding takes off the downloaded amount stays in left, so both keep adding up.
+        var left = p.Left > 0 ? Math.Min(p.TotalSize, p.Left + (p.Downloaded - downloaded)) : 0;
         var numWant = p.Event == AnnounceEvent.Stopped ? 0 : p.NumWant <= 0 ? profile.DefNumWant : p.NumWant;
 
         var query = profile.Query

@@ -465,6 +465,25 @@ public class RatioSessionTests
     }
 
     [Fact]
+    public async Task A_partly_complete_torrent_announces_what_is_missing_and_only_the_session_download()
+    {
+        await using var session = CreateSession(
+            _tracker, _time, Settings() with { InitialPercentComplete = 25, DownloadRate = 1000, Interval = 60 });
+
+        await StartAndWaitRunningAsync(session);
+        await AdvanceAsync(session, _time, 60);
+        await WaitUntilAsync(() => _tracker.Announces.Count == 2);
+
+        var started = _tracker.Announces[0];
+        Assert.Equal(0, FakeTracker.Param(started, "downloaded"));
+        Assert.Equal(750_000, FakeTracker.Param(started, "left"));
+
+        var regular = _tracker.Announces[1];
+        Assert.True(FakeTracker.Param(regular, "downloaded") > 0);
+        Assert.Equal(750_000, FakeTracker.Param(regular, "downloaded") + FakeTracker.Param(regular, "left"));
+    }
+
+    [Fact]
     public async Task A_complete_torrent_announces_nothing_downloaded_and_nothing_left()
     {
         await using var session = CreateSession(_tracker, _time, Settings() with { InitialPercentComplete = 100 });
