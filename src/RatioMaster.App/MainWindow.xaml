@@ -45,7 +45,8 @@
         <NavigationView
             x:Name="Navigation"
             Grid.Row="2"
-            PaneDisplayMode="Left"
+            PaneDisplayMode="Auto"
+            ExpandedModeThresholdWidth="1100"
             OpenPaneLength="220"
             IsBackButtonVisible="Collapsed"
             IsSettingsVisible="True"

@@ -38,7 +38,7 @@ public sealed partial class MainWindow : Window
         AppWindow.Changed += OnAppWindowChanged;
     }
 
-    /// <summary>Opens at 1200x760 device-independent pixels, centered, and never larger than 90% of the screen.</summary>
+    /// <summary>Opens at 1200x760 device-independent pixels, centered, and never larger than 90% of the screen; it cannot shrink below 800x560.</summary>
     private void SetInitialSize()
     {
         var scale = GetDpiForWindow(WindowNative.GetWindowHandle(this)) / 96.0;
@@ -50,6 +50,12 @@ public sealed partial class MainWindow : Window
             area.Y + ((area.Height - height) / 2),
             width,
             height));
+
+        if (AppWindow.Presenter is OverlappedPresenter presenter)
+        {
+            presenter.PreferredMinimumWidth = (int)(800 * scale);
+            presenter.PreferredMinimumHeight = (int)(560 * scale);
+        }
     }
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]
