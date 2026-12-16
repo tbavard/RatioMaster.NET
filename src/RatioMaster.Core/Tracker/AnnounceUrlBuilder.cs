@@ -35,7 +35,7 @@ public static class AnnounceUrlBuilder
         var uploaded = RoundDown(p.Uploaded, UploadGranularity);
         var downloaded = RoundDown(p.Downloaded, DownloadGranularity);
         var left = p.Left > 0 ? Math.Max(0, p.TotalSize - downloaded) : 0;
-        var numWant = p.NumWant <= 0 && p.Event != AnnounceEvent.Stopped ? profile.DefNumWant : p.NumWant;
+        var numWant = p.Event == AnnounceEvent.Stopped ? 0 : p.NumWant <= 0 ? profile.DefNumWant : p.NumWant;
 
         var query = profile.Query
             .Replace("{infohash}", PercentEncoding.Encode(p.InfoHash, profile.HashUpperCase), StringComparison.Ordinal)

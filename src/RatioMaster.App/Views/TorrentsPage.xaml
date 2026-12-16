@@ -49,7 +49,7 @@
             <Button AutomationProperties.Name="Announce now" Command="{x:Bind ViewModel.AnnounceSelectedCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <SymbolIcon Symbol="Refresh" />
-                    <TextBlock Text="Announce now" />
+                    <TextBlock Text="{x:Bind ViewModel.AnnounceLabel, Mode=OneWay}" MinWidth="104" />
                 </StackPanel>
             </Button>
             <Button AutomationProperties.Name="Remove" Command="{x:Bind ViewModel.RemoveSelectedCommand}" IsEnabled="{x:Bind ViewModel.HasSelection, Mode=OneWay}">
@@ -121,9 +121,10 @@
                         </StackPanel>
 
                         <InfoBar
-                            Severity="Warning"
                             IsClosable="False"
                             IsOpen="{x:Bind ViewModel.Selected.HasError, Mode=OneWay}"
+                            Severity="{x:Bind ViewModel.Selected.ErrorSeverity, Mode=OneWay}"
+                            Title="{x:Bind ViewModel.Selected.ErrorTitle, Mode=OneWay}"
                             Message="{x:Bind ViewModel.Selected.ErrorText, Mode=OneWay}" />
 
                         <Grid ColumnSpacing="10" RowSpacing="8">

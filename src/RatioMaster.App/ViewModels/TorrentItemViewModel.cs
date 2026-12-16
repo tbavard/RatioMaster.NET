@@ -110,7 +110,22 @@ public sealed partial class TorrentItemViewModel : ObservableObject
 
     public bool CanStop => Snapshot?.State is SessionState.Starting or SessionState.Running;
 
-    public bool CanAnnounce => Snapshot?.State == SessionState.Running;
+    public bool CanAnnounce => Snapshot?.State == SessionState.Running && Snapshot.UntilManualAnnounce <= TimeSpan.Zero;
+
+    /// <summary>Label of the "Announce now" button, with the time left when the tracker must not be bothered yet.</summary>
+    public string AnnounceLabel => Snapshot is { State: SessionState.Running } running && running.UntilManualAnnounce > TimeSpan.Zero
+        ? $"Announce in {DurationFormat.Format(running.UntilManualAnnounce)}"
+        : "Announce now";
+
+    /// <summary>A refusal ends the session (red); other errors are retried (yellow).</summary>
+    public InfoBarSeverity ErrorSeverity => Snapshot?.State == SessionState.Faulted ? InfoBarSeverity.Error : InfoBarSeverity.Warning;
+
+    public string ErrorTitle => Snapshot switch
+    {
+        { State: SessionState.Faulted } => "The tracker refused this torrent",
+        { State: SessionState.Running } running => $"Announce failed, new attempt in {DurationFormat.Format(running.UntilNextAnnounce)}",
+        _ => "Tracker problem",
+    };
 
     public bool StopValueEnabled => CanEdit && StopKindIndex > 0;
 
@@ -268,8 +283,15 @@ public sealed partial class TorrentItemViewModel : ObservableObject
         IdentityStatus = "A new identity will be generated at every start.";
     }
 
-    private void ApplyRates() =>
+    private void ApplyRates()
+    {
+        if (double.IsNaN(UploadRateKiB) || double.IsNaN(DownloadRateKiB))
+        {
+            return;
+        }
+
         _handle?.Session.SetRates(TorrentEntry.ToInt(UploadRateKiB) * 1024L, TorrentEntry.ToInt(DownloadRateKiB) * 1024L);
+    }
 
     private void OnSnapshot(SessionSnapshot snapshot) => _ui.TryEnqueue(() => Apply(snapshot));
 

@@ -84,7 +84,11 @@ public sealed class TorrentLibrary
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
         {
-            _logger.LogWarning("Could not read the torrent list: {Message}", ex.Message);
+            var kept = ex is JsonException ? CorruptFile.MoveAside(IndexPath) : null;
+            _logger.LogWarning(
+                "Could not read the torrent list: {Message}{Kept}",
+                ex.Message,
+                kept is null ? string.Empty : $" The unreadable file was kept as {Path.GetFileName(kept)}.");
             return loaded;
         }
 
@@ -106,6 +110,11 @@ public sealed class TorrentLibrary
     /// <summary>Parses a .torrent file and stores a private copy of it.</summary>
     public TorrentMetadata Import(string path)
     {
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            throw new ArgumentException("The file path is empty.", nameof(path));
+        }
+
         var bytes = File.ReadAllBytes(path);
         var torrent = TorrentMetadata.Parse(bytes);
         Directory.CreateDirectory(FilesDirectory);

@@ -105,6 +105,26 @@ public class TorrentMetadataTests
     }
 
     [Fact]
+    public void Rejects_a_negative_length()
+    {
+        var info = Join(Latin1("d6:lengthi-5e4:name1:a12:piece lengthi16384e6:pieces20:"), new byte[20], Latin1("e"));
+
+        Assert.Throws<TorrentFormatException>(() => TorrentMetadata.Parse(Torrent(info)));
+    }
+
+    [Fact]
+    public void Rejects_a_file_list_whose_total_overflows()
+    {
+        var huge = long.MaxValue;
+        var info = Join(
+            Latin1($"d5:filesld6:lengthi{huge}e4:pathl1:aeed6:lengthi{huge}e4:pathl1:beee4:name1:p12:piece lengthi16384e6:pieces20:"),
+            new byte[20],
+            Latin1("e"));
+
+        Assert.Throws<TorrentFormatException>(() => TorrentMetadata.Parse(Torrent(info)));
+    }
+
+    [Fact]
     public void Flags_private_torrents()
     {
         var info = Join(Latin1("d6:lengthi5e4:name1:a12:piece lengthi16384e6:pieces20:"), new byte[20], Latin1("7:privatei1ee"));

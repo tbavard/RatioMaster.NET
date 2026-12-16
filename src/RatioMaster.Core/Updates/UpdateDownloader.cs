@@ -6,16 +6,18 @@ namespace RatioMaster.Core.Updates;
 /// <summary>Downloads a release archive, checks it and extracts it into a work folder.</summary>
 public sealed class UpdateDownloader
 {
-    private const long MaxExtractedBytes = 2L * 1024 * 1024 * 1024;
+    private const long DefaultMaxExtractedBytes = 2L * 1024 * 1024 * 1024;
     private const string ExecutableName = "RatioMaster.exe";
 
     private readonly HttpClient _http;
     private readonly Func<Uri, bool> _isAllowed;
+    private readonly long _maxExtractedBytes;
 
-    public UpdateDownloader(HttpClient http, Func<Uri, bool>? isAllowed = null)
+    public UpdateDownloader(HttpClient http, Func<Uri, bool>? isAllowed = null, long maxExtractedBytes = DefaultMaxExtractedBytes)
     {
         _http = http;
         _isAllowed = isAllowed ?? IsGitHubUrl;
+        _maxExtractedBytes = maxExtractedBytes;
     }
 
     /// <summary>Only HTTPS addresses served by GitHub are trusted as download sources.</summary>
@@ -40,6 +42,11 @@ public sealed class UpdateDownloader
             throw new UpdateException("The download address is not a trusted GitHub address.");
         }
 
+        if (asset.Sha256 is null)
+        {
+            throw new UpdateException("GitHub published no checksum for this release, so the download cannot be verified.");
+        }
+
         if (asset.Name != Path.GetFileName(asset.Name))
         {
             throw new UpdateException("The archive name is not valid.");
@@ -51,17 +58,27 @@ public sealed class UpdateDownloader
 
         await DownloadAsync(asset, archivePath, progress, cancellationToken).ConfigureAwait(false);
 
-        if (Directory.Exists(extractDirectory))
+        try
         {
-            Directory.Delete(extractDirectory, recursive: true);
-        }
+            if (Directory.Exists(extractDirectory))
+            {
+                Directory.Delete(extractDirectory, recursive: true);
+            }
 
-        Extract(archivePath, extractDirectory);
-        File.Delete(archivePath);
-        return FindApplicationFolder(extractDirectory);
+            Extract(archivePath, extractDirectory);
+            return FindApplicationFolder(extractDirectory);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)
+        {
+            throw new UpdateException("The update could not be unpacked: " + ex.Message, ex);
+        }
+        finally
+        {
+            DeleteQuietly(archivePath);
+        }
     }
 
-    private static void Extract(string archivePath, string destination)
+    private void Extract(string archivePath, string destination)
     {
         Directory.CreateDirectory(destination);
         var root = Path.GetFullPath(destination) + Path.DirectorySeparatorChar;
@@ -69,10 +86,12 @@ public sealed class UpdateDownloader
         try
         {
             using var archive = ZipFile.OpenRead(archivePath);
-            if (archive.Entries.Sum(entry => entry.Length) > MaxExtractedBytes)
+            if (archive.Entries.Sum(entry => entry.Length) > _maxExtractedBytes)
             {
                 throw new UpdateException("The archive is unexpectedly large.");
             }
+
+            long written = 0;
 
             foreach (var entry in archive.Entries)
             {
@@ -89,7 +108,20 @@ public sealed class UpdateDownloader
                 }
 
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                entry.ExtractToFile(target, overwrite: true);
+                using var input = entry.Open();
+                using var output = new FileStream(target, FileMode.Create, FileAccess.Write, FileShare.None);
+                var buffer = new byte[81920];
+                int read;
+                while ((read = input.Read(buffer, 0, buffer.Length)) > 0)
+                {
+                    written += read;
+                    if (written > _maxExtractedBytes)
+                    {
+                        throw new UpdateException("The archive is unexpectedly large.");
+                    }
+
+                    output.Write(buffer, 0, read);
+                }
             }
         }
         catch (InvalidDataException ex)

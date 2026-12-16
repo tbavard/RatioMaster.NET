@@ -67,6 +67,11 @@ public sealed partial class UpdateViewModel(UpdateService service, ISettingsServ
     [RelayCommand]
     private async Task CheckNowAsync()
     {
+        if (IsBusy || IsChecking)
+        {
+            return;
+        }
+
         IsChecking = true;
         StatusText = "Checking...";
         try
@@ -113,7 +118,7 @@ public sealed partial class UpdateViewModel(UpdateService service, ISettingsServ
             service.LaunchInstaller(staged);
             App.MainWindow.CloseForUpdate();
         }
-        catch (Exception ex) when (ex is UpdateException or OperationCanceledException or IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             logger.LogError("The update failed: {Message}", ex.Message);
             Severity = InfoBarSeverity.Error;
@@ -138,14 +143,28 @@ public sealed partial class UpdateViewModel(UpdateService service, ISettingsServ
     [RelayCommand]
     private void ShowNotes()
     {
-        if (_release is { } release)
+        if (_release is not { } release)
+        {
+            return;
+        }
+
+        try
         {
             Process.Start(new ProcessStartInfo(release.PageUrl.AbsoluteUri) { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            logger.LogWarning("Could not open the release page: {Message}", ex.Message);
         }
     }
 
     private void Offer(ReleaseInfo release)
     {
+        if (IsBusy)
+        {
+            return;
+        }
+
         _release = release;
         var reason = service.WhyCannotInstall;
         CanInstall = reason is null;

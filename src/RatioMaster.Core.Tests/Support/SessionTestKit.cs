@@ -68,13 +68,18 @@ internal static class SessionTestKit
         Query = "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&key={key}&numwant={numwant}{event}",
     };
 
-    public static TorrentMetadata CreateTorrent(long length = 1_000_000)
+    public static TorrentMetadata CreateTorrent(long length = 1_000_000, params string[] extraTrackers)
     {
         var info = Encoding.Latin1.GetBytes($"d6:lengthi{length}e4:name1:a12:piece lengthi16384e6:pieces20:")
             .Concat(new byte[20])
             .Concat("e"u8.ToArray())
             .ToArray();
-        var data = "d8:announce25:http://t.example/announce4:info"u8.ToArray().Concat(info).Concat("e"u8.ToArray()).ToArray();
+        var tiers = string.Concat(new[] { "http://t.example/announce" }.Concat(extraTrackers).Select(url => $"l{url.Length}:{url}e"));
+        var announceList = extraTrackers.Length == 0 ? string.Empty : $"13:announce-listl{tiers}e";
+        var data = Encoding.Latin1.GetBytes($"d8:announce25:http://t.example/announce{announceList}4:info")
+            .Concat(info)
+            .Concat("e"u8.ToArray())
+            .ToArray();
         return TorrentMetadata.Parse(data);
     }
 

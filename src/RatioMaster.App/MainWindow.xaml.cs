@@ -150,8 +150,18 @@ public sealed partial class MainWindow : Window
 
         _closing = true;
         _tray?.Hide();
-        await App.GetService<TorrentsViewModel>().StopAllAsync();
-        Close();
+        try
+        {
+            await App.GetService<TorrentsViewModel>().StopAllAsync();
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            CrashLog.Write("shutdown", ex);
+        }
+        finally
+        {
+            Close();
+        }
     }
 
     private void OnSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)

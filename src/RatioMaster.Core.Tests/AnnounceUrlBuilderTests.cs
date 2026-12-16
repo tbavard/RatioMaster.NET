@@ -80,6 +80,14 @@ public class AnnounceUrlBuilderTests
     }
 
     [Fact]
+    public void A_stopped_announce_asks_for_no_peers_whatever_the_setting_says()
+    {
+        var url = AnnounceUrlBuilder.BuildAnnounce(Profile, Parameters(numWant: 137, announceEvent: AnnounceEvent.Stopped)).AbsoluteUri;
+
+        Assert.Contains("numwant=0&", url);
+    }
+
+    [Fact]
     public void Existing_query_string_on_the_tracker_is_extended()
     {
         var url = AnnounceUrlBuilder.BuildAnnounce(Profile, Parameters(tracker: "http://t.example/announce?passkey=abc")).AbsoluteUri;

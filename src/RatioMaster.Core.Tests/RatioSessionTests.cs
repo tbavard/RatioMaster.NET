@@ -90,14 +90,86 @@ public class RatioSessionTests
     [Fact]
     public async Task Manual_announce_is_sent_at_the_next_tick()
     {
-        await using var session = CreateSession(_tracker, _time, Settings());
+        await using var session = CreateSession(_tracker, _time, Settings(s => s with { Interval = 600 }));
         await StartAndWaitRunningAsync(session);
+        await AdvanceAsync(session, _time, 60);
 
-        session.RequestAnnounce();
+        Assert.True(session.RequestAnnounce());
         await AdvanceAsync(session, _time, 1);
         await WaitUntilAsync(() => _tracker.Announces.Count == 2);
 
         Assert.Equal("none", _tracker.Events[1]);
+    }
+
+    [Fact]
+    public async Task Manual_announce_is_refused_during_the_first_minute_after_an_announce()
+    {
+        await using var session = CreateSession(_tracker, _time, Settings(s => s with { Interval = 600 }));
+        await StartAndWaitRunningAsync(session);
+        await AdvanceAsync(session, _time, 30);
+
+        Assert.False(session.RequestAnnounce());
+        await AdvanceAsync(session, _time, 5);
+
+        Assert.Single(_tracker.Announces);
+        Assert.Equal(TimeSpan.FromSeconds(25), session.ManualAnnounceWait);
+        Assert.Equal(TimeSpan.FromSeconds(25), session.Snapshot.UntilManualAnnounce);
+    }
+
+    [Fact]
+    public async Task The_wait_counts_down_and_manual_announce_opens_after_a_minute()
+    {
+        await using var session = CreateSession(_tracker, _time, Settings(s => s with { Interval = 600 }));
+        await StartAndWaitRunningAsync(session);
+
+        Assert.Equal(TimeSpan.FromSeconds(60), session.Snapshot.UntilManualAnnounce);
+        await AdvanceAsync(session, _time, 59);
+        Assert.Equal(TimeSpan.FromSeconds(1), session.Snapshot.UntilManualAnnounce);
+        await AdvanceAsync(session, _time, 1);
+        Assert.Equal(TimeSpan.Zero, session.Snapshot.UntilManualAnnounce);
+        Assert.True(session.RequestAnnounce());
+    }
+
+    [Fact]
+    public async Task An_announce_of_any_kind_restarts_the_wait()
+    {
+        await using var session = CreateSession(_tracker, _time, Settings(s => s with { Interval = 600 }));
+        await StartAndWaitRunningAsync(session);
+        await AdvanceAsync(session, _time, 60);
+        Assert.True(session.RequestAnnounce());
+        await AdvanceAsync(session, _time, 1);
+        await WaitUntilAsync(() => _tracker.Announces.Count == 2);
+
+        Assert.False(session.RequestAnnounce());
+        Assert.True(session.Snapshot.UntilManualAnnounce > TimeSpan.FromSeconds(55));
+    }
+
+    [Fact]
+    public async Task The_minimum_interval_of_the_tracker_is_respected()
+    {
+        _tracker.Handler = _ => FakeTracker.Reply(("interval", new BInteger(600)), ("min interval", new BInteger(300)));
+        await using var session = CreateSession(_tracker, _time, Settings(s => s with { Interval = 600 }));
+        await StartAndWaitRunningAsync(session);
+
+        await AdvanceAsync(session, _time, 120);
+
+        Assert.False(session.RequestAnnounce());
+        Assert.Equal(TimeSpan.FromSeconds(180), session.ManualAnnounceWait);
+
+        await AdvanceAsync(session, _time, 180);
+        Assert.True(session.RequestAnnounce());
+    }
+
+    [Fact]
+    public async Task A_failed_announce_also_restarts_the_wait()
+    {
+        _tracker.Handler = _ => throw new TrackerException("down");
+        await using var session = CreateSession(_tracker, _time, Settings(s => s with { Interval = 600 }));
+        await StartAndWaitRunningAsync(session);
+        await AdvanceAsync(session, _time, 10);
+
+        Assert.False(session.RequestAnnounce());
+        Assert.Equal(TimeSpan.FromSeconds(50), session.ManualAnnounceWait);
     }
 
     [Fact]

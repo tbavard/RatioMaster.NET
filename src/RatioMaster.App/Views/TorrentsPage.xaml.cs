@@ -29,7 +29,7 @@ public sealed partial class TorrentsPage : Page
         }
 
         var items = await e.DataView.GetStorageItemsAsync();
-        foreach (var file in items.OfType<StorageFile>().Where(f => f.FileType.Equals(".torrent", StringComparison.OrdinalIgnoreCase)))
+        foreach (var file in items.OfType<StorageFile>().Where(f => f.FileType.Equals(".torrent", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrEmpty(f.Path)))
         {
             await ViewModel.AddAsync(file.Path);
         }

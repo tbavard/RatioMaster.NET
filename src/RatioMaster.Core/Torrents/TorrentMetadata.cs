@@ -90,7 +90,15 @@ public sealed class TorrentMetadata
 
         var name = info.GetString("name") ?? string.Empty;
         var files = ReadFiles(info, name);
-        var total = files.Sum(file => file.Length);
+        long total;
+        try
+        {
+            total = files.Aggregate(0L, (sum, file) => checked(sum + file.Length));
+        }
+        catch (OverflowException ex)
+        {
+            throw new TorrentFormatException("The torrent describes an impossible total size.", ex);
+        }
 
         return new TorrentMetadata(
             name,
@@ -140,7 +148,9 @@ public sealed class TorrentMetadata
     {
         if (info.GetInteger("length") is { } length)
         {
-            return [new TorrentFileEntry(name, length)];
+            return length >= 0
+                ? [new TorrentFileEntry(name, length)]
+                : throw new TorrentFormatException("The torrent has a negative length.");
         }
 
         var list = info.Get<BList>("files")
@@ -151,6 +161,10 @@ public sealed class TorrentMetadata
         {
             var fileLength = entry.GetInteger("length")
                 ?? throw new TorrentFormatException("A file entry has no length.");
+            if (fileLength < 0)
+            {
+                throw new TorrentFormatException("A file entry has a negative length.");
+            }
             var parts = entry.Get<BList>("path")?.OfType<BString>().Select(part => part.Text)
                 ?? throw new TorrentFormatException("A file entry has no path.");
             files.Add(new TorrentFileEntry(string.Join('/', parts), fileLength));

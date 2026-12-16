@@ -114,6 +114,9 @@ public sealed record SessionSnapshot
 
     public TimeSpan UntilNextAnnounce { get; init; }
 
+    /// <summary>Zero when "Announce now" is allowed, otherwise the time left before it is.</summary>
+    public TimeSpan UntilManualAnnounce { get; init; }
+
     public int Port { get; init; }
 
     public string? LastError { get; init; }

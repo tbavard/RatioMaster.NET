@@ -16,7 +16,18 @@ public partial class App : Application
         InitializeComponent();
         Services = ConfigureServices();
         UnhandledException += (_, e) =>
+        {
+            CrashLog.Write("ui", e.Exception);
             Services.GetRequiredService<ILogger<App>>().LogCritical(e.Exception, "Unhandled exception");
+        };
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+        {
+            if (e.ExceptionObject is Exception exception)
+            {
+                CrashLog.Write("domain", exception);
+            }
+        };
+        TaskScheduler.UnobservedTaskException += (_, e) => CrashLog.Write("task", e.Exception);
     }
 
     public static new App Current => (App)Application.Current;

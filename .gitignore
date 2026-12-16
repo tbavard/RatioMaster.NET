@@ -116,3 +116,4 @@ vc.php
 
 # Visual Studio cache
 .vs/
+artifacts/

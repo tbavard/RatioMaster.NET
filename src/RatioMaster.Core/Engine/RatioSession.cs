@@ -1,3 +1,4 @@
+using System.Net;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using RatioMaster.Core.Clients;
@@ -13,7 +14,11 @@ public sealed class RatioSession : IAsyncDisposable
     private const int MaxInterval = 3600;
     private static readonly TimeSpan Tick = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan StopAnnounceTimeout = TimeSpan.FromSeconds(15);
+    private const int MaxTrackerInterval = 4 * 3600;
+    private const int MaxConsecutiveRefusals = 5;
+    private static readonly TimeSpan MaxCreditedStep = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(60);
+    private static readonly TimeSpan ManualAnnounceCooldown = TimeSpan.FromSeconds(60);
 
     private readonly TorrentMetadata _torrent;
     private readonly ClientProfile _profile;
@@ -32,12 +37,16 @@ public sealed class RatioSession : IAsyncDisposable
     private SessionState _state = SessionState.Idle;
     private TimeSpan _elapsed;
     private TimeSpan _sinceAnnounce;
+    private TimeSpan _sinceAttempt;
+    private int _trackerMinInterval;
     private int _interval;
     private int? _seeders;
     private int? _leechers;
     private string? _lastError;
     private PeerListener? _listener;
     private bool _startAccepted;
+    private int _consecutiveRefusals;
+    private int _trackerIndex;
 
     public RatioSession(
         TorrentMetadata torrent,
@@ -52,13 +61,17 @@ public sealed class RatioSession : IAsyncDisposable
         _torrent = torrent;
         _profile = profile;
         _identity = identity;
-        _settings = settings;
+        _settings = settings with
+        {
+            Port = settings.Port is > 0 and <= 65535 ? settings.Port : 0,
+            LocalIp = IPAddress.TryParse(settings.LocalIp, out _) ? settings.LocalIp : "127.0.0.1",
+        };
         _tracker = tracker;
         _time = timeProvider ?? TimeProvider.System;
         _random = random ?? Random.Shared;
         _logger = logger ?? NullLogger.Instance;
 
-        _port = settings.Port > 0 ? settings.Port : _random.Next(1025, 65535);
+        _port = _settings.Port > 0 ? _settings.Port : _random.Next(1025, 65535);
         _interval = Math.Clamp(settings.Interval, MinInterval, MaxInterval);
         _transfer = new TransferState(
             torrent.TotalLength,
@@ -100,7 +113,25 @@ public sealed class RatioSession : IAsyncDisposable
         await _run.ConfigureAwait(false);
     }
 
-    public void RequestAnnounce() => _announceRequested = true;
+    /// <summary>
+    /// How long a manual announce is still refused. It is at least a minute after the last attempt, and the minimum
+    /// interval the tracker asked for when it gave one, because trackers punish clients that announce too often.
+    /// </summary>
+    public TimeSpan ManualAnnounceWait => RemainingManualWait();
+
+    /// <summary>Asks for an announce at the next tick. Returns false, and does nothing, when it is too soon.</summary>
+    public bool RequestAnnounce()
+    {
+        var wait = RemainingManualWait();
+        if (wait > TimeSpan.Zero)
+        {
+            _logger.LogInformation("Announce now ignored: wait {Wait:mm\\:ss} more", wait);
+            return false;
+        }
+
+        _announceRequested = true;
+        return true;
+    }
 
     public void SetRates(long uploadRate, long downloadRate)
     {
@@ -141,8 +172,9 @@ public sealed class RatioSession : IAsyncDisposable
                 last = _time.GetTimestamp();
                 _elapsed += delta;
                 _sinceAnnounce += delta;
+                _sinceAttempt += delta;
 
-                var completed = _transfer.Advance(delta);
+                var completed = _transfer.Advance(delta > MaxCreditedStep ? MaxCreditedStep : delta);
                 Publish();
 
                 if (_settings.StopCondition.IsMet(Snapshot))
@@ -174,6 +206,13 @@ public sealed class RatioSession : IAsyncDisposable
         }
         catch (OperationCanceledException)
         {
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            _lastError = ex.Message;
+            _logger.LogError("The session stopped because of an unexpected error: {Message}", ex.Message);
+            announceStopped = false;
+            SetState(SessionState.Faulted);
         }
         finally
         {
@@ -224,8 +263,9 @@ public sealed class RatioSession : IAsyncDisposable
     private async Task<bool> AnnounceAsync(AnnounceEvent announceEvent, CancellationToken cancellationToken)
     {
         _sinceAnnounce = TimeSpan.Zero;
+        _sinceAttempt = TimeSpan.Zero;
         var parameters = new AnnounceParameters(
-            _torrent.Announce,
+            CurrentTracker,
             _torrent.InfoHash,
             _identity,
             _port,
@@ -250,6 +290,7 @@ public sealed class RatioSession : IAsyncDisposable
         {
             _lastError = ex.Message;
             _logger.LogWarning("Announce ({Event}) failed: {Message}", label, ex.Message);
+            SwitchTracker();
             ScheduleRetry();
             Publish();
             return true;
@@ -259,12 +300,15 @@ public sealed class RatioSession : IAsyncDisposable
         {
             _lastError = response.FailureReason;
             _logger.LogWarning("Announce ({Event}) refused by the tracker: {Reason}", label, response.FailureReason);
+            _consecutiveRefusals++;
             ScheduleRetry();
             Publish();
-            return _settings.IgnoreTrackerFailure;
+            return _settings.IgnoreTrackerFailure
+                || (_startAccepted && announceEvent != AnnounceEvent.Started && _consecutiveRefusals < MaxConsecutiveRefusals);
         }
 
         _lastError = null;
+        _consecutiveRefusals = 0;
         _startAccepted |= announceEvent == AnnounceEvent.Started;
         if (response.WarningMessage is not null)
         {
@@ -273,7 +317,12 @@ public sealed class RatioSession : IAsyncDisposable
 
         if (response.Interval is { } interval)
         {
-            _interval = Math.Clamp(interval, MinInterval, MaxInterval);
+            _interval = Math.Clamp(interval, MinInterval, MaxTrackerInterval);
+        }
+
+        if (response.MinInterval is { } minInterval)
+        {
+            _trackerMinInterval = Math.Clamp(minInterval, 0, MaxTrackerInterval);
         }
 
         if (response.Seeders is not null && response.Leechers is not null)
@@ -288,6 +337,25 @@ public sealed class RatioSession : IAsyncDisposable
         LogAnnounce(label, announceEvent);
         Publish();
         return true;
+    }
+
+    private Uri CurrentTracker => _torrent.Trackers[_trackerIndex % _torrent.Trackers.Count];
+
+    /// <summary>When a tracker does not answer, the next attempt goes to the next tracker of the torrent, if it has several.</summary>
+    private void SwitchTracker()
+    {
+        if (_torrent.Trackers.Count > 1)
+        {
+            _trackerIndex = (_trackerIndex + 1) % _torrent.Trackers.Count;
+            _logger.LogInformation("Next attempt goes to {Host}", CurrentTracker.Host);
+        }
+    }
+
+    private TimeSpan RemainingManualWait()
+    {
+        var required = TimeSpan.FromSeconds(Math.Max(ManualAnnounceCooldown.TotalSeconds, _trackerMinInterval));
+        var remaining = required - _sinceAttempt;
+        return remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero;
     }
 
     private static string Describe(AnnounceEvent announceEvent) =>
@@ -315,7 +383,7 @@ public sealed class RatioSession : IAsyncDisposable
 
     private async Task ScrapeAsync(CancellationToken cancellationToken)
     {
-        var url = AnnounceUrlBuilder.BuildScrape(_profile, _torrent.Announce, _torrent.InfoHash);
+        var url = AnnounceUrlBuilder.BuildScrape(_profile, CurrentTracker, _torrent.InfoHash);
         if (url is null)
         {
             _logger.LogInformation("This tracker does not seem to support scrape.");
@@ -341,7 +409,8 @@ public sealed class RatioSession : IAsyncDisposable
 
         if (_settings.PauseUploadWithoutLeechers && leechers is { } count)
         {
-            var suspend = count == 0;
+            var others = count - (_transfer.IsSeeding ? 0 : 1);
+            var suspend = others <= 0;
             if (suspend != _transfer.UploadSuspended)
             {
                 _logger.LogInformation(suspend ? "No leechers: upload paused." : "Leechers are back: upload resumed.");
@@ -372,7 +441,22 @@ public sealed class RatioSession : IAsyncDisposable
     private void Publish()
     {
         Snapshot = BuildSnapshot();
-        SnapshotChanged?.Invoke(Snapshot);
+        if (SnapshotChanged is not { } handlers)
+        {
+            return;
+        }
+
+        foreach (var handler in handlers.GetInvocationList().Cast<Action<SessionSnapshot>>())
+        {
+            try
+            {
+                handler(Snapshot);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                _logger.LogWarning("A listener of the session failed: {Message}", ex.Message);
+            }
+        }
     }
 
     private SessionSnapshot BuildSnapshot() => new()
@@ -391,6 +475,7 @@ public sealed class RatioSession : IAsyncDisposable
         Interval = _interval,
         Elapsed = _elapsed,
         UntilNextAnnounce = TimeSpan.FromSeconds(Math.Max(0, _interval - _sinceAnnounce.TotalSeconds)),
+        UntilManualAnnounce = RemainingManualWait(),
         Port = _port,
         LastError = _lastError,
     };

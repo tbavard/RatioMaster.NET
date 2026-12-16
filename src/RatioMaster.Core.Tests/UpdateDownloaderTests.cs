@@ -111,21 +111,56 @@ public sealed class UpdateDownloaderTests : IDisposable
         var downloader = Create(_ => StubHandler.Bytes(archive[..(archive.Length / 2)]));
 
         var error = await Assert.ThrowsAsync<UpdateException>(() =>
-            downloader.PrepareAsync(Release(archive, withDigest: false), _work, null, CancellationToken.None));
+            downloader.PrepareAsync(Release(archive), _work, null, CancellationToken.None));
 
         Assert.Contains("incomplete", error.Message);
         Assert.Empty(Directory.GetFiles(_work));
     }
 
     [Fact]
-    public async Task Works_without_a_published_checksum()
+    public async Task Refuses_a_release_without_a_published_checksum_before_downloading_anything()
     {
         var archive = ZipBuilder.ValidApplication();
+        var requests = 0;
+        var downloader = Create(_ =>
+        {
+            requests++;
+            return StubHandler.Bytes(archive);
+        });
+
+        var error = await Assert.ThrowsAsync<UpdateException>(() =>
+            downloader.PrepareAsync(Release(archive, withDigest: false), _work, null, CancellationToken.None));
+
+        Assert.Contains("checksum", error.Message);
+        Assert.Equal(0, requests);
+    }
+
+    [Fact]
+    public async Task Refuses_an_archive_that_unpacks_to_more_than_the_limit()
+    {
+        var archive = ZipBuilder.Create(("RatioMaster/RatioMaster.exe", new string('a', 5000)));
+        var downloader = new UpdateDownloader(new HttpClient(new StubHandler(_ => StubHandler.Bytes(archive))), maxExtractedBytes: 1000);
+
+        var error = await Assert.ThrowsAsync<UpdateException>(() =>
+            downloader.PrepareAsync(Release(archive), _work, null, CancellationToken.None));
+
+        Assert.Contains("large", error.Message);
+        Assert.Empty(Directory.GetFiles(_work, "*.zip"));
+    }
+
+    [Fact]
+    public async Task A_disk_problem_while_unpacking_is_an_update_error_and_leaves_no_archive()
+    {
+        var archive = ZipBuilder.ValidApplication();
+        Directory.CreateDirectory(_work);
+        File.WriteAllText(Path.Combine(_work, "extracted"), "a file where the folder should go");
         var downloader = Create(_ => StubHandler.Bytes(archive));
 
-        var folder = await downloader.PrepareAsync(Release(archive, withDigest: false), _work, null, CancellationToken.None);
+        var error = await Assert.ThrowsAsync<UpdateException>(() =>
+            downloader.PrepareAsync(Release(archive), _work, null, CancellationToken.None));
 
-        Assert.True(File.Exists(Path.Combine(folder, "RatioMaster.exe")));
+        Assert.Contains("unpacked", error.Message);
+        Assert.Empty(Directory.GetFiles(_work, "*.zip"));
     }
 
     [Theory]

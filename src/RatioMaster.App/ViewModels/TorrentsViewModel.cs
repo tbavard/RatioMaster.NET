@@ -61,6 +61,8 @@ public sealed partial class TorrentsViewModel : ObservableObject
 
     public bool HasSelection => Selected is not null;
 
+    public string AnnounceLabel => Selected?.AnnounceLabel ?? "Announce now";
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelection))]
     public partial TorrentItemViewModel? Selected { get; set; }
@@ -149,7 +151,7 @@ public sealed partial class TorrentsViewModel : ObservableObject
             Selected = item;
             _logger.LogInformation("Added {Name} ({Hash})", torrent.Name, torrent.InfoHashHex);
         }
-        catch (Exception ex) when (ex is TorrentFormatException or IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             _logger.LogError("Could not open {Path}: {Message}", path, ex.Message);
             await _dialogs.ShowErrorAsync("Cannot open torrent", $"{Path.GetFileName(path)}\n\n{ex.Message}");
@@ -160,7 +162,14 @@ public sealed partial class TorrentsViewModel : ObservableObject
     public async Task StopAllAsync()
     {
         var stopping = Task.WhenAll(Torrents.Select(item => item.StopAsync()));
-        await Task.WhenAny(stopping, Task.Delay(StopTimeout));
+        try
+        {
+            await Task.WhenAny(stopping, Task.Delay(StopTimeout));
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            _logger.LogWarning("A session could not be stopped cleanly: {Message}", ex.Message);
+        }
         _saveDelay?.Cancel();
         _library.Save(Torrents.Select(item => item.ToEntry()));
     }
@@ -180,6 +189,7 @@ public sealed partial class TorrentsViewModel : ObservableObject
         StartSelectedCommand.NotifyCanExecuteChanged();
         StopSelectedCommand.NotifyCanExecuteChanged();
         AnnounceSelectedCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(nameof(AnnounceLabel));
     }
 
     private async void ScheduleSave()

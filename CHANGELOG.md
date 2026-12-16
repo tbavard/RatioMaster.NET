@@ -2,6 +2,15 @@
 
 The history of the versions up to 0.43 (Windows Forms) is kept in `HISTORY.TXT`.
 
+## Unreleased
+
+- *Announce now* can be used once a minute (or the tracker's minimum interval, if longer); the button shows the remaining time
+- A tracker refusing a torrent is shown in a red banner; a temporary failure stays a yellow banner with a countdown
+- Updates are installed only when GitHub publishes a checksum for the release
+- Several trackers of a torrent are tried in turn when one does not answer
+- Unexpected errors are written to `crash.log`; a corrupt settings or torrents file is kept as a backup instead of being overwritten
+- Hardening: size limits on tracker answers and update archives, invalid torrent sizes rejected, a stalled computer no longer credits hours of transfer
+
 ## 2.0.1
 
 - Torrent details are more compact and fit the default window; the window opens less tall

@@ -12,6 +12,7 @@ public sealed class PeerListener : IDisposable
 {
     private const string Protocol = "BitTorrent protocol";
     private const int HandshakeLength = 68;
+    private const int MaxPendingConnections = 64;
     private static readonly TimeSpan ReadTimeout = TimeSpan.FromSeconds(1);
 
     private readonly TcpListener _listener;
@@ -19,6 +20,7 @@ public sealed class PeerListener : IDisposable
     private readonly byte[] _infoHash;
     private readonly byte[] _peerId;
     private readonly Task _acceptLoop;
+    private readonly SemaphoreSlim _slots = new(MaxPendingConnections);
 
     private PeerListener(TcpListener listener, byte[] infoHash, byte[] peerId)
     {
@@ -78,9 +80,21 @@ public sealed class PeerListener : IDisposable
             {
                 client = await _listener.AcceptTcpClientAsync(_cts.Token).ConfigureAwait(false);
             }
-            catch (Exception ex) when (ex is OperationCanceledException or ObjectDisposedException or SocketException)
+            catch (Exception ex) when (ex is OperationCanceledException or ObjectDisposedException)
             {
                 return;
+            }
+            catch (SocketException)
+            {
+                // A single failed accept must not silence the listener for good.
+                await Task.Delay(200, CancellationToken.None).ConfigureAwait(false);
+                continue;
+            }
+
+            if (!_slots.Wait(0))
+            {
+                client.Dispose();
+                continue;
             }
 
             _ = HandleAsync(client);
@@ -93,20 +107,32 @@ public sealed class PeerListener : IDisposable
         {
             try
             {
-                using var timeout = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
-                timeout.CancelAfter(ReadTimeout);
-
-                var stream = client.GetStream();
-                var buffer = new byte[HandshakeLength];
-                await stream.ReadExactlyAsync(buffer, timeout.Token).ConfigureAwait(false);
-                if (IsHandshakeForThisTorrent(buffer))
-                {
-                    await stream.WriteAsync(BuildHandshake(), timeout.Token).ConfigureAwait(false);
-                }
+                await HandleCoreAsync(client).ConfigureAwait(false);
             }
-            catch (Exception ex) when (ex is IOException or OperationCanceledException or SocketException or ObjectDisposedException)
+            finally
             {
+                _slots.Release();
             }
+        }
+    }
+
+    private async Task HandleCoreAsync(TcpClient client)
+    {
+        try
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
+            timeout.CancelAfter(ReadTimeout);
+
+            var stream = client.GetStream();
+            var buffer = new byte[HandshakeLength];
+            await stream.ReadExactlyAsync(buffer, timeout.Token).ConfigureAwait(false);
+            if (IsHandshakeForThisTorrent(buffer))
+            {
+                await stream.WriteAsync(BuildHandshake(), timeout.Token).ConfigureAwait(false);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or OperationCanceledException or SocketException or ObjectDisposedException)
+        {
         }
     }
 

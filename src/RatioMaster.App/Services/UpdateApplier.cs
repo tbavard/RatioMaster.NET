@@ -60,11 +60,24 @@ public static class UpdateApplier
         return true;
     }
 
+    /// <summary>Only a copy unpacked in the staging folder may replace the installation.</summary>
+    public static bool IsStagedCopy(string baseDirectory, string stagingRoot)
+    {
+        var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(stagingRoot)) + Path.DirectorySeparatorChar;
+        return Path.GetFullPath(baseDirectory).StartsWith(root, StringComparison.OrdinalIgnoreCase);
+    }
+
     /// <summary>Entry point of the "--apply-update" mode. Returns true when the command line asked for it.</summary>
     public static bool RunFromCommandLine(IReadOnlyList<string> arguments)
     {
         if (!TryParse(arguments, out var request) || request is null)
         {
+            return false;
+        }
+
+        if (!IsStagedCopy(AppContext.BaseDirectory, StagingRoot))
+        {
+            Log("Ignored an update request: this copy does not run from the staging folder.");
             return false;
         }
 

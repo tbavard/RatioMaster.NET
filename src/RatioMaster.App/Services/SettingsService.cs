@@ -61,7 +61,7 @@ public sealed class SettingsService : ISettingsService
             File.WriteAllText(temp, JsonSerializer.Serialize(Current, JsonOptions));
             File.Move(temp, _path, overwrite: true);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.Cryptography.CryptographicException)
         {
             _logger.LogWarning(ex, "Could not save settings to {Path}", _path);
         }
@@ -80,7 +80,8 @@ public sealed class SettingsService : ISettingsService
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
         {
-            _logger.LogWarning(ex, "Could not read settings from {Path}, using defaults", _path);
+            var kept = ex is JsonException ? CorruptFile.MoveAside(_path) : null;
+            _logger.LogWarning(ex, "Could not read settings from {Path}, using defaults. Unreadable file kept as {Kept}", _path, kept ?? "(not kept)");
         }
 
         return new AppSettings();
