@@ -20,8 +20,7 @@ public sealed class TransferState
         _random = random;
         TotalSize = Math.Max(0, totalSize);
         var percent = Math.Clamp(initialPercentComplete, 0, 100);
-        Downloaded = (long)(TotalSize * percent / 100);
-        Left = TotalSize - Downloaded;
+        Left = TotalSize - (long)(TotalSize * percent / 100);
         UploadRate = Math.Max(0, uploadRate);
         DownloadRate = Math.Max(0, downloadRate);
     }
@@ -30,6 +29,7 @@ public sealed class TransferState
 
     public long Uploaded { get; private set; }
 
+    /// <summary>What was downloaded since the session started, like a real client reports it; the part already on disk is not counted.</summary>
     public long Downloaded { get; private set; }
 
     public long Left { get; private set; }
@@ -72,21 +72,18 @@ public sealed class TransferState
             return false;
         }
 
-        var downloadedNow = DownloadRate > 0 ? Scale(DownloadRate + (DownloadJitter?.NextBytes(_random) ?? 0), seconds) : 0;
+        var downloadedNow = DownloadRate > 0
+            ? Math.Min(Left, Scale(DownloadRate + (DownloadJitter?.NextBytes(_random) ?? 0), seconds))
+            : 0;
         Downloaded += downloadedNow;
+        Left -= downloadedNow;
         CurrentDownloadRate = (long)(downloadedNow / seconds);
-        if (downloadedNow > 0)
-        {
-            Left = TotalSize - Downloaded;
-        }
 
         if (Left > 0)
         {
             return false;
         }
 
-        Downloaded = TotalSize;
-        Left = 0;
         DownloadRate = 0;
         return true;
     }

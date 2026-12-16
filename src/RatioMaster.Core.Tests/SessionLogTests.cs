@@ -69,7 +69,7 @@ public class SessionLogTests
         await StartAndWaitRunningAsync(session);
 
         var line = Assert.Single(Messages, message => message.StartsWith("Announce (started)", StringComparison.Ordinal));
-        Assert.Equal("Announce (started) ok · uploaded 0 B · downloaded 4.66 GB · 1234 seeders / 56 leechers · next in 01:00", line);
+        Assert.Equal("Announce (started) ok · uploaded 0 B · downloaded 0 B · 1234 seeders / 56 leechers · next in 01:00", line);
     }
 
     [Fact]

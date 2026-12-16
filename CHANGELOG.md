@@ -2,6 +2,10 @@
 
 The history of the versions up to 0.43 (Windows Forms) is kept in `HISTORY.TXT`.
 
+## 2.0.3
+
+- Like a real client, a torrent that is already complete announces `downloaded=0` and `left=0`; the *Downloaded* counter only counts what is downloaded during the session, and the ratio of a complete torrent is computed from its size
+
 ## 2.0.2
 
 - *Ctrl+O* opens the file picker to add torrents; the remaining unnamed controls are readable by screen readers

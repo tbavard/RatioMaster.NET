@@ -454,4 +454,25 @@ public class RatioSessionTests
         Assert.Null(new SessionSnapshot { Downloaded = 50 * 1024, Uploaded = 1 }.Ratio);
         Assert.Equal(2.5, new SessionSnapshot { Downloaded = 200 * 1024, Uploaded = 500 * 1024 }.Ratio);
     }
+
+    [Fact]
+    public void Ratio_of_an_already_complete_torrent_uses_its_size()
+    {
+        var snapshot = new SessionSnapshot { Downloaded = 0, TotalSize = 400 * 1024, Uploaded = 1000 * 1024 };
+
+        Assert.Equal(2.5, snapshot.Ratio);
+        Assert.Null(new SessionSnapshot { Downloaded = 0, TotalSize = 50 * 1024, Uploaded = 1 }.Ratio);
+    }
+
+    [Fact]
+    public async Task A_complete_torrent_announces_nothing_downloaded_and_nothing_left()
+    {
+        await using var session = CreateSession(_tracker, _time, Settings() with { InitialPercentComplete = 100 });
+
+        await StartAndWaitRunningAsync(session);
+
+        var url = Assert.Single(_tracker.Announces);
+        Assert.Equal(0, FakeTracker.Param(url, "downloaded"));
+        Assert.Equal(0, FakeTracker.Param(url, "left"));
+    }
 }

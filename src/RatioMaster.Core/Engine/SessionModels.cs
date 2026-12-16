@@ -123,5 +123,13 @@ public sealed record SessionSnapshot
 
     public double PercentComplete => TotalSize == 0 ? 100 : Math.Round((TotalSize - Left) * 100.0 / TotalSize, 2);
 
-    public double? Ratio => Downloaded / 1024 < 100 ? null : Math.Round((double)Uploaded / Downloaded, 2);
+    /// <summary>Uploaded divided by what was downloaded, or by the size of the torrent when it was already complete.</summary>
+    public double? Ratio
+    {
+        get
+        {
+            var basis = Downloaded / 1024 >= 100 ? Downloaded : TotalSize;
+            return basis / 1024 < 100 ? null : Math.Round((double)Uploaded / basis, 2);
+        }
+    }
 }

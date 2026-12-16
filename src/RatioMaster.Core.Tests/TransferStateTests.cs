@@ -14,9 +14,32 @@ public class TransferStateTests
     {
         var state = Create(percent: 25);
 
-        Assert.Equal(250_000, state.Downloaded);
+        Assert.Equal(0, state.Downloaded);
         Assert.Equal(750_000, state.Left);
         Assert.False(state.IsSeeding);
+    }
+
+    [Fact]
+    public void A_complete_torrent_starts_with_nothing_downloaded_and_nothing_left()
+    {
+        var state = Create(percent: 100);
+
+        Assert.Equal(0, state.Downloaded);
+        Assert.Equal(0, state.Left);
+        Assert.True(state.IsSeeding);
+    }
+
+    [Fact]
+    public void Only_the_missing_part_is_downloaded_before_the_torrent_completes()
+    {
+        var state = Create(percent: 99.9, down: 5000);
+
+        var completed = state.Advance(Second);
+
+        Assert.True(completed);
+        Assert.Equal(1000, state.Downloaded);
+        Assert.Equal(0, state.Left);
+        Assert.Equal(0, state.DownloadRate);
     }
 
     [Fact]
@@ -54,7 +77,7 @@ public class TransferStateTests
         Assert.False(state.Advance(Second));
 
         Assert.Equal(1000, state.Uploaded);
-        Assert.Equal(1_000_000, state.Downloaded);
+        Assert.Equal(0, state.Downloaded);
     }
 
     [Fact]
