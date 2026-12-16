@@ -47,6 +47,8 @@ public sealed partial class TorrentsViewModel : ObservableObject
         Torrents.CollectionChanged += (_, _) =>
         {
             OnPropertyChanged(nameof(HasTorrents));
+            StartAllTorrentsCommand.NotifyCanExecuteChanged();
+            StopAllTorrentsCommand.NotifyCanExecuteChanged();
             ScheduleSave();
         };
     }
@@ -101,6 +103,14 @@ public sealed partial class TorrentsViewModel : ObservableObject
             return;
         }
 
+        var message = item.IsRunning
+            ? $"{item.Name} is running. It will be stopped and removed from the list."
+            : $"{item.Name} will be removed from the list.";
+        if (!await _dialogs.ConfirmAsync("Remove this torrent?", message, "Remove"))
+        {
+            return;
+        }
+
         await item.StopAsync();
         Torrents.Remove(item);
         _library.Delete(item.InfoHash);
@@ -121,6 +131,32 @@ public sealed partial class TorrentsViewModel : ObservableObject
 
     [RelayCommand(CanExecute = nameof(CanAnnounceSelected))]
     private void AnnounceSelected() => Selected?.AnnounceNow();
+
+    [RelayCommand(CanExecute = nameof(CanStartAll))]
+    private void StartAllTorrents()
+    {
+        foreach (var item in Torrents.Where(item => item.CanStart))
+        {
+            item.Start();
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanStopAll))]
+    private async Task StopAllTorrentsAsync() =>
+        await Task.WhenAll(Torrents.Where(item => item.CanStop).Select(item => item.StopAsync()));
+
+    [RelayCommand]
+    private void SortBy(string? key)
+    {
+        var keep = Selected;
+        TorrentSort.Apply(Torrents, key);
+        Selected = keep;
+        ScheduleSave();
+    }
+
+    private bool CanStartAll() => Torrents.Any(item => item.CanStart);
+
+    private bool CanStopAll() => Torrents.Any(item => item.CanStop);
 
     private bool CanStartSelected() => Selected is { CanStart: true };
 
@@ -178,7 +214,12 @@ public sealed partial class TorrentsViewModel : ObservableObject
     {
         var item = new TorrentItemViewModel(torrent, entry, _factory, _memoryReader, _catalog, _logger);
         item.OptionsChanged += ScheduleSave;
-        item.PropertyChanged += (_, _) => OnPropertyChanged(nameof(AnyRunning));
+        item.PropertyChanged += (_, _) =>
+        {
+            OnPropertyChanged(nameof(AnyRunning));
+            StartAllTorrentsCommand.NotifyCanExecuteChanged();
+            StopAllTorrentsCommand.NotifyCanExecuteChanged();
+        };
         return item;
     }
 

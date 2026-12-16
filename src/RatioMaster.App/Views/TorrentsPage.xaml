@@ -34,18 +34,28 @@
                     <TextBlock Text="Add torrents" />
                 </StackPanel>
             </Button>
-            <Button AutomationProperties.Name="Start" Command="{x:Bind ViewModel.StartSelectedCommand}">
+            <SplitButton AutomationProperties.Name="Start" Command="{x:Bind ViewModel.StartSelectedCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <SymbolIcon Symbol="Play" />
                     <TextBlock Text="Start" />
                 </StackPanel>
-            </Button>
-            <Button AutomationProperties.Name="Stop" Command="{x:Bind ViewModel.StopSelectedCommand}">
+                <SplitButton.Flyout>
+                    <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                        <MenuFlyoutItem Text="Start all" Icon="Play" Command="{x:Bind ViewModel.StartAllTorrentsCommand}" />
+                    </MenuFlyout>
+                </SplitButton.Flyout>
+            </SplitButton>
+            <SplitButton AutomationProperties.Name="Stop" Command="{x:Bind ViewModel.StopSelectedCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <SymbolIcon Symbol="Stop" />
                     <TextBlock Text="Stop" />
                 </StackPanel>
-            </Button>
+                <SplitButton.Flyout>
+                    <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                        <MenuFlyoutItem Text="Stop all" Icon="Stop" Command="{x:Bind ViewModel.StopAllTorrentsCommand}" />
+                    </MenuFlyout>
+                </SplitButton.Flyout>
+            </SplitButton>
             <Button AutomationProperties.Name="Announce now" Command="{x:Bind ViewModel.AnnounceSelectedCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <SymbolIcon Symbol="Refresh" />
@@ -58,18 +68,42 @@
                     <TextBlock Text="Remove" />
                 </StackPanel>
             </Button>
+            <DropDownButton AutomationProperties.Name="Sort" Margin="16,0,0,0">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <SymbolIcon Symbol="Sort" />
+                    <TextBlock Text="Sort" />
+                </StackPanel>
+                <DropDownButton.Flyout>
+                    <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                        <MenuFlyoutItem Text="By name" Command="{x:Bind ViewModel.SortByCommand}" CommandParameter="name" />
+                        <MenuFlyoutItem Text="By ratio" Command="{x:Bind ViewModel.SortByCommand}" CommandParameter="ratio" />
+                        <MenuFlyoutItem Text="By status" Command="{x:Bind ViewModel.SortByCommand}" CommandParameter="status" />
+                    </MenuFlyout>
+                </DropDownButton.Flyout>
+            </DropDownButton>
         </StackPanel>
 
         <ListView
             Grid.Row="2"
             ItemsSource="{x:Bind ViewModel.Torrents}"
             SelectedItem="{x:Bind ViewModel.Selected, Mode=TwoWay}"
+            RightTapped="OnListRightTapped"
             Visibility="{x:Bind ViewModel.HasTorrents, Mode=OneWay}">
+            <ListView.ContextFlyout>
+                <MenuFlyout>
+                    <MenuFlyoutItem Text="Start" Icon="Play" Command="{x:Bind ViewModel.StartSelectedCommand}" />
+                    <MenuFlyoutItem Text="Stop" Icon="Stop" Command="{x:Bind ViewModel.StopSelectedCommand}" />
+                    <MenuFlyoutItem Text="Announce now" Icon="Refresh" Command="{x:Bind ViewModel.AnnounceSelectedCommand}" />
+                    <MenuFlyoutSeparator />
+                    <MenuFlyoutItem Text="Remove" Icon="Delete" Command="{x:Bind ViewModel.RemoveSelectedCommand}" />
+                </MenuFlyout>
+            </ListView.ContextFlyout>
             <ListView.ItemTemplate>
                 <DataTemplate x:DataType="vm:TorrentItemViewModel">
                     <Grid Padding="4,10" ColumnSpacing="16" RowSpacing="6" AutomationProperties.Name="{x:Bind Name}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="56" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
@@ -81,10 +115,14 @@
                             <TextBlock Text="{x:Bind Details}" Style="{StaticResource CaptionTextStyle}" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" HorizontalAlignment="Right" Spacing="2">
+                            <TextBlock Text="{x:Bind RatioText, Mode=OneWay}" HorizontalAlignment="Right" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <TextBlock Text="Ratio" HorizontalAlignment="Right" Style="{StaticResource CaptionTextStyle}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" HorizontalAlignment="Right" Spacing="2">
                             <TextBlock Text="{x:Bind StateText, Mode=OneWay}" HorizontalAlignment="Right" />
                             <TextBlock Text="{x:Bind SpeedText, Mode=OneWay}" HorizontalAlignment="Right" Style="{StaticResource CaptionTextStyle}" />
                         </StackPanel>
-                        <ProgressBar Grid.Row="1" Grid.ColumnSpan="2" Minimum="0" Maximum="100" Value="{x:Bind ProgressPercent, Mode=OneWay}" />
+                        <ProgressBar Grid.Row="1" Grid.ColumnSpan="3" Minimum="0" Maximum="100" Value="{x:Bind ProgressPercent, Mode=OneWay}" />
                     </Grid>
                 </DataTemplate>
             </ListView.ItemTemplate>
