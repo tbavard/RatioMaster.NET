@@ -11,12 +11,18 @@
             <Image Source="ms-appx:///Assets/Logo.png" Width="72" Height="72" />
             <StackPanel VerticalAlignment="Center">
                 <TextBlock Text="RatioMaster" Style="{StaticResource SubtitleTextBlockStyle}" />
-                <TextBlock Text="{x:Bind VersionText}" Style="{StaticResource CaptionTextStyle}" />
+                <TextBlock Text="{x:Bind ViewModel.CurrentVersionText}" Style="{StaticResource CaptionTextStyle}" />
             </StackPanel>
         </StackPanel>
 
         <TextBlock TextWrapping="Wrap"
                    Text="RatioMaster emulates the announce requests of popular BitTorrent clients. It never downloads or uploads any file content. Make sure its use is allowed by the trackers you announce to." />
+
+        <StackPanel Orientation="Horizontal" Spacing="12">
+            <Button AutomationProperties.Name="Check for updates" Content="Check for updates" Command="{x:Bind ViewModel.CheckNowCommand}" />
+            <ProgressRing IsActive="{x:Bind ViewModel.IsChecking, Mode=OneWay}" Width="20" Height="20" />
+            <TextBlock Text="{x:Bind ViewModel.StatusText, Mode=OneWay}" VerticalAlignment="Center" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+        </StackPanel>
 
         <HyperlinkButton Content="Source code and issues on GitHub" NavigateUri="https://github.com/tbavard/RatioMaster.NET" Padding="0" />
     </StackPanel>

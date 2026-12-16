@@ -22,6 +22,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         MinimizeToTray = s.MinimizeToTray;
         CloseToTray = s.CloseToTray;
         ListenForPeers = s.ListenForPeers;
+        CheckForUpdates = s.CheckForUpdates;
+        IncludePreReleases = s.IncludePreReleases;
         AnnounceUploadRandomEnabled = s.AnnounceUploadRandomEnabled;
         AnnounceUploadMinKiB = s.AnnounceUploadMinKiB;
         AnnounceUploadMaxKiB = s.AnnounceUploadMaxKiB;
@@ -67,6 +69,12 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     public partial bool ListenForPeers { get; set; }
+
+    [ObservableProperty]
+    public partial bool CheckForUpdates { get; set; }
+
+    [ObservableProperty]
+    public partial bool IncludePreReleases { get; set; }
 
     [ObservableProperty]
     public partial bool AnnounceUploadRandomEnabled { get; set; }
@@ -173,6 +181,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         s.MinimizeToTray = MinimizeToTray;
         s.CloseToTray = CloseToTray;
         s.ListenForPeers = ListenForPeers;
+        s.CheckForUpdates = CheckForUpdates;
+        s.IncludePreReleases = IncludePreReleases;
         s.AnnounceUploadRandomEnabled = AnnounceUploadRandomEnabled;
         s.AnnounceUploadMinKiB = ToInt(AnnounceUploadMinKiB);
         s.AnnounceUploadMaxKiB = ToInt(AnnounceUploadMaxKiB);

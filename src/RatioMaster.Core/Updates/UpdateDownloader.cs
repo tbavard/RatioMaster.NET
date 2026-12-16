@@ -1,0 +1,200 @@
+using System.IO.Compression;
+using System.Security.Cryptography;
+
+namespace RatioMaster.Core.Updates;
+
+/// <summary>Downloads a release archive, checks it and extracts it into a work folder.</summary>
+public sealed class UpdateDownloader
+{
+    private const long MaxExtractedBytes = 2L * 1024 * 1024 * 1024;
+    private const string ExecutableName = "RatioMaster.exe";
+
+    private readonly HttpClient _http;
+    private readonly Func<Uri, bool> _isAllowed;
+
+    public UpdateDownloader(HttpClient http, Func<Uri, bool>? isAllowed = null)
+    {
+        _http = http;
+        _isAllowed = isAllowed ?? IsGitHubUrl;
+    }
+
+    /// <summary>Only HTTPS addresses served by GitHub are trusted as download sources.</summary>
+    public static bool IsGitHubUrl(Uri uri) =>
+        uri.Scheme == Uri.UriSchemeHttps
+        && (uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase)
+            || uri.Host.EndsWith(".githubusercontent.com", StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// Downloads and checks the archive of <paramref name="release"/>, extracts it under
+    /// <paramref name="workDirectory"/> and returns the folder that contains the application.
+    /// </summary>
+    public async Task<string> PrepareAsync(
+        ReleaseInfo release,
+        string workDirectory,
+        IProgress<double>? progress,
+        CancellationToken cancellationToken)
+    {
+        var asset = release.Asset;
+        if (!_isAllowed(asset.DownloadUrl))
+        {
+            throw new UpdateException("The download address is not a trusted GitHub address.");
+        }
+
+        if (asset.Name != Path.GetFileName(asset.Name))
+        {
+            throw new UpdateException("The archive name is not valid.");
+        }
+
+        Directory.CreateDirectory(workDirectory);
+        var archivePath = Path.Combine(workDirectory, asset.Name);
+        var extractDirectory = Path.Combine(workDirectory, "extracted");
+
+        await DownloadAsync(asset, archivePath, progress, cancellationToken).ConfigureAwait(false);
+
+        if (Directory.Exists(extractDirectory))
+        {
+            Directory.Delete(extractDirectory, recursive: true);
+        }
+
+        Extract(archivePath, extractDirectory);
+        File.Delete(archivePath);
+        return FindApplicationFolder(extractDirectory);
+    }
+
+    private static void Extract(string archivePath, string destination)
+    {
+        Directory.CreateDirectory(destination);
+        var root = Path.GetFullPath(destination) + Path.DirectorySeparatorChar;
+
+        try
+        {
+            using var archive = ZipFile.OpenRead(archivePath);
+            if (archive.Entries.Sum(entry => entry.Length) > MaxExtractedBytes)
+            {
+                throw new UpdateException("The archive is unexpectedly large.");
+            }
+
+            foreach (var entry in archive.Entries)
+            {
+                var target = Path.GetFullPath(Path.Combine(destination, entry.FullName));
+                if (!target.StartsWith(root, StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new UpdateException("The archive contains an unsafe path.");
+                }
+
+                if (entry.FullName.EndsWith('/') || entry.FullName.EndsWith('\\'))
+                {
+                    Directory.CreateDirectory(target);
+                    continue;
+                }
+
+                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                entry.ExtractToFile(target, overwrite: true);
+            }
+        }
+        catch (InvalidDataException ex)
+        {
+            throw new UpdateException("The downloaded archive is damaged.", ex);
+        }
+    }
+
+    private static string FindApplicationFolder(string extractDirectory)
+    {
+        if (File.Exists(Path.Combine(extractDirectory, ExecutableName)))
+        {
+            return extractDirectory;
+        }
+
+        var candidates = Directory.GetDirectories(extractDirectory)
+            .Where(directory => File.Exists(Path.Combine(directory, ExecutableName)))
+            .ToList();
+
+        return candidates.Count == 1
+            ? candidates[0]
+            : throw new UpdateException($"The archive does not contain {ExecutableName}.");
+    }
+
+    private async Task DownloadAsync(ReleaseAsset asset, string archivePath, IProgress<double>? progress, CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, asset.DownloadUrl);
+            request.Headers.UserAgent.Add(new System.Net.Http.Headers.ProductInfoHeaderValue("RatioMaster-Updater", "1.0"));
+            using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
+                .ConfigureAwait(false);
+
+            if (response.RequestMessage?.RequestUri is { } finalUrl && !_isAllowed(finalUrl))
+            {
+                throw new UpdateException("The download was redirected to an address that is not trusted.");
+            }
+
+            response.EnsureSuccessStatusCode();
+            var total = response.Content.Headers.ContentLength ?? asset.Size;
+
+            using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+            long received = 0;
+            await using (var source = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false))
+            await using (var file = new FileStream(archivePath, FileMode.Create, FileAccess.Write, FileShare.None, 81920, useAsync: true))
+            {
+                var buffer = new byte[81920];
+                int read;
+                while ((read = await source.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) > 0)
+                {
+                    await file.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
+                    hash.AppendData(buffer, 0, read);
+                    received += read;
+                    if (total > 0)
+                    {
+                        progress?.Report(Math.Min(1.0, (double)received / total));
+                    }
+                }
+            }
+
+            if (asset.Size > 0 && received != asset.Size)
+            {
+                throw new UpdateException("The download is incomplete.");
+            }
+
+            if (asset.Sha256 is not null && !Convert.ToHexStringLower(hash.GetHashAndReset()).Equals(asset.Sha256, StringComparison.Ordinal))
+            {
+                throw new UpdateException("The downloaded file does not match the checksum published by GitHub.");
+            }
+
+            progress?.Report(1.0);
+        }
+        catch (HttpRequestException ex)
+        {
+            DeleteQuietly(archivePath);
+            throw new UpdateException("The download failed: " + ex.Message, ex);
+        }
+        catch (IOException ex)
+        {
+            DeleteQuietly(archivePath);
+            throw new UpdateException("The archive could not be saved: " + ex.Message, ex);
+        }
+        catch (TaskCanceledException ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            DeleteQuietly(archivePath);
+            throw new UpdateException("The download timed out.", ex);
+        }
+        catch
+        {
+            DeleteQuietly(archivePath);
+            throw;
+        }
+    }
+
+    private static void DeleteQuietly(string path)
+    {
+        try
+        {
+            File.Delete(path);
+        }
+        catch (IOException)
+        {
+        }
+        catch (UnauthorizedAccessException)
+        {
+        }
+    }
+}

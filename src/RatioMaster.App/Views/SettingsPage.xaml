@@ -172,6 +172,14 @@
                 </StackPanel>
             </Border>
 
+            <TextBlock Text="Updates" Style="{StaticResource SectionHeaderStyle}" />
+            <Border Style="{StaticResource SettingsCardStyle}">
+                <StackPanel Spacing="4">
+                    <CheckBox Content="Check for a new version when RatioMaster starts" IsChecked="{x:Bind ViewModel.CheckForUpdates, Mode=TwoWay}" />
+                    <CheckBox Content="Include pre-release versions" IsChecked="{x:Bind ViewModel.IncludePreReleases, Mode=TwoWay}" />
+                </StackPanel>
+            </Border>
+
             <TextBlock Text="Advanced" Style="{StaticResource SectionHeaderStyle}" />
             <Border Style="{StaticResource SettingsCardStyle}">
                 <Grid ColumnSpacing="16">
