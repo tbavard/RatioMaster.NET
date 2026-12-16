@@ -68,19 +68,6 @@
                     <TextBlock Text="Remove" />
                 </StackPanel>
             </Button>
-            <DropDownButton AutomationProperties.Name="Sort" Margin="16,0,0,0">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <SymbolIcon Symbol="Sort" />
-                    <TextBlock Text="Sort" />
-                </StackPanel>
-                <DropDownButton.Flyout>
-                    <MenuFlyout Placement="BottomEdgeAlignedLeft">
-                        <MenuFlyoutItem Text="By name" Command="{x:Bind ViewModel.SortByCommand}" CommandParameter="name" />
-                        <MenuFlyoutItem Text="By ratio" Command="{x:Bind ViewModel.SortByCommand}" CommandParameter="ratio" />
-                        <MenuFlyoutItem Text="By status" Command="{x:Bind ViewModel.SortByCommand}" CommandParameter="status" />
-                    </MenuFlyout>
-                </DropDownButton.Flyout>
-            </DropDownButton>
         </StackPanel>
 
         <ListView

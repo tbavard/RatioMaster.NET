@@ -4,7 +4,7 @@ The history of the versions up to 0.43 (Windows Forms) is kept in `HISTORY.TXT`.
 
 ## Unreleased
 
-- *Start* and *Stop* have a menu to start or stop all torrents at once; the list has a right-click menu and a *Sort* menu (name, ratio, status); removing a torrent asks for confirmation
+- *Start* and *Stop* have a menu to start or stop all torrents at once; the list has a right-click menu; removing a torrent asks for confirmation
 - *Announce now* can be used once a minute (or the tracker's minimum interval, if longer); the button shows the remaining time
 - A tracker refusing a torrent is shown in a red banner; a temporary failure stays a yellow banner with a countdown
 - Updates are installed only when GitHub publishes a checksum for the release
