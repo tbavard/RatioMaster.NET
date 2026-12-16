@@ -145,15 +145,6 @@ public sealed partial class TorrentsViewModel : ObservableObject
     private async Task StopAllTorrentsAsync() =>
         await Task.WhenAll(Torrents.Where(item => item.CanStop).Select(item => item.StopAsync()));
 
-    [RelayCommand]
-    private void SortBy(string? key)
-    {
-        var keep = Selected;
-        TorrentSort.Apply(Torrents, key);
-        Selected = keep;
-        ScheduleSave();
-    }
-
     private bool CanStartAll() => Torrents.Any(item => item.CanStart);
 
     private bool CanStopAll() => Torrents.Any(item => item.CanStop);
