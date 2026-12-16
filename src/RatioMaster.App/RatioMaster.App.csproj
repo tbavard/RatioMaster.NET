@@ -16,8 +16,8 @@
     <DefaultLanguage>en-US</DefaultLanguage>
   </PropertyGroup>
   <ItemGroup>
-    <Content Include="Assets\Main.ico" />
-    <Content Include="Assets\Logo.png" />
+    <Content Include="Assets\Main.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="Assets\Logo.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <ProjectReference Include="..\RatioMaster.Core\RatioMaster.Core.csproj" />
     <Manifest Include="$(ApplicationManifest)" />
   </ItemGroup>

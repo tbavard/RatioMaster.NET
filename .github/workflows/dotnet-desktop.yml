@@ -37,6 +37,13 @@ jobs:
         -p:WindowsAppSDKSelfContained=true
         --output artifacts/RatioMaster-win-x64
 
+    - name: Check the published files
+      shell: pwsh
+      run: |
+        foreach ($file in 'RatioMaster.exe', 'Assets/Main.ico', 'Assets/Logo.png') {
+          if (-not (Test-Path "artifacts/RatioMaster-win-x64/$file")) { throw "Missing from the published build: $file" }
+        }
+
     - name: Upload artifact
       uses: actions/upload-artifact@v4
       with:

@@ -50,6 +50,13 @@ jobs:
         -p:WindowsAppSDKSelfContained=true
         --output artifacts/RatioMaster
 
+    - name: Check the published files
+      shell: pwsh
+      run: |
+        foreach ($file in 'RatioMaster.exe', 'Assets/Main.ico', 'Assets/Logo.png') {
+          if (-not (Test-Path "artifacts/RatioMaster/$file")) { throw "Missing from the published build: $file" }
+        }
+
     - name: Create the archive and the release notes
       shell: pwsh
       env:
