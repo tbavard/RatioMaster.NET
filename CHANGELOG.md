@@ -2,11 +2,6 @@
 
 The history of the versions up to 0.43 (Windows Forms) is kept in `HISTORY.TXT`.
 
-## Unreleased
-
-- RatioMaster checks GitHub for a newer version at startup and, with your agreement, downloads, verifies and installs it
-- *Check for updates* in the About page, *Skip this version*, and the update options in the settings (check at startup, include pre-releases)
-
 ## 2.0.0
 
 Complete rewrite on .NET 10.
@@ -21,4 +16,5 @@ Complete rewrite on .NET 10.
 - `clients.json` can be customized from the settings (`%AppData%\RatioMaster\clients.json`)
 - Only one instance runs at a time; starting it again shows the running one
 - Failed announces are retried after one minute
+- Automatic updates: RatioMaster checks GitHub for a newer version at startup and, with your agreement, downloads, verifies and installs it (options in the settings, *Check for updates* in the About page)
 - Self-contained build, no runtime to install
