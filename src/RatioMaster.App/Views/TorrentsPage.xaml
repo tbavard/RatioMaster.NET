@@ -22,7 +22,7 @@
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="380" />
+            <ColumnDefinition Width="420" />
         </Grid.ColumnDefinitions>
 
         <TextBlock Text="Torrents" Style="{StaticResource PageTitleStyle}" Margin="0" Grid.ColumnSpan="2" />
@@ -113,11 +113,11 @@
                     Visibility="{x:Bind EmptyVisibility(ViewModel.HasSelection), Mode=OneWay}" />
 
                 <ScrollViewer Visibility="{x:Bind ViewModel.HasSelection, Mode=OneWay}">
-                    <StackPanel Padding="16" Spacing="14">
-                        <StackPanel Spacing="2">
-                            <TextBlock Text="{x:Bind ViewModel.Selected.Name, Mode=OneWay}" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap" />
-                            <TextBlock Text="{x:Bind ViewModel.Selected.Tracker, Mode=OneWay}" Style="{StaticResource CaptionTextStyle}" TextTrimming="CharacterEllipsis" IsTextSelectionEnabled="True" />
-                            <TextBlock Text="{x:Bind ViewModel.Selected.InfoHash, Mode=OneWay}" Style="{StaticResource CaptionTextStyle}" FontFamily="Consolas" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                    <StackPanel Padding="14" Spacing="10">
+                        <StackPanel Spacing="1">
+                            <TextBlock Text="{x:Bind ViewModel.Selected.Name, Mode=OneWay}" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{x:Bind ViewModel.Selected.Tracker, Mode=OneWay}" Style="{StaticResource CaptionTextStyle}" TextTrimming="CharacterEllipsis" IsTextSelectionEnabled="True" ToolTipService.ToolTip="{x:Bind ViewModel.Selected.Tracker, Mode=OneWay}" />
+                            <TextBlock Text="{x:Bind ViewModel.Selected.InfoHash, Mode=OneWay}" Style="{StaticResource CaptionTextStyle}" FontFamily="Consolas" TextTrimming="CharacterEllipsis" IsTextSelectionEnabled="True" ToolTipService.ToolTip="{x:Bind ViewModel.Selected.InfoHash, Mode=OneWay}" />
                         </StackPanel>
 
                         <InfoBar
@@ -126,8 +126,9 @@
                             IsOpen="{x:Bind ViewModel.Selected.HasError, Mode=OneWay}"
                             Message="{x:Bind ViewModel.Selected.ErrorText, Mode=OneWay}" />
 
-                        <Grid ColumnSpacing="12" RowSpacing="12">
+                        <Grid ColumnSpacing="10" RowSpacing="8">
                             <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
@@ -135,16 +136,18 @@
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
                             <StackPanel>
                                 <TextBlock Text="Status" Style="{StaticResource StatLabelStyle}" />
-                                <TextBlock Text="{x:Bind ViewModel.Selected.StateText, Mode=OneWay}" Style="{StaticResource StatValueStyle}" />
+                                <TextBlock Text="{x:Bind ViewModel.Selected.StateText, Mode=OneWay}" Style="{StaticResource StatValueStyle}" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                             <StackPanel Grid.Column="1">
                                 <TextBlock Text="Running time" Style="{StaticResource StatLabelStyle}" />
                                 <TextBlock Text="{x:Bind ViewModel.Selected.ElapsedText, Mode=OneWay}" Style="{StaticResource StatValueStyle}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Next announce" Style="{StaticResource StatLabelStyle}" />
+                                <TextBlock Text="{x:Bind ViewModel.Selected.NextAnnounceText, Mode=OneWay}" Style="{StaticResource StatValueStyle}" />
                             </StackPanel>
                             <StackPanel Grid.Row="1">
                                 <TextBlock Text="Uploaded" Style="{StaticResource StatLabelStyle}" />
@@ -154,33 +157,25 @@
                                 <TextBlock Text="Downloaded" Style="{StaticResource StatLabelStyle}" />
                                 <TextBlock Text="{x:Bind ViewModel.Selected.DownloadedText, Mode=OneWay}" Style="{StaticResource StatValueStyle}" />
                             </StackPanel>
-                            <StackPanel Grid.Row="2">
+                            <StackPanel Grid.Row="1" Grid.Column="2">
                                 <TextBlock Text="Ratio" Style="{StaticResource StatLabelStyle}" />
                                 <TextBlock Text="{x:Bind ViewModel.Selected.RatioText, Mode=OneWay}" Style="{StaticResource StatValueStyle}" />
                             </StackPanel>
-                            <StackPanel Grid.Row="2" Grid.Column="1">
-                                <TextBlock Text="Next announce" Style="{StaticResource StatLabelStyle}" />
-                                <TextBlock Text="{x:Bind ViewModel.Selected.NextAnnounceText, Mode=OneWay}" Style="{StaticResource StatValueStyle}" />
-                            </StackPanel>
-                            <StackPanel Grid.Row="3">
-                                <TextBlock Text="Seeders" Style="{StaticResource StatLabelStyle}" />
-                                <TextBlock Text="{x:Bind ViewModel.Selected.SeedersText, Mode=OneWay}" Style="{StaticResource StatValueStyle}" />
-                            </StackPanel>
-                            <StackPanel Grid.Row="3" Grid.Column="1">
-                                <TextBlock Text="Leechers" Style="{StaticResource StatLabelStyle}" />
-                                <TextBlock Text="{x:Bind ViewModel.Selected.LeechersText, Mode=OneWay}" Style="{StaticResource StatValueStyle}" />
-                            </StackPanel>
-                            <StackPanel Grid.Row="4">
+                            <StackPanel Grid.Row="2">
                                 <TextBlock Text="Upload speed" Style="{StaticResource StatLabelStyle}" />
                                 <TextBlock Text="{x:Bind ViewModel.Selected.UploadSpeedText, Mode=OneWay}" Style="{StaticResource StatValueStyle}" />
                             </StackPanel>
-                            <StackPanel Grid.Row="4" Grid.Column="1">
+                            <StackPanel Grid.Row="2" Grid.Column="1">
                                 <TextBlock Text="Download speed" Style="{StaticResource StatLabelStyle}" />
                                 <TextBlock Text="{x:Bind ViewModel.Selected.DownloadSpeedText, Mode=OneWay}" Style="{StaticResource StatValueStyle}" />
                             </StackPanel>
+                            <StackPanel Grid.Row="2" Grid.Column="2">
+                                <TextBlock Text="Seeders / Leechers" Style="{StaticResource StatLabelStyle}" />
+                                <TextBlock Text="{x:Bind ViewModel.Selected.SwarmText, Mode=OneWay}" Style="{StaticResource StatValueStyle}" />
+                            </StackPanel>
                         </Grid>
 
-                        <TextBlock Text="Options" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,8,0,0" />
+                        <TextBlock Text="Options" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,2,0,0" />
 
                         <ComboBox
                             Header="Emulated client"
@@ -189,24 +184,26 @@
                             SelectedItem="{x:Bind ViewModel.Selected.ClientName, Mode=TwoWay}"
                             IsEnabled="{x:Bind ViewModel.Selected.CanEdit, Mode=OneWay}" />
 
-                        <Grid ColumnSpacing="12">
+                        <Grid ColumnSpacing="10">
                             <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <NumberBox Header="Upload (KiB/s)" Minimum="0" SpinButtonPlacementMode="Compact" Value="{x:Bind ViewModel.Selected.UploadRateKiB, Mode=TwoWay}" />
                             <NumberBox Grid.Column="1" Header="Download (KiB/s)" Minimum="0" SpinButtonPlacementMode="Compact" Value="{x:Bind ViewModel.Selected.DownloadRateKiB, Mode=TwoWay}" />
+                            <NumberBox
+                                Grid.Column="2"
+                                Header="Already done (%)"
+                                Minimum="0"
+                                Maximum="100"
+                                SpinButtonPlacementMode="Compact"
+                                ToolTipService.ToolTip="Share of the torrent considered already downloaded when the session starts"
+                                Value="{x:Bind ViewModel.Selected.InitialPercent, Mode=TwoWay}"
+                                IsEnabled="{x:Bind ViewModel.Selected.CanEdit, Mode=OneWay}" />
                         </Grid>
 
-                        <NumberBox
-                            Header="Already downloaded (%)"
-                            Minimum="0"
-                            Maximum="100"
-                            SpinButtonPlacementMode="Compact"
-                            Value="{x:Bind ViewModel.Selected.InitialPercent, Mode=TwoWay}"
-                            IsEnabled="{x:Bind ViewModel.Selected.CanEdit, Mode=OneWay}" />
-
-                        <Grid ColumnSpacing="12">
+                        <Grid ColumnSpacing="10">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="120" />
@@ -230,7 +227,7 @@
                                 <TextBlock Text="Leave a field empty to generate it at every start." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
                                 <TextBox Header="Peer ID" PlaceholderText="Generated" Text="{x:Bind ViewModel.Selected.CustomPeerId, Mode=TwoWay}" />
                                 <TextBox Header="Key" PlaceholderText="Generated" Text="{x:Bind ViewModel.Selected.CustomKey, Mode=TwoWay}" />
-                                <Grid ColumnSpacing="12">
+                                <Grid ColumnSpacing="10">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="*" />

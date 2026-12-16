@@ -136,6 +136,8 @@ public sealed partial class TorrentItemViewModel : ObservableObject
 
     public string LeechersText => Snapshot?.Leechers?.ToString() ?? "–";
 
+    public string SwarmText => $"{SeedersText} / {LeechersText}";
+
     public string ElapsedText => DurationFormat.Format(Snapshot?.Elapsed ?? TimeSpan.Zero);
 
     public string NextAnnounceText => IsRunning && Snapshot is { } s ? DurationFormat.Format(s.UntilNextAnnounce) : "–";

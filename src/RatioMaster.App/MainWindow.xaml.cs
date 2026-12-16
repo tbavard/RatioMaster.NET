@@ -38,13 +38,13 @@ public sealed partial class MainWindow : Window
         AppWindow.Changed += OnAppWindowChanged;
     }
 
-    /// <summary>Opens at 1200x860 device-independent pixels, centered, and never larger than 90% of the screen.</summary>
+    /// <summary>Opens at 1200x760 device-independent pixels, centered, and never larger than 90% of the screen.</summary>
     private void SetInitialSize()
     {
         var scale = GetDpiForWindow(WindowNative.GetWindowHandle(this)) / 96.0;
         var area = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
         var width = (int)Math.Min(1200 * scale, area.Width * 0.9);
-        var height = (int)Math.Min(860 * scale, area.Height * 0.9);
+        var height = (int)Math.Min(760 * scale, area.Height * 0.9);
         AppWindow.MoveAndResize(new RectInt32(
             area.X + ((area.Width - width) / 2),
             area.Y + ((area.Height - height) / 2),
