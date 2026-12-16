@@ -2,6 +2,12 @@
 
 The history of the versions up to 0.43 (Windows Forms) is kept in `HISTORY.TXT`.
 
+## Unreleased
+
+- Torrent details are more compact and fit the default window; the window opens less tall
+- The Log page is easier to read: one compact font, aligned columns, a color and a name per torrent, highlighted warnings and errors, filters by torrent and level, search, and a *Follow* switch
+- Announce messages say what was sent: type of announce, uploaded and downloaded amounts, seeders and leechers, time of the next announce
+
 ## 2.0.0
 
 Complete rewrite on .NET 10.

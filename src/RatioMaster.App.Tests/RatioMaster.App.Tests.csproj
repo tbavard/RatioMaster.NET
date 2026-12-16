@@ -22,6 +22,7 @@
     <Compile Include="..\RatioMaster.App\Services\UpdateApplier.cs" Link="App\UpdateApplier.cs" />
     <Compile Include="..\RatioMaster.App\Services\UpdateEnvironment.cs" Link="App\UpdateEnvironment.cs" />
     <Compile Include="..\RatioMaster.App\Services\UpdateService.cs" Link="App\UpdateService.cs" />
+    <Compile Include="..\RatioMaster.App\Services\LogEntry.cs" Link="App\LogEntry.cs" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

@@ -238,7 +238,7 @@ public sealed class RatioSession : IAsyncDisposable
             _settings.LocalIp);
 
         var url = AnnounceUrlBuilder.BuildAnnounce(_profile, parameters);
-        _logger.LogInformation("Announce {Event} to {Host}", announceEvent, url.Host);
+        var label = Describe(announceEvent);
         _logger.LogDebug("Announce URL: {Url}", url);
 
         AnnounceResponse response;
@@ -249,7 +249,7 @@ public sealed class RatioSession : IAsyncDisposable
         catch (TrackerException ex)
         {
             _lastError = ex.Message;
-            _logger.LogWarning("Announce failed: {Message}", ex.Message);
+            _logger.LogWarning("Announce ({Event}) failed: {Message}", label, ex.Message);
             ScheduleRetry();
             Publish();
             return true;
@@ -258,7 +258,7 @@ public sealed class RatioSession : IAsyncDisposable
         if (response.IsFailure)
         {
             _lastError = response.FailureReason;
-            _logger.LogWarning("Tracker error: {Reason}", response.FailureReason);
+            _logger.LogWarning("Announce ({Event}) refused by the tracker: {Reason}", label, response.FailureReason);
             ScheduleRetry();
             Publish();
             return _settings.IgnoreTrackerFailure;
@@ -285,8 +285,28 @@ public sealed class RatioSession : IAsyncDisposable
             await ScrapeAsync(cancellationToken).ConfigureAwait(false);
         }
 
+        LogAnnounce(label, announceEvent);
         Publish();
         return true;
+    }
+
+    private static string Describe(AnnounceEvent announceEvent) =>
+        announceEvent == AnnounceEvent.None ? "regular" : announceEvent.ToString().ToLowerInvariant();
+
+    private void LogAnnounce(string label, AnnounceEvent announceEvent)
+    {
+        var swarm = _seeders is { } seeders && _leechers is { } leechers ? $" · {seeders} seeders / {leechers} leechers" : string.Empty;
+        var next = announceEvent == AnnounceEvent.Stopped
+            ? string.Empty
+            : $" · next in {TimeSpan.FromSeconds(_interval):mm\\:ss}";
+
+        _logger.LogInformation(
+            "Announce ({Event}) ok · uploaded {Uploaded} · downloaded {Downloaded}{Swarm}{Next}",
+            label,
+            ByteSize.Format(_transfer.Uploaded),
+            ByteSize.Format(_transfer.Downloaded),
+            swarm,
+            next);
     }
 
     /// <summary>After a failure, the next announce happens after <see cref="RetryDelay"/> instead of a full interval.</summary>

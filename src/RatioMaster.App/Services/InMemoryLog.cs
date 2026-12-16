@@ -4,27 +4,11 @@ using Microsoft.UI.Dispatching;
 
 namespace RatioMaster.Services;
 
-public sealed record LogEntry(DateTime Time, LogLevel Level, string Category, string Message)
-{
-    public string TimeText => Time.ToString("HH:mm:ss");
-
-    public string Source => Category.StartsWith("RatioMaster.", StringComparison.Ordinal) ? string.Empty : Category;
-
-    public string LevelText => Level switch
-    {
-        LogLevel.Warning => "WARN",
-        LogLevel.Error or LogLevel.Critical => "ERROR",
-        LogLevel.Debug or LogLevel.Trace => "DEBUG",
-        _ => "INFO",
-    };
-
-    public override string ToString() => $"{Time:yyyy-MM-dd HH:mm:ss} [{LevelText}] {Message}";
-}
-
 public sealed class InMemoryLogStore
 {
     private const int Capacity = 2000;
     private readonly DispatcherQueue _dispatcher;
+    private readonly LogSourceColors _colors = new();
 
     public InMemoryLogStore(DispatcherQueue dispatcher)
     {
@@ -35,9 +19,10 @@ public sealed class InMemoryLogStore
 
     public void Add(LogEntry entry)
     {
-        if (!_dispatcher.TryEnqueue(() => Append(entry)))
+        var colored = entry with { ColorIndex = _colors.IndexFor(entry.Source) };
+        if (!_dispatcher.TryEnqueue(() => Append(colored)))
         {
-            Append(entry);
+            Append(colored);
         }
     }
 

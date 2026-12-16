@@ -66,7 +66,7 @@ public sealed class SessionFactory(
             BuildIdentity(profile, options),
             sessionSettings,
             tracker,
-            logger: loggerFactory.CreateLogger(torrent.Name));
+            logger: loggerFactory.CreateLogger(LogEntry.TorrentCategoryPrefix + torrent.Name));
 
         return new SessionHandle(session, tracker);
     }
