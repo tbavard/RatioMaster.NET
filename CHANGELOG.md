@@ -2,7 +2,7 @@
 
 The history of the versions up to 0.43 (Windows Forms) is kept in `HISTORY.TXT`.
 
-## Unreleased
+## 2.2.0
 
 - A lighter torrent list: two short lines per torrent (name and speeds, then size, tracker and emulated client), a colored dot for the status (green running, orange retrying, red refused, grey stopped) with the reason in a tooltip, a thin progress bar only while the torrent is incomplete, and the download speed only while it downloads
 - The navigation pane lists All, Active, Errors and Stopped with their counts; a click filters the list
