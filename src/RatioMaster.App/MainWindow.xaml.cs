@@ -242,11 +242,7 @@ public sealed partial class MainWindow : Window
     }
 
     /// <summary>Closes the application for good (sessions are stopped first) so the update can replace its files.</summary>
-    public void CloseForUpdate()
-    {
-        _exiting = true;
-        Close();
-    }
+    public void CloseForUpdate() => ExitApplication();
 
     /// <summary>Brings the window back, whether it is minimized, hidden in the notification area or behind others.</summary>
     public void Restore()

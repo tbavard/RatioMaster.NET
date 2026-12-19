@@ -18,6 +18,7 @@ public class BencodeTests
     [Theory]
     [InlineData("i03e")]
     [InlineData("i-0e")]
+    [InlineData("i+5e")]
     [InlineData("ie")]
     [InlineData("i12")]
     [InlineData("i1x2e")]

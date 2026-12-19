@@ -198,7 +198,7 @@ public sealed class UpdateDownloader
                 throw new UpdateException("The download is incomplete.");
             }
 
-            if (asset.Sha256 is not null && !Convert.ToHexStringLower(hash.GetHashAndReset()).Equals(asset.Sha256, StringComparison.Ordinal))
+            if (!Convert.ToHexStringLower(hash.GetHashAndReset()).Equals(asset.Sha256, StringComparison.Ordinal))
             {
                 throw new UpdateException("The downloaded file does not match the checksum published by GitHub.");
             }
