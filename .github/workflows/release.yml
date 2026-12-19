@@ -34,12 +34,14 @@ jobs:
         if ($tagVersion -ne $projectVersion) {
           throw "Tag $env:TAG does not match <Version>$projectVersion</Version> in src/Directory.Build.props."
         }
+        # The whole tag (with a pre-release suffix such as -beta.1) becomes the version of the build.
+        "VERSION=$($env:TAG.TrimStart('v'))" >> $env:GITHUB_ENV
 
     - name: Restore
       run: dotnet restore src/RatioMaster.slnx
 
     - name: Build
-      run: dotnet build src/RatioMaster.slnx --no-restore --configuration Release
+      run: dotnet build src/RatioMaster.slnx --no-restore --configuration Release -p:Version=${{ env.VERSION }}
 
     - name: Test
       run: dotnet test src/RatioMaster.slnx --no-build --configuration Release --verbosity normal
@@ -52,6 +54,7 @@ jobs:
         --runtime win-x64
         --self-contained true
         -p:WindowsAppSDKSelfContained=true
+        -p:Version=${{ env.VERSION }}
         --output artifacts/RatioMaster/app
 
     - name: Publish the launcher (native AOT, win-x64)
@@ -59,6 +62,7 @@ jobs:
         dotnet publish src/RatioMaster.Launcher/RatioMaster.Launcher.csproj
         --configuration Release
         --runtime win-x64
+        -p:Version=${{ env.VERSION }}
         --output artifacts/RatioMaster
 
     - name: Check the published files
@@ -69,6 +73,10 @@ jobs:
         }
         $extra = Get-ChildItem artifacts/RatioMaster | Where-Object { $_.Name -notin 'RatioMaster.exe', 'app' }
         if ($extra) { throw "Unexpected files next to the launcher: $($extra.Name -join ', ')" }
+        $built = (Get-Item artifacts/RatioMaster/app/RatioMaster.dll).VersionInfo.ProductVersion
+        if (-not $built.StartsWith("$env:VERSION+") -and $built -ne $env:VERSION) {
+          throw "The published application reports version $built instead of $env:VERSION."
+        }
 
     - name: Create the archive and the release notes
       shell: pwsh

@@ -2,6 +2,16 @@
 
 The history of the versions up to 0.43 (Windows Forms) is kept in `HISTORY.TXT`.
 
+## Unreleased
+
+- Fix: an update no longer deletes the files you keep in the RatioMaster folder (such as `.torrent` files); only the application files are replaced
+- Fix: the previous version is put back when the new one does not start or when a file is missing after the copy
+- Fix: a stalled update download fails after 30 seconds instead of waiting forever, and the download can be cancelled
+- Fix: a pre-release build reports its full version (for example `2.3.0-beta.1`), so the final version is offered to it
+- Fix: closing the window again while the torrents stop no longer skips the `stopped` announces and the save; a message shows that RatioMaster is stopping
+- Fix: the progress of running torrents is saved every minute and when Windows ends the session, so a crash or a restart keeps it
+- Fix: `stopped` is sent to every tracker that accepted the torrent, and no longer to a tracker that never did
+
 ## 2.2.0
 
 - A lighter torrent list: two short lines per torrent (name and speeds, then size, tracker and emulated client), a colored dot for the status (green running, orange retrying, red refused, grey stopped) with the reason in a tooltip, a thin progress bar only while the torrent is incomplete, and the download speed only while it downloads
