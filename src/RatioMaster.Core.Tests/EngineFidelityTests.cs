@@ -144,6 +144,73 @@ public class EngineFidelityTests
     }
 
     [Fact]
+    public async Task The_tracker_id_is_sent_back_with_the_next_announces()
+    {
+        _tracker.Handler = _ => FakeTracker.Reply(("tracker id", new RatioMaster.Core.Bencode.BString("abc 1")));
+        await using var session = Create(Settings());
+        await StartAndWaitRunningAsync(session);
+
+        await AdvanceAsync(session, _time, 120);
+        await WaitUntilAsync(() => _tracker.Announces.Count == 2);
+
+        Assert.DoesNotContain("trackerid", _tracker.Announces[0].OriginalString);
+        Assert.EndsWith("&trackerid=abc%201", _tracker.Announces[1].OriginalString);
+    }
+
+    [Fact]
+    public async Task Each_failure_in_a_row_doubles_the_wait_before_the_next_attempt()
+    {
+        _tracker.Handler = _ => throw new TrackerException("down");
+        await using var session = Create(Settings());
+        await StartAndWaitRunningAsync(session);
+
+        await AdvanceAsync(session, _time, 60);
+        await WaitUntilAsync(() => _tracker.Announces.Count == 2);
+
+        await AdvanceAsync(session, _time, 119);
+        Assert.Equal(2, _tracker.Announces.Count);
+
+        await AdvanceAsync(session, _time, 1);
+        await WaitUntilAsync(() => _tracker.Announces.Count == 3);
+    }
+
+    [Fact]
+    public async Task A_refusal_waits_as_long_as_the_tracker_asks()
+    {
+        var refused = 0;
+        _tracker.Handler = _ => refused++ == 1
+            ? FakeTracker.Reply(("failure reason", new RatioMaster.Core.Bencode.BString("busy")), ("retry in", new RatioMaster.Core.Bencode.BInteger(3)))
+            : FakeTracker.Reply();
+        await using var session = Create(Settings(s => s with { IgnoreTrackerFailure = true }));
+        await StartAndWaitRunningAsync(session);
+
+        await AdvanceAsync(session, _time, 120);
+        await WaitUntilAsync(() => _tracker.Announces.Count == 2);
+
+        await AdvanceAsync(session, _time, 179);
+        Assert.Equal(2, _tracker.Announces.Count);
+
+        await AdvanceAsync(session, _time, 1);
+        await WaitUntilAsync(() => _tracker.Announces.Count == 3);
+    }
+
+    [Fact]
+    public async Task A_tracker_that_says_never_ends_the_session()
+    {
+        var calls = 0;
+        _tracker.Handler = _ => calls++ == 0
+            ? FakeTracker.Reply()
+            : FakeTracker.Reply(("failure reason", new RatioMaster.Core.Bencode.BString("banned")), ("retry in", new RatioMaster.Core.Bencode.BString("never")));
+        await using var session = Create(Settings());
+        await StartAndWaitRunningAsync(session);
+
+        await AdvanceAsync(session, _time, 120);
+        await WaitUntilAsync(() => session.Snapshot.State == SessionState.Faulted);
+
+        Assert.Equal("banned", session.Snapshot.LastError);
+    }
+
+    [Fact]
     public async Task Counters_start_with_the_first_tracker_answer()
     {
         var down = true;

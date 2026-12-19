@@ -474,13 +474,15 @@ public class RatioSessionTests
         await AdvanceAsync(session, _time, 60);
         await WaitUntilAsync(() => _tracker.Announces.Count == 2);
 
+        // 25 % of 1 000 000 bytes holds 15 whole pieces of 16 KiB: only those count as done.
         var started = _tracker.Announces[0];
         Assert.Equal(0, FakeTracker.Param(started, "downloaded"));
-        Assert.Equal(750_000, FakeTracker.Param(started, "left"));
+        Assert.Equal(1_000_000 - (15 * 16384), FakeTracker.Param(started, "left"));
 
         var regular = _tracker.Announces[1];
-        Assert.True(FakeTracker.Param(regular, "downloaded") > 0);
-        Assert.Equal(750_000, FakeTracker.Param(regular, "downloaded") + FakeTracker.Param(regular, "left"));
+        Assert.Equal(0, FakeTracker.Param(regular, "downloaded") % 16384);
+        Assert.Equal(1_000_000 % 16384, FakeTracker.Param(regular, "left") % 16384);
+        Assert.True(FakeTracker.Param(regular, "left") < FakeTracker.Param(started, "left"));
     }
 
     [Fact]

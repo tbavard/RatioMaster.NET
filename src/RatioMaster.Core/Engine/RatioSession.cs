@@ -18,6 +18,7 @@ public sealed class RatioSession : IAsyncDisposable
     private const int MaxConsecutiveRefusals = 5;
     private static readonly TimeSpan MaxCreditedStep = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(60);
+    private static readonly TimeSpan MaxRetryDelay = TimeSpan.FromMinutes(30);
     private static readonly TimeSpan ManualAnnounceCooldown = TimeSpan.FromSeconds(60);
 
     private readonly TorrentMetadata _torrent;
@@ -53,7 +54,11 @@ public sealed class RatioSession : IAsyncDisposable
     private bool _completedPending;
     private TimeSpan _sinceKey;
     private int _consecutiveRefusals;
+    private int _consecutiveFailures;
     private int _trackerIndex;
+
+    // BEP 3: the "tracker id" each tracker gave, sent back to it.
+    private readonly Dictionary<string, ReadOnlyMemory<byte>> _trackerIds = new(StringComparer.Ordinal);
 
     public RatioSession(
         TorrentMetadata torrent,
@@ -85,7 +90,8 @@ public sealed class RatioSession : IAsyncDisposable
             settings.InitialPercentComplete,
             settings.UploadRate,
             settings.DownloadRate,
-            _random)
+            _random,
+            torrent.PieceLength)
         {
             UploadJitter = settings.UploadJitter,
             DownloadJitter = settings.DownloadJitter,
@@ -161,6 +167,11 @@ public sealed class RatioSession : IAsyncDisposable
         var announceStopped = true;
         try
         {
+            if (!_transfer.HasPieces && _transfer.DownloadRate <= 0)
+            {
+                _logger.LogWarning("Nothing will be uploaded: the torrent has no complete piece yet and nothing is downloaded.");
+            }
+
             StartListener();
             if (!await AnnounceAsync(AnnounceEvent.Started, cancellationToken).ConfigureAwait(false))
             {
@@ -300,7 +311,8 @@ public sealed class RatioSession : IAsyncDisposable
             _transfer.TotalSize,
             _settings.NumWant,
             announceEvent,
-            _settings.LocalIp);
+            _settings.LocalIp,
+            _trackerIds.TryGetValue(tracker, out var trackerId) ? trackerId : null);
 
         var url = AnnounceUrlBuilder.BuildAnnounce(_profile, parameters);
         var label = Describe(announceEvent);
@@ -332,7 +344,21 @@ public sealed class RatioSession : IAsyncDisposable
             _logger.LogWarning("Announce ({Event}) refused by the tracker: {Reason}", label, response.FailureReason);
             _consecutiveRefusals++;
             _counting |= _settings.IgnoreTrackerFailure;
-            ScheduleRetry();
+            if (announceEvent == AnnounceEvent.Stopped)
+            {
+                return true;
+            }
+
+            if (response.RetryNever && !_settings.IgnoreTrackerFailure)
+            {
+                _logger.LogWarning("The tracker asks not to try again.");
+                Publish();
+                return false;
+            }
+
+            var asked = response.RetryIn
+                ?? (response.Interval is { } refusalInterval ? TimeSpan.FromSeconds(refusalInterval) : null);
+            ScheduleRetry(asked);
             Publish();
             return _settings.IgnoreTrackerFailure
                 || (_startedOn.Count > 0 && announceEvent != AnnounceEvent.Started && _consecutiveRefusals < MaxConsecutiveRefusals);
@@ -340,7 +366,13 @@ public sealed class RatioSession : IAsyncDisposable
 
         _lastError = null;
         _consecutiveRefusals = 0;
+        _consecutiveFailures = 0;
         _counting = true;
+        if (response.TrackerId is { } newTrackerId)
+        {
+            _trackerIds[tracker] = newTrackerId;
+        }
+
         if (announceEvent == AnnounceEvent.Started)
         {
             _startedOn.Add(tracker);
@@ -437,9 +469,20 @@ public sealed class RatioSession : IAsyncDisposable
             next);
     }
 
-    /// <summary>After a failure, the next announce happens after <see cref="RetryDelay"/> instead of a full interval.</summary>
-    private void ScheduleRetry() =>
-        _sinceAnnounce = TimeSpan.FromSeconds(Math.Max(0, _interval - RetryDelay.TotalSeconds));
+    /// <summary>
+    /// After a failure, the next announce comes sooner than a full interval, but each new failure in a row doubles the
+    /// wait (1, 2, 4... minutes, up to 30), like real clients do. A wait the tracker asked for wins.
+    /// </summary>
+    private void ScheduleRetry(TimeSpan? asked = null)
+    {
+        _consecutiveFailures++;
+        var backoff = RetryDelay * Math.Pow(2, Math.Min(_consecutiveFailures - 1, 10));
+        var delay = asked is { } wanted && wanted > TimeSpan.Zero
+            ? (wanted > TimeSpan.FromSeconds(MaxTrackerInterval) ? TimeSpan.FromSeconds(MaxTrackerInterval) : wanted)
+            : backoff > MaxRetryDelay ? MaxRetryDelay : backoff;
+        _sinceAnnounce = TimeSpan.FromSeconds(_interval) - delay;
+        _logger.LogInformation("Next attempt in {Delay}", delay.ToString(delay.TotalHours >= 1 ? @"h\:mm\:ss" : @"mm\:ss"));
+    }
 
     private async Task ScrapeAsync(CancellationToken cancellationToken)
     {

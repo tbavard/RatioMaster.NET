@@ -22,20 +22,21 @@ public sealed record AnnounceParameters(
     long TotalSize,
     int NumWant,
     AnnounceEvent Event,
-    string LocalIp);
+    string LocalIp,
+    ReadOnlyMemory<byte>? TrackerId = null);
 
 public static class AnnounceUrlBuilder
 {
-    /// <summary>Real clients report uploads in coarse blocks; so do we.</summary>
-    private const long UploadGranularity = 0x4000;
-    private const long DownloadGranularity = 0x10;
+    /// <summary>Peers exchange 16 KiB blocks, so real clients count both directions in whole blocks.</summary>
+    private const long BlockSize = 0x4000;
 
     public static Uri BuildAnnounce(ClientProfile profile, AnnounceParameters p)
     {
-        var uploaded = RoundDown(p.Uploaded, UploadGranularity);
-        var downloaded = RoundDown(p.Downloaded, DownloadGranularity);
-        // What the rounding takes off the downloaded amount stays in left, so both keep adding up.
-        var left = p.Left > 0 ? Math.Min(p.TotalSize, p.Left + (p.Downloaded - downloaded)) : 0;
+        var uploaded = RoundDown(p.Uploaded, BlockSize);
+
+        // Only the last block of a torrent is shorter: once everything is there, the exact amount is reported.
+        var downloaded = p.Left <= 0 ? Math.Max(0, p.Downloaded) : RoundDown(p.Downloaded, BlockSize);
+        var left = Math.Clamp(p.Left, 0, p.TotalSize);
         var numWant = p.NumWant > 0 ? p.NumWant : p.Left <= 0 ? profile.SeedingNumWant ?? profile.DefNumWant : profile.DefNumWant;
         if (p.Event == AnnounceEvent.Stopped && !profile.KeepNumWantOnStop)
         {
@@ -56,6 +57,12 @@ public static class AnnounceUrlBuilder
             .Replace("{key}", p.Identity.Key, StringComparison.Ordinal)
             .Replace("{localip}", p.LocalIp, StringComparison.Ordinal)
             .Replace("{event}", EventFragment(p.Event), StringComparison.Ordinal);
+
+        // BEP 3: the "tracker id" a tracker gave is sent back to it with the next announces.
+        if (p.TrackerId is { Length: > 0 } trackerId)
+        {
+            query += "&trackerid=" + PercentEncoding.Encode(trackerId.Span, profile.HashUpperCase, profile.Unreserved);
+        }
 
         // OriginalString, not AbsoluteUri: the tracker address and the escaping must go out exactly as written.
         return new Uri(Append(p.Tracker.OriginalString, query));

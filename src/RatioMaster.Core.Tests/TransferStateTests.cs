@@ -6,8 +6,45 @@ public class TransferStateTests
 {
     private static readonly TimeSpan Second = TimeSpan.FromSeconds(1);
 
-    private static TransferState Create(long total = 1_000_000, double percent = 0, long up = 1000, long down = 500) =>
-        new(total, percent, up, down, new Random(1));
+    private static TransferState Create(long total = 1_000_000, double percent = 50, long up = 1000, long down = 500, long pieceLength = 0) =>
+        new(total, percent, up, down, new Random(1), pieceLength);
+
+    [Fact]
+    public void Left_counts_only_whole_pieces()
+    {
+        var state = Create(total: 100_000, percent: 25, down: 10_000, pieceLength: 16384);
+
+        Assert.Equal(100_000 - 16384, state.Left);
+
+        state.Advance(Second);
+        Assert.Equal(100_000 - 16384, state.Left);
+
+        state.Advance(Second);
+        Assert.Equal(100_000 - (2 * 16384), state.Left);
+        Assert.Equal(20_000, state.Downloaded);
+    }
+
+    [Fact]
+    public void The_last_shorter_piece_counts_once_it_is_all_there()
+    {
+        var state = Create(total: 40_000, percent: 50, down: 100_000, pieceLength: 16384);
+
+        Assert.True(state.Advance(Second));
+        Assert.Equal(0, state.Left);
+        Assert.True(state.IsSeeding);
+    }
+
+    [Fact]
+    public void Nothing_is_uploaded_before_the_first_piece_is_complete()
+    {
+        var state = Create(total: 100_000, percent: 0, up: 5000, down: 20_000, pieceLength: 16384);
+
+        state.Advance(Second);
+        Assert.Equal(0, state.Uploaded);
+
+        state.Advance(Second);
+        Assert.Equal(5000, state.Uploaded);
+    }
 
     [Fact]
     public void Starts_from_the_initial_percentage()
@@ -51,13 +88,13 @@ public class TransferStateTests
 
         Assert.Equal(10_000, state.Uploaded);
         Assert.Equal(5_000, state.Downloaded);
-        Assert.Equal(995_000, state.Left);
+        Assert.Equal(495_000, state.Left);
     }
 
     [Fact]
     public void Completing_the_download_is_reported_once_and_clamps_counters()
     {
-        var state = Create(total: 1000, down: 600);
+        var state = Create(total: 1000, percent: 0, down: 600);
 
         Assert.False(state.Advance(Second));
         Assert.True(state.Advance(Second));
@@ -103,7 +140,7 @@ public class TransferStateTests
             var before = state.Uploaded;
             state.Advance(Second);
             var gained = state.Uploaded - before;
-            Assert.InRange(gained, 5 * 1024, 10 * 1024 - 1);
+            Assert.InRange(gained, 5 * 1024, 10 * 1024);
         }
     }
 
@@ -115,7 +152,7 @@ public class TransferStateTests
 
         state.Advance(Second);
 
-        Assert.InRange(state.CurrentUploadRate, 1000 + (5 * 1024), 1000 + (10 * 1024) - 1);
+        Assert.InRange(state.CurrentUploadRate, 1000 + (5 * 1024), 1000 + (10 * 1024));
         Assert.Equal(state.Uploaded, state.CurrentUploadRate);
         Assert.Equal(500, state.CurrentDownloadRate);
     }
