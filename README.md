@@ -20,7 +20,8 @@ RatioMaster.NET has built-in emulations for the most commonly used BitTorrent cl
 - A status dot for each torrent, filters by status (active, errors, stopped) with their counts, a search box and the total speeds
 - HTTP, HTTPS and UDP trackers
 - Random speed variation every second and/or at every announce
-- Automatic stop conditions (time, uploaded, downloaded, seeders, leechers)
+- Automatic stop conditions (time, uploaded, downloaded, seeders, leechers, ratio over all runs)
+- Totals and ratio kept across runs, torrents resumed at launch, optional start with Windows and notifications
 - HTTP, SOCKS4, SOCKS4a and SOCKS5 proxies
 - Reading the peer id and key of a running client from its memory ("Read from running client")
 - Optional listener answering BitTorrent handshakes on the announced port
@@ -33,12 +34,14 @@ RatioMaster.NET has built-in emulations for the most commonly used BitTorrent cl
 | `src/RatioMaster.Core` | UI-free library: bencode, torrent files, client emulation, tracker transport, announce engine |
 | `src/RatioMaster.Core.Tests` | xUnit tests for the core |
 | `src/RatioMaster.App` | WinUI 3 application (unpackaged, self-contained when published) |
+| `src/RatioMaster.App.Tests` | xUnit tests for the parts of the application that do not need WinUI (settings, torrent list, updater) |
 | `src/RatioMaster.Launcher` | Small native executable placed at the root of the published folder; it starts `app\RatioMaster.exe` |
 | `docs/screenshots` | Pictures used in this README, taken with fake torrents and a local fake tracker |
 
 ## Building
 
-Requirements: Windows 10 1809 or later and the .NET 10 SDK.
+Requirements: Windows 10 1809 or later and the .NET 10 SDK (`global.json` picks the 10.0.4xx band). Package versions are fixed by the
+`packages.lock.json` files; after changing a package, run `dotnet restore src/RatioMaster.slnx` and commit the updated lock files.
 
 ```
 dotnet build src/RatioMaster.slnx
@@ -67,12 +70,13 @@ To publish a version:
 2. Commit, then create and push a tag named `v<version>`:
 
    ```
-   git tag v2.0.0
-   git push origin v2.0.0
+   git tag -a v2.2.0 -m "RatioMaster 2.2.0"
+   git push origin v2.2.0
    ```
 
 The `Release` workflow checks that the tag matches the project version, builds, runs the tests, zips the application and
-creates the release with the notes from `CHANGELOG.md`. A tag with a suffix (for example `v2.1.0-beta.1`) is published as a pre-release.
+creates the release with the notes from `CHANGELOG.md` (it fails when that section is missing) and a `SHA256SUMS.txt` file. The build
+runs with read-only rights; only the last step, which runs no build code, may create the release. A tag with a suffix (for example `v2.1.0-beta.1`) is published as a pre-release.
 The executable is not code-signed, so Windows SmartScreen may warn on the first launch.
 
 ## Updates

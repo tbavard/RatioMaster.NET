@@ -10,6 +10,10 @@ trim_trailing_whitespace = true
 [*.{csproj,props,targets,slnx,json,yml,yaml,xaml}]
 indent_size = 2
 
+[*.md]
+# Two trailing spaces are a line break in Markdown.
+trim_trailing_whitespace = false
+
 [*.cs]
 file_scoped_namespaces = true:warning
 csharp_style_namespace_declarations = file_scoped:warning
