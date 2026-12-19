@@ -21,11 +21,18 @@ public static class UpdateApplier
     public static string LogPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RatioMaster", "update.log");
 
+    /// <summary>Starts the binaries of the staged copy directly, without its launcher.</summary>
     public static ProcessStartInfo CreateStartInfo(string stagedDirectory, string targetDirectory, int processId)
     {
-        var info = new ProcessStartInfo(Path.Combine(stagedDirectory, ExecutableName))
+        var binaries = Path.Combine(stagedDirectory, UpdateEnvironment.AppFolderName);
+        if (!File.Exists(Path.Combine(binaries, ExecutableName)))
         {
-            WorkingDirectory = stagedDirectory,
+            binaries = stagedDirectory;
+        }
+
+        var info = new ProcessStartInfo(Path.Combine(binaries, ExecutableName))
+        {
+            WorkingDirectory = binaries,
             UseShellExecute = false,
         };
         info.ArgumentList.Add(Argument);
@@ -81,8 +88,10 @@ public static class UpdateApplier
             return false;
         }
 
-        Log($"Applying the update from {AppContext.BaseDirectory} to {request.TargetDirectory}");
-        Apply(AppContext.BaseDirectory, request.TargetDirectory, () => WaitForExit(request.ProcessId), StartApplication, Log);
+        // Behind a launcher, the whole package (launcher and "app" folder) replaces the installation.
+        var source = UpdateEnvironment.PackageRoot(AppContext.BaseDirectory);
+        Log($"Applying the update from {source} to {request.TargetDirectory}");
+        Apply(source, request.TargetDirectory, () => WaitForExit(request.ProcessId), StartApplication, Log);
         return true;
     }
 
@@ -169,7 +178,7 @@ public static class UpdateApplier
     /// <summary>Removes the leftovers of an update once the new version runs.</summary>
     public static void CleanUp()
     {
-        TryDelete(Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory) + BackupSuffix);
+        TryDelete(UpdateEnvironment.InstallDirectory + BackupSuffix);
         TryDelete(StagingRoot);
     }
 
