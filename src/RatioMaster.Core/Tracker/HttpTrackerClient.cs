@@ -20,7 +20,7 @@ public interface ITrackerClient
 /// the request target keeps the escaping chosen by the profile, and the header lines are sent in the
 /// profile's order with nothing added. HttpClient cannot do either.
 /// </summary>
-public sealed class HttpTrackerClient : ITrackerClient, IDisposable
+public sealed class HttpTrackerClient : ITrackerClient
 {
     private const int MaxHeaderBytes = 64 * 1024;
     private const int MaxBodyBytes = 4 * 1024 * 1024;
@@ -83,10 +83,6 @@ public sealed class HttpTrackerClient : ITrackerClient, IDisposable
                 ? new TrackerException("The tracker did not answer in time.", ex)
                 : new TrackerException("Could not reach the tracker: " + ex.Message, ex);
         }
-    }
-
-    public void Dispose()
-    {
     }
 
     /// <summary>The request exactly as it goes on the wire.</summary>
