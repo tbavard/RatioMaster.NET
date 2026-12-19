@@ -22,6 +22,9 @@ public sealed partial class SettingsViewModel : ObservableObject
         CloseToTray = s.CloseToTray;
         ListenForPeers = s.ListenForPeers;
         CheckForUpdates = s.CheckForUpdates;
+        ResumeTorrentsOnStart = s.ResumeTorrentsOnStart;
+        StartWithWindows = s.StartWithWindows;
+        ShowNotifications = s.ShowNotifications;
         IncludePreReleases = s.IncludePreReleases;
         AnnounceUploadRandomEnabled = s.AnnounceUploadRandomEnabled;
         AnnounceUploadMinKiB = s.AnnounceUploadMinKiB;
@@ -69,6 +72,15 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     public partial bool CheckForUpdates { get; set; }
+
+    [ObservableProperty]
+    public partial bool ResumeTorrentsOnStart { get; set; }
+
+    [ObservableProperty]
+    public partial bool StartWithWindows { get; set; }
+
+    [ObservableProperty]
+    public partial bool ShowNotifications { get; set; }
 
     [ObservableProperty]
     public partial bool IncludePreReleases { get; set; }
@@ -179,6 +191,19 @@ public sealed partial class SettingsViewModel : ObservableObject
         s.CloseToTray = CloseToTray;
         s.ListenForPeers = ListenForPeers;
         s.CheckForUpdates = CheckForUpdates;
+        s.ResumeTorrentsOnStart = ResumeTorrentsOnStart;
+        s.ShowNotifications = ShowNotifications;
+        if (s.StartWithWindows != StartWithWindows)
+        {
+            if (StartupRegistration.Apply(StartWithWindows, UpdateEnvironment.InstallDirectory))
+            {
+                s.StartWithWindows = StartWithWindows;
+            }
+            else
+            {
+                _ = App.GetService<IDialogService>().ShowErrorAsync("Cannot change the start with Windows", "The registry of the current user could not be changed.");
+            }
+        }
         s.IncludePreReleases = IncludePreReleases;
         s.AnnounceUploadRandomEnabled = AnnounceUploadRandomEnabled;
         s.AnnounceUploadMinKiB = ToInt(AnnounceUploadMinKiB);

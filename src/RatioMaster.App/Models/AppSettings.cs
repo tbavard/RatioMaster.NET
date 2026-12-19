@@ -67,6 +67,15 @@ public sealed class AppSettings
 
     public bool CheckForUpdates { get; set; } = true;
 
+    /// <summary>The torrents running when RatioMaster closed start again at the next launch.</summary>
+    public bool ResumeTorrentsOnStart { get; set; } = true;
+
+    /// <summary>RatioMaster starts when the user signs in to Windows, in the notification area when it is enabled.</summary>
+    public bool StartWithWindows { get; set; }
+
+    /// <summary>Windows notifications when a torrent is refused or reaches its stop condition, and when an update is available.</summary>
+    public bool ShowNotifications { get; set; } = true;
+
     public bool IncludePreReleases { get; set; }
 
     public string SkippedUpdateVersion { get; set; } = string.Empty;

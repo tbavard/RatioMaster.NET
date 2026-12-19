@@ -3,6 +3,7 @@ using System.ComponentModel;
 using Microsoft.UI.Dispatching;
 using Microsoft.Extensions.Logging;
 using RatioMaster.Core.Clients;
+using RatioMaster.Core.Engine;
 using RatioMaster.Core.Torrents;
 using RatioMaster.Services;
 
@@ -125,7 +126,8 @@ public sealed partial class TorrentsViewModel : ObservableObject
 
     public string AnnounceCountdown => Selected?.AnnounceCountdown ?? string.Empty;
 
-    public string TotalUploadedText => "Sent this session " + ByteSize.Format(Torrents.Sum(item => item.Snapshot?.Uploaded ?? 0));
+    public string TotalUploadedText =>
+        $"Sent this session {ByteSize.Format(Torrents.Sum(item => item.IsRunning ? item.Snapshot?.Uploaded ?? 0 : 0))}  ·  all time {ByteSize.Format(Torrents.Sum(item => item.AllTimeUploaded))}";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelection))]
@@ -287,7 +289,7 @@ public sealed partial class TorrentsViewModel : ObservableObject
     /// <summary>Stops every session, giving each tracker a chance to receive the "stopped" event.</summary>
     public async Task StopAllAsync()
     {
-        var stopping = Task.WhenAll(Torrents.Select(item => item.StopAsync()));
+        var stopping = Task.WhenAll(Torrents.Select(item => item.StopAsync(resumeNextTime: true)));
         if (await Task.WhenAny(stopping, Task.Delay(StopTimeout)) != stopping)
         {
             _logger.LogWarning("Some torrents did not stop within {Seconds} seconds.", StopTimeout.TotalSeconds);
@@ -302,10 +304,35 @@ public sealed partial class TorrentsViewModel : ObservableObject
         SaveNow();
     }
 
+    /// <summary>Raised when a torrent stops by itself: refused by its tracker, or its stop condition met.</summary>
+    public event Action<TorrentItemViewModel, SessionSnapshot>? TorrentEnded;
+
+    /// <summary>Starts again the torrents that were running when RatioMaster last closed, when the settings ask for it.</summary>
+    public void ResumeRunning()
+    {
+        if (!_settings.Current.ResumeTorrentsOnStart)
+        {
+            return;
+        }
+
+        var resumed = 0;
+        foreach (var item in Torrents.Where(item => item.WasRunning).ToList())
+        {
+            item.Start();
+            resumed++;
+        }
+
+        if (resumed > 0)
+        {
+            _logger.LogInformation("Started again {Count} torrent(s) that were running when RatioMaster closed.", resumed);
+        }
+    }
+
     private TorrentItemViewModel CreateItem(TorrentMetadata torrent, TorrentEntry entry)
     {
         var item = new TorrentItemViewModel(torrent, entry, _factory, _memoryReader, _catalog, _logger);
         item.OptionsChanged += ScheduleSave;
+        item.RunEnded += (ended, snapshot) => TorrentEnded?.Invoke(ended, snapshot);
         item.PropertyChanged += (_, _) =>
         {
             OnPropertyChanged(nameof(AnyRunning));

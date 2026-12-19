@@ -62,7 +62,9 @@ public sealed class SessionFactory(
             RequestScrape = s.RequestScrape,
             PauseUploadWithoutLeechers = s.PauseUploadWithoutLeechers,
             IgnoreTrackerFailure = s.IgnoreTrackerFailure,
-            StopCondition = new StopCondition((StopKind)Math.Clamp(options.StopKindIndex, 0, 6), options.StopValue),
+            StopCondition = new StopCondition((StopKind)Math.Clamp(options.StopKindIndex, 0, TorrentEntry.MaxStopKindIndex), options.StopValue),
+            PriorUploaded = options.TotalUploaded,
+            PriorDownloaded = options.TotalDownloaded,
             LocalIp = LocalIp.Value,
         };
 

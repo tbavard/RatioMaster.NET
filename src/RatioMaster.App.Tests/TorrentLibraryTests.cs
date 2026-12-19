@@ -43,12 +43,14 @@ public sealed class TorrentLibraryTests : IDisposable
             CustomPort = 70000,
             CustomNumWant = -1,
             CustomPeerId = null!,
+            TotalUploaded = -5,
         }.Normalized();
 
         Assert.Equal(0, entry.InitialPercent);
         Assert.Equal(0, entry.StopValue);
         Assert.Equal(0, entry.UploadRateKiB);
-        Assert.Equal(6, entry.StopKindIndex);
+        Assert.Equal(7, entry.StopKindIndex);
+        Assert.Equal(0, entry.TotalUploaded);
         Assert.Equal(65535, entry.CustomPort);
         Assert.Equal(0, entry.CustomNumWant);
         Assert.Equal(string.Empty, entry.CustomPeerId);
@@ -93,6 +95,9 @@ public sealed class TorrentLibraryTests : IDisposable
             CustomKey = "KEY",
             CustomPort = 51000,
             CustomNumWant = 99,
+            TotalUploaded = 5_000_000_000,
+            TotalDownloaded = 123,
+            WasRunning = true,
         }]);
 
         var loaded = Assert.Single(CreateLibrary().LoadAll());
@@ -106,6 +111,17 @@ public sealed class TorrentLibraryTests : IDisposable
         Assert.Equal("-BC0120-abc", loaded.Entry.CustomPeerId);
         Assert.Equal(51000, loaded.Entry.CustomPort);
         Assert.Equal(99, loaded.Entry.CustomNumWant);
+        Assert.Equal(5_000_000_000, loaded.Entry.TotalUploaded);
+        Assert.Equal(123, loaded.Entry.TotalDownloaded);
+        Assert.True(loaded.Entry.WasRunning);
+    }
+
+    [Fact]
+    public void The_start_with_Windows_entry_runs_the_visible_executable_minimized()
+    {
+        Assert.Equal(@"""C:\Tools\RatioMaster\RatioMaster.exe"" --minimized", StartupRegistration.Command(@"C:\Tools\RatioMaster"));
+        Assert.True(StartupRegistration.StartedMinimized(["RatioMaster.exe", "--minimized"]));
+        Assert.False(StartupRegistration.StartedMinimized(["--minimized"]));
     }
 
     [Fact]

@@ -43,6 +43,30 @@
                         <TextBlock Text="Keep running in the notification area when the window is closed" VerticalAlignment="Center" TextWrapping="Wrap" />
                         <ToggleSwitch Grid.Column="1" AutomationProperties.Name="Keep running in the notification area when the window is closed" IsOn="{x:Bind ViewModel.CloseToTray, Mode=TwoWay}" OnContent="On" OffContent="Off" MinWidth="0" />
                     </Grid>
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Start RatioMaster when I sign in to Windows" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        <ToggleSwitch Grid.Column="1" AutomationProperties.Name="Start RatioMaster when I sign in to Windows" IsOn="{x:Bind ViewModel.StartWithWindows, Mode=TwoWay}" OnContent="On" OffContent="Off" MinWidth="0" />
+                    </Grid>
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Start again the torrents that were running when RatioMaster closed" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        <ToggleSwitch Grid.Column="1" AutomationProperties.Name="Start again the torrents that were running when RatioMaster closed" IsOn="{x:Bind ViewModel.ResumeTorrentsOnStart, Mode=TwoWay}" OnContent="On" OffContent="Off" MinWidth="0" />
+                    </Grid>
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Notify me when a torrent is refused or reaches its stop condition, and when an update is available" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        <ToggleSwitch Grid.Column="1" AutomationProperties.Name="Notify me when a torrent is refused or reaches its stop condition, and when an update is available" IsOn="{x:Bind ViewModel.ShowNotifications, Mode=TwoWay}" OnContent="On" OffContent="Off" MinWidth="0" />
+                    </Grid>
                 </StackPanel>
             </Border>
 

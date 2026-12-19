@@ -58,8 +58,13 @@ public partial class App : Application
         MainWindow = new MainWindow(GetService<ISettingsService>());
         _instance.ActivationRequested += () => MainWindow.DispatcherQueue.TryEnqueue(MainWindow.Restore);
         MainWindow.Activate();
+        if (StartupRegistration.StartedMinimized(Environment.GetCommandLineArgs()))
+        {
+            MainWindow.StartHidden();
+        }
 
         UpdateApplier.ConfirmStarted();
+        GetService<TorrentsViewModel>().ResumeRunning();
         _ = Task.Run(UpdateApplier.CleanUpAsync);
         _ = GetService<UpdateViewModel>().CheckOnStartupAsync();
 

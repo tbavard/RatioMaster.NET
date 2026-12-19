@@ -307,6 +307,9 @@
                             </Border>
                         </Grid>
 
+                        <TextBlock Text="{x:Bind ViewModel.Selected.AllTimeText, Mode=OneWay}" Style="{StaticResource StatLabelStyle}" Padding="4,0"
+                                   ToolTipService.ToolTip="What every run of this torrent sent and received, and the ratio over all of them" />
+
                         <Grid ColumnSpacing="8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />

@@ -16,6 +16,7 @@ public sealed partial class MainWindow : Window
     private readonly SessionEndWatcher _sessionEnd;
     private bool _closing;
     private bool _closed;
+    private bool _active;
     private bool _exiting;
 
     public MainWindow(ISettingsService settings)
@@ -44,6 +45,9 @@ public sealed partial class MainWindow : Window
         Closed += OnClosed;
 
         _sessionEnd = new SessionEndWatcher(WindowNative.GetWindowHandle(this), TorrentList.SaveNow);
+        Activated += (_, e) => _active = e.WindowActivationState != WindowActivationState.Deactivated;
+        TorrentList.TorrentEnded += OnTorrentEnded;
+        Updates.UpdateAvailable += release => Notify($"RatioMaster {release.Version} is available", "Open RatioMaster to install it.", warning: false);
 
         Navigation.SelectedItem = TorrentsItem;
         AppWindow.Closing += OnClosing;
@@ -98,7 +102,7 @@ public sealed partial class MainWindow : Window
 
     private void UpdateTray()
     {
-        var wanted = _settings.Current.MinimizeToTray || _settings.Current.CloseToTray;
+        var wanted = _settings.Current.MinimizeToTray || _settings.Current.CloseToTray || _settings.Current.ShowNotifications;
         if (wanted && _tray is null)
         {
             _tray = new TrayIcon(WindowNative.GetWindowHandle(this), _iconPath, "RatioMaster");
@@ -121,6 +125,43 @@ public sealed partial class MainWindow : Window
     }
 
     public UpdateViewModel Updates { get; }
+
+    /// <summary>Started with Windows: straight to the notification area when it is used, otherwise minimized.</summary>
+    public void StartHidden()
+    {
+        if (_tray is not null && (_settings.Current.MinimizeToTray || _settings.Current.CloseToTray))
+        {
+            AppWindow.Hide();
+        }
+        else
+        {
+            (AppWindow.Presenter as OverlappedPresenter)?.Minimize();
+        }
+    }
+
+    private void OnTorrentEnded(TorrentItemViewModel item, Core.Engine.SessionSnapshot snapshot)
+    {
+        if (snapshot.State == Core.Engine.SessionState.Faulted)
+        {
+            Notify("Torrent refused", $"{item.Name}: {snapshot.LastError}", warning: true);
+        }
+        else
+        {
+            var ratio = item.AllTimeText;
+            Notify("Torrent stopped", $"{item.Name} reached its stop condition. {ratio}", warning: false);
+        }
+    }
+
+    /// <summary>A Windows notification, only when the user is not looking at the window already.</summary>
+    private void Notify(string title, string text, bool warning)
+    {
+        if (!_settings.Current.ShowNotifications || (_active && AppWindow.IsVisible))
+        {
+            return;
+        }
+
+        _tray?.Notify(title, text, warning);
+    }
 
     /// <summary>Closes the application for good (sessions are stopped first) so the update can replace its files.</summary>
     public void CloseForUpdate()

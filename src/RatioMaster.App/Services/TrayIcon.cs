@@ -13,7 +13,12 @@ public sealed class TrayIcon : IDisposable
     private const uint NifMessage = 0x1;
     private const uint NifIcon = 0x2;
     private const uint NifTip = 0x4;
+    private const uint NifInfo = 0x10;
+    private const uint NiifInfo = 0x1;
+    private const uint NiifWarning = 0x2;
+    private const uint NinBalloonUserClick = 0x0405;
     private const uint NimAdd = 0;
+    private const uint NimModify = 1;
     private const uint NimDelete = 2;
     private const uint MfString = 0;
     private const uint TpmRightButton = 0x2;
@@ -56,6 +61,22 @@ public sealed class TrayIcon : IDisposable
 
         var data = CreateData();
         _visible = ShellNotifyIcon(NimAdd, ref data);
+    }
+
+    /// <summary>Shows a Windows notification from the icon; nothing happens while the icon is hidden. A click opens the window.</summary>
+    public bool Notify(string title, string text, bool warning)
+    {
+        if (!_visible || _disposed)
+        {
+            return false;
+        }
+
+        var data = CreateData();
+        data.uFlags = NifInfo;
+        data.szInfoTitle = title.Length > 63 ? title[..63] : title;
+        data.szInfo = text.Length > 255 ? text[..255] : text;
+        data.dwInfoFlags = warning ? NiifWarning : NiifInfo;
+        return ShellNotifyIcon(NimModify, ref data);
     }
 
     public void Hide()
@@ -108,6 +129,7 @@ public sealed class TrayIcon : IDisposable
             {
                 case WmLButtonUp:
                 case WmLButtonDoubleClick:
+                case NinBalloonUserClick:
                     OpenRequested?.Invoke();
                     break;
                 case WmRButtonUp:
