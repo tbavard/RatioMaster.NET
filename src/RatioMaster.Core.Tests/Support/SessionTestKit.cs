@@ -41,13 +41,12 @@ internal sealed class FakeTracker : ITrackerClient
     public static BDictionary Reply(params (string Key, BValue Value)[] entries) =>
         new(entries.ToDictionary(entry => entry.Key, entry => entry.Value));
 
+    /// <summary>
+    /// The request is recorded once the handler has run, so a test that waits for N requests also sees what the
+    /// handler decided for the last one.
+    /// </summary>
     public Task<BDictionary> RequestAsync(Uri url, ClientProfile profile, CancellationToken cancellationToken)
     {
-        lock (_gate)
-        {
-            _requests.Add(url);
-        }
-
         try
         {
             return Task.FromResult(Handler(url));
@@ -55,6 +54,13 @@ internal sealed class FakeTracker : ITrackerClient
         catch (TrackerException ex)
         {
             return Task.FromException<BDictionary>(ex);
+        }
+        finally
+        {
+            lock (_gate)
+            {
+                _requests.Add(url);
+            }
         }
     }
 }

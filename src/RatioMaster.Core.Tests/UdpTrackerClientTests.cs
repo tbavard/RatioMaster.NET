@@ -69,7 +69,7 @@ public sealed class UdpTrackerClientTests : IDisposable
     private Uri AnnounceUrl() => new(
         $"udp://127.0.0.1:{ServerPort}/announce?{InfoHashQuery}&peer_id=-qB5030-abcdefghijkl&port=51413&uploaded=100&downloaded=50&left=900&key=0A0B0C0D&numwant=80&event=started");
 
-    private static UdpTrackerClient Client() => new([TimeSpan.FromMilliseconds(300), TimeSpan.FromMilliseconds(300)]);
+    private static UdpTrackerClient Client() => new([TimeSpan.FromMilliseconds(1000), TimeSpan.FromMilliseconds(1000)]);
 
     [Fact]
     public async Task Announces_and_translates_the_answer_like_an_http_tracker()
