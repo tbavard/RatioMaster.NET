@@ -2,6 +2,10 @@
 
 The history of the versions up to 0.43 (Windows Forms) is kept in `HISTORY.TXT`.
 
+## 2.1.1
+
+- Fix: an update could not be installed when the RatioMaster folder was held open by another program (OneDrive, Explorer, an antivirus); the files are now moved one by one instead of renaming the folder
+
 ## 2.1.0
 
 - The emulated client is picked in two lists, the client then its version; choosing a client selects its latest version
