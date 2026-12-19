@@ -10,6 +10,7 @@ public sealed partial class UpdateViewModel(UpdateService service, ISettingsServ
     private static readonly TimeSpan StartupDelay = TimeSpan.FromSeconds(5);
 
     private ReleaseInfo? _release;
+    private CancellationTokenSource? _download;
 
     public string CurrentVersionText => "Version " + service.CurrentVersion;
 
@@ -40,6 +41,10 @@ public sealed partial class UpdateViewModel(UpdateService service, ISettingsServ
 
     [ObservableProperty]
     public partial bool IsChecking { get; set; }
+
+    /// <summary>True while the archive downloads: it can still be cancelled.</summary>
+    [ObservableProperty]
+    public partial bool CanCancel { get; set; }
 
     [ObservableProperty]
     public partial string StatusText { get; set; } = string.Empty;
@@ -103,6 +108,8 @@ public sealed partial class UpdateViewModel(UpdateService service, ISettingsServ
         Title = $"Downloading RatioMaster {release.Version}";
         Message = "RatioMaster restarts when the download is finished.";
         ProgressValue = 0;
+        using var download = _download = new CancellationTokenSource();
+        CanCancel = true;
 
         try
         {
@@ -111,12 +118,19 @@ public sealed partial class UpdateViewModel(UpdateService service, ISettingsServ
                 ProgressValue = value * 100;
                 Message = $"{value:P0} downloaded";
             });
-            var staged = await service.PrepareAsync(release, progress);
+            var staged = await service.PrepareAsync(release, progress, download.Token);
+            CanCancel = false;
 
             Title = "Installing the update";
             Message = "RatioMaster is closing and will start again in a moment.";
             service.LaunchInstaller(staged);
             App.MainWindow.CloseForUpdate();
+        }
+        catch (OperationCanceledException) when (download.IsCancellationRequested)
+        {
+            logger.LogInformation("The update download was cancelled");
+            IsBusy = false;
+            Offer(release);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
@@ -127,7 +141,15 @@ public sealed partial class UpdateViewModel(UpdateService service, ISettingsServ
             IsBusy = false;
             ShowActions = true;
         }
+        finally
+        {
+            CanCancel = false;
+            _download = null;
+        }
     }
+
+    [RelayCommand]
+    private void CancelDownload() => _download?.Cancel();
 
     [RelayCommand]
     private void Skip()

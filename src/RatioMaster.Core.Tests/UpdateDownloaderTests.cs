@@ -49,6 +49,90 @@ public sealed class UpdateDownloaderTests : IDisposable
     }
 
     [Fact]
+    public async Task Finds_the_package_of_the_launcher_layout()
+    {
+        var archive = ZipBuilder.Create(
+            ("RatioMaster/RatioMaster.exe", "launcher"),
+            ("RatioMaster/app/RatioMaster.exe", "exe"),
+            ("RatioMaster/app/RatioMaster.dll", "dll"));
+        var downloader = Create(_ => StubHandler.Bytes(archive));
+
+        var folder = await downloader.PrepareAsync(Release(archive), _work, null, CancellationToken.None);
+
+        Assert.Equal("RatioMaster", Path.GetFileName(folder));
+        Assert.True(File.Exists(Path.Combine(folder, "app", "RatioMaster.dll")));
+    }
+
+    [Fact]
+    public async Task A_download_that_stops_receiving_fails_instead_of_hanging()
+    {
+        var archive = ZipBuilder.ValidApplication();
+        var downloader = new UpdateDownloader(
+            new HttpClient(new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(new StallingStream(archive[..10])) })),
+            stallTimeout: TimeSpan.FromMilliseconds(200));
+
+        var error = await Assert.ThrowsAsync<UpdateException>(() => downloader.PrepareAsync(Release(archive), _work, null, CancellationToken.None));
+
+        Assert.Contains("stalled", error.Message);
+        Assert.Empty(Directory.GetFiles(_work, "*.zip"));
+    }
+
+    [Fact]
+    public async Task A_cancelled_download_is_reported_as_cancelled()
+    {
+        var archive = ZipBuilder.ValidApplication();
+        var downloader = Create(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(new StallingStream(archive[..10])) });
+        using var cancel = new CancellationTokenSource(TimeSpan.FromMilliseconds(100));
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => downloader.PrepareAsync(Release(archive), _work, null, cancel.Token));
+    }
+
+    /// <summary>Sends a few bytes, then nothing, like a connection that died without closing.</summary>
+    private sealed class StallingStream(byte[] start) : Stream
+    {
+        private int _position;
+
+        public override bool CanRead => true;
+
+        public override bool CanSeek => false;
+
+        public override bool CanWrite => false;
+
+        public override long Length => throw new NotSupportedException();
+
+        public override long Position { get => _position; set => throw new NotSupportedException(); }
+
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            if (_position < start.Length)
+            {
+                var count = Math.Min(buffer.Length, start.Length - _position);
+                start.AsMemory(_position, count).CopyTo(buffer);
+                _position += count;
+                return count;
+            }
+
+            await Task.Delay(Timeout.Infinite, cancellationToken);
+            return 0;
+        }
+
+        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) =>
+            ReadAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
+
+        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+        public override void Flush()
+        {
+        }
+
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
+
+    [Fact]
     public async Task Identifies_itself_in_the_download_request()
     {
         var archive = ZipBuilder.ValidApplication();
