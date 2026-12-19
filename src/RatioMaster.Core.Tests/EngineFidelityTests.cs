@@ -94,6 +94,56 @@ public class EngineFidelityTests
     }
 
     [Fact]
+    public async Task Every_tracker_that_accepted_the_started_gets_the_stopped()
+    {
+        var down = false;
+        _tracker.Handler = url => down && url.Host == "t.example" ? throw new TrackerException("down") : FakeTracker.Reply();
+        var session = Create(Settings(), extraTrackers: "http://u.example/announce");
+        await StartAndWaitRunningAsync(session);
+
+        down = true;
+        await AdvanceAsync(session, _time, 120);
+        await WaitUntilAsync(() => _tracker.Announces.Count == 2);
+        await AdvanceAsync(session, _time, 60);
+        await WaitUntilAsync(() => _tracker.Announces.Count == 3);
+        down = false;
+        await session.StopAsync();
+
+        var stopped = _tracker.Announces.Where(url => FakeTracker.EventOf(url) == "stopped").Select(url => url.Host);
+        Assert.Equal(["t.example", "u.example"], stopped);
+        Assert.Equal(SessionState.Stopped, session.Snapshot.State);
+        await session.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task No_stopped_goes_to_a_tracker_that_never_accepted_the_started()
+    {
+        _tracker.Handler = _ => throw new TrackerException("down");
+        var session = Create(Settings());
+        await StartAndWaitRunningAsync(session);
+        await WaitUntilAsync(() => _tracker.Announces.Count == 1);
+
+        await session.StopAsync();
+
+        Assert.Equal(["started"], _tracker.Events);
+        Assert.Equal(SessionState.Stopped, session.Snapshot.State);
+        await session.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task A_stopped_announce_that_throws_does_not_break_the_stop()
+    {
+        _tracker.Handler = url => FakeTracker.EventOf(url) == "stopped" ? throw new InvalidOperationException("boom") : FakeTracker.Reply();
+        var session = Create(Settings());
+        await StartAndWaitRunningAsync(session);
+
+        await session.StopAsync();
+
+        Assert.Equal(SessionState.Stopped, session.Snapshot.State);
+        await session.DisposeAsync();
+    }
+
+    [Fact]
     public async Task Counters_start_with_the_first_tracker_answer()
     {
         var down = true;
