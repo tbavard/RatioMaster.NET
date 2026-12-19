@@ -2,7 +2,7 @@
 
 The history of the versions up to 0.43 (Windows Forms) is kept in `HISTORY.TXT`.
 
-## Unreleased
+## 2.1.0
 
 - The emulated client is picked in two lists, the client then its version; choosing a client selects its latest version
 - The default client is now qBittorrent 5.2.4
