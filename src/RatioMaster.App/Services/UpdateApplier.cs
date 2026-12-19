@@ -123,9 +123,17 @@ public static class UpdateApplier
             return false;
         }
 
-        if (!Retry(() => Directory.Move(target, backup), attempts, retryDelay ?? TimeSpan.FromMilliseconds(500), log))
+        // Files are moved one by one: the folder itself is often held open (OneDrive, Explorer, antivirus),
+        // which makes renaming it fail while the files inside can still be moved.
+        var moved = new List<(string Installed, string Saved)>();
+        if (!MoveFiles(target, backup, moved, attempts, retryDelay ?? TimeSpan.FromMilliseconds(500), log))
         {
-            log("The installed folder could not be moved. The update was not applied.");
+            log("The installed files could not be moved. The update was not applied.");
+            if (MoveBack(target, moved, log))
+            {
+                TryDelete(backup);
+            }
+
             start(targetExecutable);
             return false;
         }
@@ -141,21 +149,14 @@ public static class UpdateApplier
         catch (Exception ex) when (IsFileSystemError(ex))
         {
             log($"The update failed: {ex.Message}. Restoring the previous version.");
-            try
+            DeleteFiles(target, log);
+            if (!MoveBack(target, moved, log))
             {
-                if (Directory.Exists(target))
-                {
-                    Directory.Delete(target, recursive: true);
-                }
-
-                Directory.Move(backup, target);
-            }
-            catch (Exception restore) when (IsFileSystemError(restore))
-            {
-                log($"The previous version could not be restored: {restore.Message}. It remains in {backup}.");
+                log($"The previous version could not be fully restored. It remains in {backup}.");
                 return false;
             }
 
+            TryDelete(backup);
             start(targetExecutable);
             return false;
         }
@@ -235,6 +236,99 @@ public static class UpdateApplier
         }
 
         return false;
+    }
+
+    private static bool MoveFiles(
+        string target,
+        string backup,
+        List<(string Installed, string Saved)> moved,
+        int attempts,
+        TimeSpan delay,
+        Action<string> log)
+    {
+        try
+        {
+            Directory.CreateDirectory(backup);
+            foreach (var file in Directory.GetFiles(target, "*", SearchOption.AllDirectories))
+            {
+                var saved = Path.Combine(backup, Path.GetRelativePath(target, file));
+                Directory.CreateDirectory(Path.GetDirectoryName(saved)!);
+                if (!Retry(() => File.Move(file, saved), attempts, delay, log))
+                {
+                    return false;
+                }
+
+                moved.Add((file, saved));
+            }
+        }
+        catch (Exception ex) when (IsFileSystemError(ex))
+        {
+            log($"Giving up: {ex.Message}");
+            return false;
+        }
+
+        RemoveEmptyDirectories(target);
+        return true;
+    }
+
+    private static void DeleteFiles(string target, Action<string> log)
+    {
+        try
+        {
+            foreach (var file in Directory.GetFiles(target, "*", SearchOption.AllDirectories))
+            {
+                try
+                {
+                    File.Delete(file);
+                }
+                catch (Exception ex) when (IsFileSystemError(ex))
+                {
+                    log($"Could not remove {file}: {ex.Message}");
+                }
+            }
+        }
+        catch (Exception ex) when (IsFileSystemError(ex))
+        {
+            log($"Could not list {target}: {ex.Message}");
+        }
+    }
+
+    private static bool MoveBack(string target, List<(string Installed, string Saved)> moved, Action<string> log)
+    {
+        var restored = true;
+        foreach (var (installed, saved) in moved)
+        {
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(installed)!);
+                File.Move(saved, installed, overwrite: true);
+            }
+            catch (Exception ex) when (IsFileSystemError(ex))
+            {
+                log($"Could not restore {installed}: {ex.Message}");
+                restored = false;
+            }
+        }
+
+        RemoveEmptyDirectories(target);
+        return restored;
+    }
+
+    private static void RemoveEmptyDirectories(string root)
+    {
+        try
+        {
+            foreach (var directory in Directory.GetDirectories(root, "*", SearchOption.AllDirectories).OrderByDescending(d => d.Length))
+            {
+                if (!Directory.EnumerateFileSystemEntries(directory).Any())
+                {
+                    Directory.Delete(directory);
+                }
+            }
+        }
+        catch (Exception ex) when (IsFileSystemError(ex))
+        {
+        }
     }
 
     private static void CopyDirectory(string source, string destination)

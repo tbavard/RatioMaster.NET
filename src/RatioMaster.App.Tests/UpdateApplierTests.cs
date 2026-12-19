@@ -57,6 +57,22 @@ public sealed class UpdateApplierTests : IDisposable
     }
 
     [Fact]
+    public void Updates_a_folder_that_another_program_keeps_open()
+    {
+        var target = InstalledApp();
+
+        using (FolderHandle.Open(target))
+        {
+            Assert.True(Apply(NewApp(), target, () => true, [], []));
+        }
+
+        Assert.Equal("new exe", File.ReadAllText(Path.Combine(target, "RatioMaster.exe")));
+        Assert.True(File.Exists(Path.Combine(target, "Assets", "Added.png")));
+        Assert.False(File.Exists(Path.Combine(target, "stale-library.dll")));
+        Assert.Equal("old dll", File.ReadAllText(Path.Combine(target + UpdateApplier.BackupSuffix, "RatioMaster.dll")));
+    }
+
+    [Fact]
     public void A_previous_backup_is_replaced()
     {
         var target = InstalledApp();
@@ -159,6 +175,26 @@ public sealed class UpdateApplierTests : IDisposable
     {
         Assert.False(UpdateApplier.TryParse(["--apply-update"], out _));
     }
+}
+
+/// <summary>Holds a folder open the way OneDrive or Explorer do: it cannot be renamed, its files can still move.</summary>
+internal static class FolderHandle
+{
+    private const uint FileListDirectory = 0x1;
+    private const uint ShareReadWrite = 0x1 | 0x2;
+    private const uint OpenExisting = 3;
+    private const uint BackupSemantics = 0x02000000;
+
+    public static Microsoft.Win32.SafeHandles.SafeFileHandle Open(string path)
+    {
+        var handle = CreateFile(path, FileListDirectory, ShareReadWrite, IntPtr.Zero, OpenExisting, BackupSemantics, IntPtr.Zero);
+        Assert.False(handle.IsInvalid);
+        return handle;
+    }
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", EntryPoint = "CreateFileW", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
+    private static extern Microsoft.Win32.SafeHandles.SafeFileHandle CreateFile(
+        string name, uint access, uint share, IntPtr security, uint disposition, uint flags, IntPtr template);
 }
 
 public sealed class UpdateEnvironmentTests : IDisposable
