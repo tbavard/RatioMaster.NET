@@ -4,24 +4,30 @@ on:
   push:
     tags: [ 'v*' ]
 
+# Nothing may write by default; only the last job, which runs no build code, can create the release.
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  release:
+  build:
     runs-on: windows-latest
+    timeout-minutes: 30
 
     steps:
-    - uses: actions/checkout@v5
+    - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      with:
+        persist-credentials: false
 
     - name: Setup .NET
-      uses: actions/setup-dotnet@v5
+      uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
       with:
-        dotnet-version: '10.0.x'
+        global-json-file: global.json
+        cache: true
+        cache-dependency-path: src/**/packages.lock.json
 
     - name: Check that the tag matches the project version
       shell: pwsh
@@ -38,7 +44,7 @@ jobs:
         "VERSION=$($env:TAG.TrimStart('v'))" >> $env:GITHUB_ENV
 
     - name: Restore
-      run: dotnet restore src/RatioMaster.slnx
+      run: dotnet restore src/RatioMaster.slnx --locked-mode
 
     - name: Build
       run: dotnet build src/RatioMaster.slnx --no-restore --configuration Release -p:Version=${{ env.VERSION }}
@@ -78,16 +84,15 @@ jobs:
           throw "The published application reports version $built instead of $env:VERSION."
         }
 
-    - name: Create the archive and the release notes
+    - name: Create the archive, its checksum and the release notes
       shell: pwsh
-      env:
-        TAG: ${{ github.ref_name }}
       run: |
-        $version = $env:TAG.TrimStart('v')
-        Compress-Archive -Path artifacts/RatioMaster -DestinationPath "RatioMaster-$version-win-x64.zip"
+        New-Item -ItemType Directory -Force release | Out-Null
+        $archive = "release/RatioMaster-$env:VERSION-win-x64.zip"
+        Compress-Archive -Path artifacts/RatioMaster -DestinationPath $archive
 
         Add-Type -AssemblyName System.IO.Compression.FileSystem
-        $zip = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path "RatioMaster-$version-win-x64.zip"))
+        $zip = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path $archive))
         try {
           $entries = $zip.Entries | ForEach-Object { $_.FullName.Replace('\', '/') }
         } finally {
@@ -97,26 +102,56 @@ jobs:
           if ($entries -notcontains $entry) { throw "Missing from the archive: $entry" }
         }
 
+        $hash = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+        Set-Content -Path release/SHA256SUMS.txt -Value "$hash  $(Split-Path $archive -Leaf)"
+
         $notes = @()
         $inSection = $false
         foreach ($line in Get-Content CHANGELOG.md) {
           if ($line -match '^## ') {
-            $inSection = $line.Trim() -eq "## $($version.Split('-')[0])"
+            $inSection = $line.Trim() -eq "## $($env:VERSION.Split('-')[0])"
             continue
           }
           if ($inSection) { $notes += $line }
         }
         $text = ($notes -join "`n").Trim()
-        if (-not $text) { $text = 'See CHANGELOG.md for the changes in this version.' }
-        Set-Content -Path release-notes.md -Value $text
+        if (-not $text) { throw "CHANGELOG.md has no '## $($env:VERSION.Split('-')[0])' section." }
+        Set-Content -Path release/notes.md -Value $text
+
+    - name: Keep the release files for the next job
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      with:
+        name: release
+        path: release
+        retention-days: 1
+        if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+
+    steps:
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+      with:
+        name: release
+        path: release
 
     - name: Create the GitHub release
-      shell: pwsh
       env:
         TAG: ${{ github.ref_name }}
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        REPO: ${{ github.repository }}
       run: |
-        $version = $env:TAG.TrimStart('v')
-        $arguments = @($env:TAG, "RatioMaster-$version-win-x64.zip", '--title', "RatioMaster $version", '--notes-file', 'release-notes.md', '--verify-tag')
-        if ($env:TAG.Contains('-')) { $arguments += '--prerelease' }
-        gh release create @arguments
+        version="${TAG#v}"
+        prerelease=()
+        if [[ "$TAG" == *-* ]]; then prerelease=(--prerelease); fi
+        gh release create "$TAG" \
+          "release/RatioMaster-$version-win-x64.zip" release/SHA256SUMS.txt \
+          --repo "$REPO" \
+          --title "RatioMaster $version" \
+          --notes-file release/notes.md \
+          --verify-tag \
+          "${prerelease[@]}"
