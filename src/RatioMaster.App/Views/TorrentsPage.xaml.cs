@@ -17,6 +17,8 @@ public sealed partial class TorrentsPage : Page
 
     public Visibility EmptyVisibility(bool hasTorrents) => hasTorrents ? Visibility.Collapsed : Visibility.Visible;
 
+    public Visibility NoMatchVisibility(bool hasTorrents, bool hasVisible) => hasTorrents && !hasVisible ? Visibility.Visible : Visibility.Collapsed;
+
     private void OnListRightTapped(object sender, RightTappedRoutedEventArgs e)
     {
         if ((e.OriginalSource as FrameworkElement)?.DataContext is TorrentItemViewModel item)

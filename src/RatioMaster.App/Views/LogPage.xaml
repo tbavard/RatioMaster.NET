@@ -88,7 +88,7 @@
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="62" />
                                     <ColumnDefinition Width="44" />
-                                    <ColumnDefinition Width="190" />
+                                    <ColumnDefinition Width="230" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <Border Grid.ColumnSpan="4" Margin="-12,-3" Background="{ThemeResource SystemFillColorCautionBackgroundBrush}" Visibility="{x:Bind IsWarning}" />
@@ -97,10 +97,10 @@
                                 <TextBlock Grid.Column="1" Text="{x:Bind LevelText}" Style="{StaticResource LogDimTextStyle}" />
                                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" ToolTipService.ToolTip="{x:Bind SourceLabel}">
                                     <Ellipse Width="8" Height="8" VerticalAlignment="Center" Fill="{x:Bind local:LogPage.SourceBrush(ColorIndex)}" Visibility="{x:Bind IsTorrent}" />
-                                    <TextBlock Text="{x:Bind SourceLabel}" Style="{StaticResource LogTextStyle}" MaxWidth="170" TextTrimming="CharacterEllipsis" Visibility="{x:Bind IsTorrent}" />
+                                    <TextBlock Text="{x:Bind SourceLabel}" Style="{StaticResource LogTextStyle}" MaxWidth="210" TextTrimming="CharacterEllipsis" Visibility="{x:Bind IsTorrent}" />
                                     <TextBlock Text="{x:Bind SourceLabel}" Style="{StaticResource LogDimTextStyle}" Visibility="{x:Bind IsApplication}" />
                                 </StackPanel>
-                                <TextBlock Grid.Column="3" Text="{x:Bind Message}" Style="{StaticResource LogTextStyle}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                                <TextBlock Grid.Column="3" Text="{x:Bind Message}" Style="{StaticResource LogTextStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind Message}" />
                             </Grid>
                         </DataTemplate>
                     </ListView.ItemTemplate>

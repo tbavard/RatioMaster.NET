@@ -29,15 +29,12 @@
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
                         <Setter Target="DetailsColumn.Width" Value="0" />
-                        <Setter Target="ListRow.Height" Value="*" />
-                        <Setter Target="DetailsRow.Height" Value="1.4*" />
+                        <Setter Target="SearchBox.Width" Value="180" />
+                        <Setter Target="ListRow.Height" Value="1.3*" />
+                        <Setter Target="DetailsRow.Height" Value="*" />
                         <Setter Target="DetailsPanel.(Grid.Column)" Value="0" />
                         <Setter Target="DetailsPanel.(Grid.Row)" Value="3" />
                         <Setter Target="DetailsPanel.(Grid.ColumnSpan)" Value="2" />
-                        <Setter Target="AddLabel.Visibility" Value="Collapsed" />
-                        <Setter Target="StartLabel.Visibility" Value="Collapsed" />
-                        <Setter Target="StopLabel.Visibility" Value="Collapsed" />
-                        <Setter Target="RemoveLabel.Visibility" Value="Collapsed" />
                     </VisualState.Setters>
                 </VisualState>
             </VisualStateGroup>
@@ -47,50 +44,54 @@
             <RowDefinition Height="Auto" />
             <RowDefinition x:Name="ListRow" Height="*" />
             <RowDefinition x:Name="DetailsRow" Height="0" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
-            <ColumnDefinition x:Name="DetailsColumn" Width="420" />
+            <ColumnDefinition x:Name="DetailsColumn" Width="390" />
         </Grid.ColumnDefinitions>
 
         <TextBlock Text="Torrents" Style="{StaticResource PageTitleStyle}" Margin="0" Grid.ColumnSpan="2" />
+
+        <AutoSuggestBox
+            x:Name="SearchBox"
+            Grid.Row="1"
+            Grid.ColumnSpan="2"
+            Width="260"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Center"
+            PlaceholderText="Search torrents"
+            QueryIcon="Find"
+            AutomationProperties.Name="Search torrents"
+            Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
         <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8">
             <Button AutomationProperties.Name="Add torrents" Command="{x:Bind ViewModel.AddTorrentsCommand}" Style="{StaticResource AccentButtonStyle}" ToolTipService.ToolTip="Add torrents (Ctrl+O)">
                 <Button.KeyboardAccelerators>
                     <KeyboardAccelerator Key="O" Modifiers="Control" />
                 </Button.KeyboardAccelerators>
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <SymbolIcon Symbol="Add" />
-                    <TextBlock x:Name="AddLabel" Text="Add torrents" />
-                </StackPanel>
+                <SymbolIcon Symbol="Add" />
             </Button>
-            <SplitButton AutomationProperties.Name="Start" Command="{x:Bind ViewModel.StartSelectedCommand}">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <SymbolIcon Symbol="Play" />
-                    <TextBlock x:Name="StartLabel" Text="Start" />
-                </StackPanel>
+            <SplitButton AutomationProperties.Name="Start" ToolTipService.ToolTip="Start" Command="{x:Bind ViewModel.StartSelectedCommand}">
+                <SymbolIcon Symbol="Play" />
                 <SplitButton.Flyout>
                     <MenuFlyout Placement="BottomEdgeAlignedLeft">
                         <MenuFlyoutItem Text="Start all" Icon="Play" Command="{x:Bind ViewModel.StartAllTorrentsCommand}" />
                     </MenuFlyout>
                 </SplitButton.Flyout>
             </SplitButton>
-            <SplitButton AutomationProperties.Name="Stop" Command="{x:Bind ViewModel.StopSelectedCommand}">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <SymbolIcon Symbol="Stop" />
-                    <TextBlock x:Name="StopLabel" Text="Stop" />
-                </StackPanel>
+            <SplitButton AutomationProperties.Name="Stop" ToolTipService.ToolTip="Stop" Command="{x:Bind ViewModel.StopSelectedCommand}">
+                <SymbolIcon Symbol="Stop" />
                 <SplitButton.Flyout>
                     <MenuFlyout Placement="BottomEdgeAlignedLeft">
                         <MenuFlyoutItem Text="Stop all" Icon="Stop" Command="{x:Bind ViewModel.StopAllTorrentsCommand}" />
                     </MenuFlyout>
                 </SplitButton.Flyout>
             </SplitButton>
-            <SplitButton AutomationProperties.Name="Announce now" Command="{x:Bind ViewModel.AnnounceSelectedCommand}">
-                <StackPanel Orientation="Horizontal" Spacing="8">
+            <SplitButton AutomationProperties.Name="Announce now" ToolTipService.ToolTip="{x:Bind ViewModel.AnnounceLabel, Mode=OneWay}" Command="{x:Bind ViewModel.AnnounceSelectedCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
                     <SymbolIcon Symbol="Refresh" />
-                    <TextBlock Text="{x:Bind ViewModel.AnnounceLabel, Mode=OneWay}" MinWidth="104" />
+                    <TextBlock Text="{x:Bind ViewModel.AnnounceCountdown, Mode=OneWay}" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
                 </StackPanel>
                 <SplitButton.Flyout>
                     <MenuFlyout Placement="BottomEdgeAlignedLeft">
@@ -98,11 +99,8 @@
                     </MenuFlyout>
                 </SplitButton.Flyout>
             </SplitButton>
-            <SplitButton AutomationProperties.Name="Remove" Command="{x:Bind ViewModel.RemoveSelectedCommand}">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <SymbolIcon Symbol="Delete" />
-                    <TextBlock x:Name="RemoveLabel" Text="Remove" />
-                </StackPanel>
+            <SplitButton AutomationProperties.Name="Remove" ToolTipService.ToolTip="Remove" Command="{x:Bind ViewModel.RemoveSelectedCommand}">
+                <SymbolIcon Symbol="Delete" />
                 <SplitButton.Flyout>
                     <MenuFlyout Placement="BottomEdgeAlignedLeft">
                         <MenuFlyoutItem Text="Remove all" Icon="Delete" Command="{x:Bind ViewModel.RemoveAllTorrentsCommand}" />
@@ -114,7 +112,7 @@
         <ListView
             Grid.Row="2"
             AutomationProperties.Name="Torrents"
-            ItemsSource="{x:Bind ViewModel.Torrents}"
+            ItemsSource="{x:Bind ViewModel.VisibleTorrents}"
             SelectedItem="{x:Bind ViewModel.Selected, Mode=TwoWay}"
             RightTapped="OnListRightTapped"
             Visibility="{x:Bind ViewModel.HasTorrents, Mode=OneWay}">
@@ -129,24 +127,47 @@
             </ListView.ContextFlyout>
             <ListView.ItemTemplate>
                 <DataTemplate x:DataType="vm:TorrentItemViewModel">
-                    <Grid Padding="4,10" ColumnSpacing="16" RowSpacing="6" AutomationProperties.Name="{x:Bind Name}">
+                    <Grid Height="56" Padding="2,0,2,4" ColumnSpacing="10" AutomationProperties.Name="{x:Bind Name}">
                         <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="86" />
+                            <ColumnDefinition Width="80" />
                         </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
                             <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="6" />
                         </Grid.RowDefinitions>
-                        <StackPanel Spacing="2">
-                            <TextBlock Text="{x:Bind Name}" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Text="{x:Bind Details}" Style="{StaticResource CaptionTextStyle}" TextTrimming="CharacterEllipsis" />
-                        </StackPanel>
-                        <StackPanel Grid.Column="1" HorizontalAlignment="Right" Spacing="2">
-                            <TextBlock Text="{x:Bind StateText, Mode=OneWay}" HorizontalAlignment="Right" />
-                            <TextBlock Text="{x:Bind SpeedText, Mode=OneWay}" HorizontalAlignment="Right" Style="{StaticResource CaptionTextStyle}" />
-                        </StackPanel>
-                        <ProgressBar Grid.Row="1" Grid.ColumnSpan="2" Minimum="0" Maximum="100" Value="{x:Bind ProgressPercent, Mode=OneWay}" />
+                        <Ellipse
+                            Width="9"
+                            Height="9"
+                            VerticalAlignment="Bottom"
+                            Margin="0,0,0,5"
+                            Fill="{x:Bind StatusBrush, Mode=OneWay}"
+                            ToolTipService.ToolTip="{x:Bind StatusTooltip, Mode=OneWay}" />
+                        <TextBlock Grid.Column="1" Grid.ColumnSpan="2" Text="{x:Bind Name}" VerticalAlignment="Bottom" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind Name}" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="4" Text="{x:Bind SubLine, Mode=OneWay}" Style="{StaticResource CaptionTextStyle}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="3" Text="{x:Bind UploadRateText, Mode=OneWay}" VerticalAlignment="Bottom" HorizontalAlignment="Right" />
+                        <TextBlock Grid.Column="4" Text="{x:Bind DownloadRateText, Mode=OneWay}" VerticalAlignment="Bottom" HorizontalAlignment="Right" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock
+                            Grid.Column="3"
+                            Grid.ColumnSpan="2"
+                            Text="{x:Bind StatusLabel, Mode=OneWay}"
+                            VerticalAlignment="Bottom"
+                            HorizontalAlignment="Right"
+                            Foreground="{x:Bind StatusBrush, Mode=OneWay}"
+                            ToolTipService.ToolTip="{x:Bind StatusTooltip, Mode=OneWay}" />
+                        <ProgressBar
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            Grid.ColumnSpan="4"
+                            VerticalAlignment="Bottom"
+                            Minimum="0"
+                            Maximum="100"
+                            Value="{x:Bind ProgressPercent, Mode=OneWay}"
+                            Visibility="{x:Bind IsIncomplete, Mode=OneWay}" />
                     </Grid>
                 </DataTemplate>
             </ListView.ItemTemplate>
@@ -164,6 +185,26 @@
             <TextBlock Text="Add a .torrent file, or drop it onto this window." Style="{StaticResource CaptionTextStyle}" HorizontalAlignment="Center" />
         </StackPanel>
 
+        <TextBlock
+            Grid.Row="2"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Style="{StaticResource CaptionTextStyle}"
+            Text="{x:Bind ViewModel.EmptyViewText, Mode=OneWay}"
+            Visibility="{x:Bind NoMatchVisibility(ViewModel.HasTorrents, ViewModel.HasVisibleTorrents), Mode=OneWay}" />
+
+        <StackPanel
+            Grid.Row="4"
+            Margin="4,-6,0,-14"
+            Orientation="Horizontal"
+            Spacing="20"
+            Visibility="{x:Bind ViewModel.HasTorrents, Mode=OneWay}"
+            AutomationProperties.Name="Totals">
+            <TextBlock Text="{x:Bind ViewModel.TotalUploadText, Mode=OneWay}" Style="{StaticResource CaptionTextStyle}" />
+            <TextBlock Text="{x:Bind ViewModel.TotalDownloadText, Mode=OneWay}" Style="{StaticResource CaptionTextStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <TextBlock Text="{x:Bind ViewModel.TotalUploadedText, Mode=OneWay}" Style="{StaticResource CaptionTextStyle}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+        </StackPanel>
+
         <Border x:Name="DetailsPanel" Grid.Row="2" Grid.Column="1" Style="{StaticResource SettingsCardStyle}" Padding="0" Margin="0"
                 Visibility="{x:Bind ViewModel.HasTorrents, Mode=OneWay}">
             <Grid>
@@ -178,8 +219,7 @@
                     <StackPanel Padding="14" Spacing="10">
                         <StackPanel Spacing="1">
                             <TextBlock Text="{x:Bind ViewModel.Selected.Name, Mode=OneWay}" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Text="{x:Bind ViewModel.Selected.Tracker, Mode=OneWay}" Style="{StaticResource CaptionTextStyle}" TextTrimming="CharacterEllipsis" IsTextSelectionEnabled="True" ToolTipService.ToolTip="{x:Bind ViewModel.Selected.Tracker, Mode=OneWay}" />
-                            <TextBlock Text="{x:Bind ViewModel.Selected.InfoHash, Mode=OneWay}" Style="{StaticResource CaptionTextStyle}" FontFamily="Consolas" TextTrimming="CharacterEllipsis" IsTextSelectionEnabled="True" ToolTipService.ToolTip="{x:Bind ViewModel.Selected.InfoHash, Mode=OneWay}" />
+                            <TextBlock Text="{x:Bind ViewModel.Selected.Details, Mode=OneWay}" Style="{StaticResource CaptionTextStyle}" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind ViewModel.Selected.DetailsTooltip, Mode=OneWay}" />
                         </StackPanel>
 
                         <InfoBar
@@ -293,7 +333,7 @@
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <NumberBox Header="Port (0 = random)" Minimum="0" Maximum="65535" Value="{x:Bind ViewModel.Selected.CustomPort, Mode=TwoWay}" />
+                                    <NumberBox Header="Port (0 = client's port)" Minimum="0" Maximum="65535" Value="{x:Bind ViewModel.Selected.CustomPort, Mode=TwoWay}" />
                                     <NumberBox Grid.Column="1" Header="Peers wanted (0 = default)" Minimum="0" Maximum="1000" Value="{x:Bind ViewModel.Selected.CustomNumWant, Mode=TwoWay}" />
                                 </Grid>
                                 <StackPanel Orientation="Horizontal" Spacing="8">

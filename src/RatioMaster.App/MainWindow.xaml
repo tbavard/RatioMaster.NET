@@ -52,7 +52,53 @@
             IsSettingsVisible="True"
             SelectionChanged="OnSelectionChanged">
             <NavigationView.MenuItems>
-                <NavigationViewItem x:Name="TorrentsItem" Content="Torrents" Tag="torrents" Icon="Download" />
+                <NavigationViewItemHeader Content="Torrents" />
+                <NavigationViewItem x:Name="TorrentsItem" AutomationProperties.Name="All" ToolTipService.ToolTip="All" Tag="torrents" Icon="Download" HorizontalContentAlignment="Stretch">
+                    <Grid>
+                        <TextBlock Text="All" />
+                        <TextBlock HorizontalAlignment="Right" Margin="0,0,12,0" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind TorrentList.Torrents.Count, Mode=OneWay}" />
+                    </Grid>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="ActiveItem" AutomationProperties.Name="Active" ToolTipService.ToolTip="Active" Tag="active" HorizontalContentAlignment="Stretch">
+                    <NavigationViewItem.Icon>
+                        <PathIcon Foreground="#6CCB5F">
+                            <PathIcon.Data>
+                                <EllipseGeometry Center="8,8" RadiusX="4" RadiusY="4" />
+                            </PathIcon.Data>
+                        </PathIcon>
+                    </NavigationViewItem.Icon>
+                    <Grid>
+                        <TextBlock Text="Active" />
+                        <TextBlock HorizontalAlignment="Right" Margin="0,0,12,0" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind TorrentList.ActiveCount, Mode=OneWay}" />
+                    </Grid>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="ErrorsItem" AutomationProperties.Name="Errors" ToolTipService.ToolTip="Errors" Tag="errors" HorizontalContentAlignment="Stretch">
+                    <NavigationViewItem.Icon>
+                        <PathIcon Foreground="#FF6B6B">
+                            <PathIcon.Data>
+                                <EllipseGeometry Center="8,8" RadiusX="4" RadiusY="4" />
+                            </PathIcon.Data>
+                        </PathIcon>
+                    </NavigationViewItem.Icon>
+                    <Grid>
+                        <TextBlock Text="Errors" />
+                        <TextBlock HorizontalAlignment="Right" Margin="0,0,12,0" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind TorrentList.ErrorCount, Mode=OneWay}" />
+                    </Grid>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="StoppedItem" AutomationProperties.Name="Stopped" ToolTipService.ToolTip="Stopped" Tag="stopped" HorizontalContentAlignment="Stretch">
+                    <NavigationViewItem.Icon>
+                        <PathIcon Foreground="#8A8A8A">
+                            <PathIcon.Data>
+                                <EllipseGeometry Center="8,8" RadiusX="4" RadiusY="4" />
+                            </PathIcon.Data>
+                        </PathIcon>
+                    </NavigationViewItem.Icon>
+                    <Grid>
+                        <TextBlock Text="Stopped" />
+                        <TextBlock HorizontalAlignment="Right" Margin="0,0,12,0" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind TorrentList.StoppedCount, Mode=OneWay}" />
+                    </Grid>
+                </NavigationViewItem>
+                <NavigationViewItemSeparator />
                 <NavigationViewItem Content="Log" Tag="log" Icon="List" />
             </NavigationView.MenuItems>
             <NavigationView.FooterMenuItems>

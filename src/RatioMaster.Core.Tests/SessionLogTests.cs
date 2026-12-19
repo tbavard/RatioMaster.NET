@@ -83,7 +83,7 @@ public class SessionLogTests
         await WaitUntilAsync(() => Messages.Any(message => message.StartsWith("Announce (regular)", StringComparison.Ordinal)));
 
         var line = Messages.First(message => message.StartsWith("Announce (regular)", StringComparison.Ordinal));
-        Assert.Contains("uploaded 960.00 KB", line);
+        Assert.Contains("uploaded 960 KiB", line);
         Assert.DoesNotContain("None", line);
     }
 

@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml.Media;
 using RatioMaster.Core.Clients;
 using RatioMaster.Core.Engine;
 using RatioMaster.Core.Torrents;
@@ -7,8 +8,22 @@ using RatioMaster.Services;
 
 namespace RatioMaster.ViewModels;
 
+/// <summary>What the colored dot of a torrent says.</summary>
+public enum TorrentStatus
+{
+    Active,
+    Retrying,
+    Refused,
+    Stopped,
+}
+
 public sealed partial class TorrentItemViewModel : ObservableObject
 {
+    private static readonly SolidColorBrush ActiveBrush = new(Windows.UI.Color.FromArgb(255, 0x6C, 0xCB, 0x5F));
+    private static readonly SolidColorBrush RetryingBrush = new(Windows.UI.Color.FromArgb(255, 0xF7, 0xA9, 0x3B));
+    private static readonly SolidColorBrush RefusedBrush = new(Windows.UI.Color.FromArgb(255, 0xFF, 0x6B, 0x6B));
+    private static readonly SolidColorBrush StoppedBrush = new(Windows.UI.Color.FromArgb(255, 0x8A, 0x8A, 0x8A));
+
     public static readonly string[] StopOptions =
     [
         "Never",
@@ -96,7 +111,65 @@ public sealed partial class TorrentItemViewModel : ObservableObject
 
     public string Name => Torrent.Name;
 
-    public string Details => $"{ByteSize.Format(Torrent.TotalLength)}  ·  {Torrent.Files.Count} file(s)  ·  {Torrent.Announce.Host}";
+    public string Details => $"{SizeText}  ·  {(Torrent.Files.Count == 1 ? "1 file" : $"{Torrent.Files.Count} files")}  ·  {Torrent.Announce.Host}";
+
+    public string DetailsTooltip => $"{Tracker}\n{InfoHash}";
+
+    public string SizeText => ByteSize.Format(Torrent.TotalLength);
+
+    /// <summary>Second line of a row: size, tracker and the client the tracker sees.</summary>
+    public string SubLine => $"{SizeText}  ·  {Torrent.Announce.Host}  ·  {_catalog.GetOrDefault(ClientName ?? string.Empty).Name}";
+
+    /// <summary>The time left before "Announce now" is allowed, or nothing.</summary>
+    public string AnnounceCountdown => Snapshot is { State: SessionState.Running } running && running.UntilManualAnnounce > TimeSpan.Zero
+        ? DurationFormat.Format(running.UntilManualAnnounce)
+        : string.Empty;
+
+    public TorrentStatus Status => Snapshot switch
+    {
+        null or { State: SessionState.Idle or SessionState.Stopped } => TorrentStatus.Stopped,
+        { State: SessionState.Faulted } => TorrentStatus.Refused,
+        { LastError.Length: > 0 } => TorrentStatus.Retrying,
+        _ => TorrentStatus.Active,
+    };
+
+    public SolidColorBrush StatusBrush => Status switch
+    {
+        TorrentStatus.Active => ActiveBrush,
+        TorrentStatus.Retrying => RetryingBrush,
+        TorrentStatus.Refused => RefusedBrush,
+        _ => StoppedBrush,
+    };
+
+    public string StatusTooltip => Status switch
+    {
+        TorrentStatus.Active => $"Running · next announce in {NextAnnounceText}",
+        TorrentStatus.Retrying => $"Announce failed: {ErrorText}\nNew attempt in {NextAnnounceText}",
+        TorrentStatus.Refused => $"Refused by the tracker: {ErrorText}",
+        _ => "Stopped",
+    };
+
+    /// <summary>Shown in the list instead of the speeds when the torrent is not simply running.</summary>
+    public string StatusLabel => Status switch
+    {
+        TorrentStatus.Retrying => "Retrying",
+        TorrentStatus.Refused => "Refused",
+        TorrentStatus.Stopped => Snapshot is null ? string.Empty : "Stopped",
+        _ => string.Empty,
+    };
+
+    public bool ShowsSpeeds => Status is TorrentStatus.Active;
+
+    public string UploadRateText => ShowsSpeeds && Snapshot is { } s ? $"↑ {ByteSize.Format(s.ActualUploadRate)}/s" : string.Empty;
+
+    /// <summary>Only while there is something left to download.</summary>
+    public string DownloadRateText => ShowsSpeeds && Snapshot is { Left: > 0, DownloadRate: > 0 } s ? $"↓ {ByteSize.Format(s.ActualDownloadRate)}/s" : string.Empty;
+
+    public bool IsIncomplete => ProgressPercent < 100;
+
+    public long CurrentUploadRate => Status is TorrentStatus.Active ? Snapshot?.ActualUploadRate ?? 0 : 0;
+
+    public long CurrentDownloadRate => Status is TorrentStatus.Active ? Snapshot?.ActualDownloadRate ?? 0 : 0;
 
     public string InfoHash => Torrent.InfoHashHex;
 
@@ -231,7 +304,11 @@ public sealed partial class TorrentItemViewModel : ObservableObject
         OptionsChanged?.Invoke();
     }
 
-    partial void OnClientNameChanged(string value) => OptionsChanged?.Invoke();
+    partial void OnClientNameChanged(string value)
+    {
+        OnPropertyChanged(nameof(SubLine));
+        OptionsChanged?.Invoke();
+    }
 
     partial void OnInitialPercentChanged(double value)
     {

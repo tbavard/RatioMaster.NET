@@ -20,7 +20,15 @@ public sealed partial class MainWindow : Window
     {
         _settings = settings;
         Updates = App.GetService<UpdateViewModel>();
+        TorrentList = App.GetService<TorrentsViewModel>();
         InitializeComponent();
+        TorrentList.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(TorrentsViewModel.Filter))
+            {
+                ShowFilter(TorrentList.Filter);
+            }
+        };
 
         Title = "RatioMaster";
         ExtendsContentIntoTitleBar = true;
@@ -170,13 +178,45 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    public TorrentsViewModel TorrentList { get; }
+
+    /// <summary>Keeps the pane in step when the list changes its own filter (a torrent added outside the current view).</summary>
+    private void ShowFilter(TorrentFilter filter)
+    {
+        NavigationViewItem item = filter switch
+        {
+            TorrentFilter.Active => ActiveItem,
+            TorrentFilter.Errors => ErrorsItem,
+            TorrentFilter.Stopped => StoppedItem,
+            _ => TorrentsItem,
+        };
+
+        if (!ReferenceEquals(Navigation.SelectedItem, item) && ContentFrame.CurrentSourcePageType == typeof(TorrentsPage))
+        {
+            Navigation.SelectedItem = item;
+        }
+    }
+
     private void OnSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {
+        var tag = args.SelectedItemContainer?.Tag as string;
+        TorrentFilter? filter = tag switch
+        {
+            "torrents" => TorrentFilter.All,
+            "active" => TorrentFilter.Active,
+            "errors" => TorrentFilter.Errors,
+            "stopped" => TorrentFilter.Stopped,
+            _ => null,
+        };
+        if (!args.IsSettingsSelected && filter is { } value)
+        {
+            TorrentList.Filter = value;
+        }
+
         var page = args.IsSettingsSelected
             ? typeof(SettingsPage)
-            : (args.SelectedItemContainer?.Tag as string) switch
+            : filter is not null ? typeof(TorrentsPage) : tag switch
             {
-                "torrents" => typeof(TorrentsPage),
                 "log" => typeof(LogPage),
                 "about" => typeof(AboutPage),
                 _ => null,

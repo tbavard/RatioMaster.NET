@@ -4,7 +4,7 @@ namespace RatioMaster.Core;
 
 public static class ByteSize
 {
-    private static readonly string[] Units = ["B", "KB", "MB", "GB", "TB"];
+    private static readonly string[] Units = ["B", "KiB", "MiB", "GiB", "TiB"];
 
     public static string Format(long bytes)
     {
@@ -16,8 +16,7 @@ public static class ByteSize
             unit++;
         }
 
-        return unit == 0
-            ? $"{value:0} {Units[unit]}"
-            : value.ToString("0.00", CultureInfo.CurrentCulture) + " " + Units[unit];
+        var format = unit == 0 || value >= 100 ? "0" : value >= 10 ? "0.0" : "0.00";
+        return value.ToString(format, CultureInfo.CurrentCulture) + " " + Units[unit];
     }
 }

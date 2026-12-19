@@ -104,10 +104,12 @@ public class FormattingTests
     [InlineData(0, "0 B")]
     [InlineData(-5, "0 B")]
     [InlineData(1023, "1023 B")]
-    [InlineData(1024, "1.00 KB")]
-    [InlineData(1536, "1.50 KB")]
-    [InlineData(5L * 1024 * 1024, "5.00 MB")]
-    [InlineData(3L * 1024 * 1024 * 1024, "3.00 GB")]
+    [InlineData(1024, "1.00 KiB")]
+    [InlineData(1536, "1.50 KiB")]
+    [InlineData(5L * 1024 * 1024, "5.00 MiB")]
+    [InlineData(12_610_000, "12.0 MiB")]
+    [InlineData(670_720, "655 KiB")]
+    [InlineData(3L * 1024 * 1024 * 1024, "3.00 GiB")]
     public void ByteSize_picks_the_right_unit(long bytes, string expected)
     {
         Assert.Equal(expected, ByteSize.Format(bytes));

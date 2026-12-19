@@ -1,11 +1,21 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using Microsoft.UI.Dispatching;
 using Microsoft.Extensions.Logging;
 using RatioMaster.Core.Clients;
 using RatioMaster.Core.Torrents;
 using RatioMaster.Services;
 
 namespace RatioMaster.ViewModels;
+
+/// <summary>The views of the list offered in the navigation pane.</summary>
+public enum TorrentFilter
+{
+    All,
+    Active,
+    Errors,
+    Stopped,
+}
 
 public sealed partial class TorrentsViewModel : ObservableObject
 {
@@ -20,6 +30,7 @@ public sealed partial class TorrentsViewModel : ObservableObject
     private readonly ClientCatalog _catalog;
     private readonly ILogger<TorrentsViewModel> _logger;
     private CancellationTokenSource? _saveDelay;
+    private readonly DispatcherQueueTimer? _refresh;
 
     public TorrentsViewModel(
         IDialogService dialogs,
@@ -43,9 +54,21 @@ public sealed partial class TorrentsViewModel : ObservableObject
             Torrents.Add(CreateItem(loaded.Torrent, loaded.Entry));
         }
 
+        RefreshView();
+
+        // Counts, totals and the filtered list follow the sessions once a second rather than on every snapshot.
+        _refresh = DispatcherQueue.GetForCurrentThread()?.CreateTimer();
+        if (_refresh is not null)
+        {
+            _refresh.Interval = TimeSpan.FromSeconds(1);
+            _refresh.Tick += (_, _) => RefreshView();
+            _refresh.Start();
+        }
+
         Torrents.CollectionChanged += (_, _) =>
         {
             OnPropertyChanged(nameof(HasTorrents));
+            RefreshView();
             RemoveAllTorrentsCommand.NotifyCanExecuteChanged();
             StartAllTorrentsCommand.NotifyCanExecuteChanged();
             StopAllTorrentsCommand.NotifyCanExecuteChanged();
@@ -55,6 +78,37 @@ public sealed partial class TorrentsViewModel : ObservableObject
 
     public ObservableCollection<TorrentItemViewModel> Torrents { get; } = [];
 
+    /// <summary>The torrents of the current filter and search, in the order of <see cref="Torrents"/>.</summary>
+    public ObservableCollection<TorrentItemViewModel> VisibleTorrents { get; } = [];
+
+    public bool HasVisibleTorrents => VisibleTorrents.Count > 0;
+
+    public string EmptyViewText => string.IsNullOrWhiteSpace(SearchText) ? "No torrents in this view." : "No torrents match this search.";
+
+    public int ActiveCount => Torrents.Count(item => item.Status == TorrentStatus.Active);
+
+    public int ErrorCount => Torrents.Count(item => item.Status is TorrentStatus.Retrying or TorrentStatus.Refused);
+
+    public int StoppedCount => Torrents.Count(item => item.Status == TorrentStatus.Stopped);
+
+    public string TotalUploadText => "↑ " + ByteSize.Format(Torrents.Sum(item => item.CurrentUploadRate)) + "/s";
+
+    public string TotalDownloadText => "↓ " + ByteSize.Format(Torrents.Sum(item => item.CurrentDownloadRate)) + "/s";
+
+    [ObservableProperty]
+    public partial TorrentFilter Filter { get; set; }
+
+    [ObservableProperty]
+    public partial string SearchText { get; set; } = string.Empty;
+
+    partial void OnFilterChanged(TorrentFilter value) => RefreshView();
+
+    partial void OnSearchTextChanged(string value)
+    {
+        OnPropertyChanged(nameof(EmptyViewText));
+        RefreshView();
+    }
+
     public IReadOnlyList<string> StopOptions => TorrentItemViewModel.StopOptions;
 
     public bool HasTorrents => Torrents.Count > 0;
@@ -62,6 +116,10 @@ public sealed partial class TorrentsViewModel : ObservableObject
     public bool HasSelection => Selected is not null;
 
     public string AnnounceLabel => Selected?.AnnounceLabel ?? "Announce now";
+
+    public string AnnounceCountdown => Selected?.AnnounceCountdown ?? string.Empty;
+
+    public string TotalUploadedText => "Sent this session " + ByteSize.Format(Torrents.Sum(item => item.Snapshot?.Uploaded ?? 0));
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelection))]
@@ -203,6 +261,12 @@ public sealed partial class TorrentsViewModel : ObservableObject
                 UploadRateKiB = defaults.UploadRateKiB,
                 DownloadRateKiB = defaults.DownloadRateKiB,
             });
+            if (!Matches(item))
+            {
+                Filter = TorrentFilter.All;
+                SearchText = string.Empty;
+            }
+
             Torrents.Add(item);
             Selected = item;
             _logger.LogInformation("Added {Name} ({Hash})", torrent.Name, torrent.InfoHashHex);
@@ -246,6 +310,55 @@ public sealed partial class TorrentsViewModel : ObservableObject
 
     private void OnSelectedItemChanged(object? sender, PropertyChangedEventArgs e) => NotifyCommands();
 
+    private bool Matches(TorrentItemViewModel item) =>
+        (Filter switch
+        {
+            TorrentFilter.Active => item.Status == TorrentStatus.Active,
+            TorrentFilter.Errors => item.Status is TorrentStatus.Retrying or TorrentStatus.Refused,
+            TorrentFilter.Stopped => item.Status == TorrentStatus.Stopped,
+            _ => true,
+        })
+        && (string.IsNullOrWhiteSpace(SearchText) || item.Name.Contains(SearchText.Trim(), StringComparison.CurrentCultureIgnoreCase));
+
+    /// <summary>Brings the visible list, the counts and the totals up to date, touching only what changed.</summary>
+    private void RefreshView()
+    {
+        var wanted = Torrents.Where(Matches).ToList();
+        if (!wanted.SequenceEqual(VisibleTorrents))
+        {
+            for (var i = VisibleTorrents.Count - 1; i >= 0; i--)
+            {
+                if (!wanted.Contains(VisibleTorrents[i]))
+                {
+                    VisibleTorrents.RemoveAt(i);
+                }
+            }
+
+            for (var i = 0; i < wanted.Count; i++)
+            {
+                if (i >= VisibleTorrents.Count || !ReferenceEquals(VisibleTorrents[i], wanted[i]))
+                {
+                    VisibleTorrents.Remove(wanted[i]);
+                    VisibleTorrents.Insert(i, wanted[i]);
+                }
+            }
+
+            OnPropertyChanged(nameof(HasVisibleTorrents));
+        }
+
+        if (Selected is null || !VisibleTorrents.Contains(Selected))
+        {
+            Selected = VisibleTorrents.FirstOrDefault();
+        }
+
+        OnPropertyChanged(nameof(ActiveCount));
+        OnPropertyChanged(nameof(ErrorCount));
+        OnPropertyChanged(nameof(StoppedCount));
+        OnPropertyChanged(nameof(TotalUploadText));
+        OnPropertyChanged(nameof(TotalDownloadText));
+        OnPropertyChanged(nameof(TotalUploadedText));
+    }
+
     private void NotifyCommands()
     {
         StartSelectedCommand.NotifyCanExecuteChanged();
@@ -253,6 +366,7 @@ public sealed partial class TorrentsViewModel : ObservableObject
         AnnounceSelectedCommand.NotifyCanExecuteChanged();
         RemoveSelectedCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(AnnounceLabel));
+        OnPropertyChanged(nameof(AnnounceCountdown));
     }
 
     private async void ScheduleSave()

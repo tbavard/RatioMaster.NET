@@ -27,8 +27,22 @@
 
             <Border Style="{StaticResource SettingsCardStyle}">
                 <StackPanel Spacing="4">
-                    <CheckBox Content="Minimize to the notification area" IsChecked="{x:Bind ViewModel.MinimizeToTray, Mode=TwoWay}" />
-                    <CheckBox Content="Keep running in the notification area when the window is closed" IsChecked="{x:Bind ViewModel.CloseToTray, Mode=TwoWay}" />
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Minimize to the notification area" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        <ToggleSwitch Grid.Column="1" AutomationProperties.Name="Minimize to the notification area" IsOn="{x:Bind ViewModel.MinimizeToTray, Mode=TwoWay}" OnContent="On" OffContent="Off" MinWidth="0" />
+                    </Grid>
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Keep running in the notification area when the window is closed" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        <ToggleSwitch Grid.Column="1" AutomationProperties.Name="Keep running in the notification area when the window is closed" IsOn="{x:Bind ViewModel.CloseToTray, Mode=TwoWay}" OnContent="On" OffContent="Off" MinWidth="0" />
+                    </Grid>
                 </StackPanel>
             </Border>
 
@@ -136,11 +150,46 @@
             <TextBlock Text="Tracker behavior" Style="{StaticResource SectionHeaderStyle}" />
             <Border Style="{StaticResource SettingsCardStyle}">
                 <StackPanel Spacing="4">
-                    <CheckBox Content="Ask the tracker for seeder and leecher counts (scrape)" IsChecked="{x:Bind ViewModel.RequestScrape, Mode=TwoWay}" />
-                    <CheckBox Content="Pause uploading while nobody is downloading" IsChecked="{x:Bind ViewModel.PauseUploadWithoutLeechers, Mode=TwoWay}" />
-                    <CheckBox Content="Keep going when the tracker reports an error" IsChecked="{x:Bind ViewModel.IgnoreTrackerFailure, Mode=TwoWay}" />
-                    <CheckBox Content="Accept invalid HTTPS certificates" IsChecked="{x:Bind ViewModel.AcceptInvalidCertificates, Mode=TwoWay}" />
-                    <CheckBox Content="Answer peers on the announced port (Windows may ask to allow the firewall)" IsChecked="{x:Bind ViewModel.ListenForPeers, Mode=TwoWay}" />
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Ask the tracker for seeder and leecher counts (scrape)" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        <ToggleSwitch Grid.Column="1" AutomationProperties.Name="Ask the tracker for seeder and leecher counts (scrape)" IsOn="{x:Bind ViewModel.RequestScrape, Mode=TwoWay}" OnContent="On" OffContent="Off" MinWidth="0" />
+                    </Grid>
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Pause uploading while nobody is downloading" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        <ToggleSwitch Grid.Column="1" AutomationProperties.Name="Pause uploading while nobody is downloading" IsOn="{x:Bind ViewModel.PauseUploadWithoutLeechers, Mode=TwoWay}" OnContent="On" OffContent="Off" MinWidth="0" />
+                    </Grid>
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Keep going when the tracker reports an error" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        <ToggleSwitch Grid.Column="1" AutomationProperties.Name="Keep going when the tracker reports an error" IsOn="{x:Bind ViewModel.IgnoreTrackerFailure, Mode=TwoWay}" OnContent="On" OffContent="Off" MinWidth="0" />
+                    </Grid>
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Accept invalid HTTPS certificates" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        <ToggleSwitch Grid.Column="1" AutomationProperties.Name="Accept invalid HTTPS certificates" IsOn="{x:Bind ViewModel.AcceptInvalidCertificates, Mode=TwoWay}" OnContent="On" OffContent="Off" MinWidth="0" />
+                    </Grid>
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Answer peers on the announced port (Windows may ask to allow the firewall)" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        <ToggleSwitch Grid.Column="1" AutomationProperties.Name="Answer peers on the announced port (Windows may ask to allow the firewall)" IsOn="{x:Bind ViewModel.ListenForPeers, Mode=TwoWay}" OnContent="On" OffContent="Off" MinWidth="0" />
+                    </Grid>
                 </StackPanel>
             </Border>
 
@@ -176,8 +225,22 @@
             <TextBlock Text="Updates" Style="{StaticResource SectionHeaderStyle}" />
             <Border Style="{StaticResource SettingsCardStyle}">
                 <StackPanel Spacing="4">
-                    <CheckBox Content="Check for a new version when RatioMaster starts" IsChecked="{x:Bind ViewModel.CheckForUpdates, Mode=TwoWay}" />
-                    <CheckBox Content="Include pre-release versions" IsChecked="{x:Bind ViewModel.IncludePreReleases, Mode=TwoWay}" />
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Check for a new version when RatioMaster starts" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        <ToggleSwitch Grid.Column="1" AutomationProperties.Name="Check for a new version when RatioMaster starts" IsOn="{x:Bind ViewModel.CheckForUpdates, Mode=TwoWay}" OnContent="On" OffContent="Off" MinWidth="0" />
+                    </Grid>
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Include pre-release versions" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        <ToggleSwitch Grid.Column="1" AutomationProperties.Name="Include pre-release versions" IsOn="{x:Bind ViewModel.IncludePreReleases, Mode=TwoWay}" OnContent="On" OffContent="Off" MinWidth="0" />
+                    </Grid>
                 </StackPanel>
             </Border>
 

@@ -2,6 +2,18 @@
 
 The history of the versions up to 0.43 (Windows Forms) is kept in `HISTORY.TXT`.
 
+## Unreleased
+
+- A lighter torrent list: two short lines per torrent (name and speeds, then size, tracker and emulated client), a colored dot for the status (green running, orange retrying, red refused, grey stopped) with the reason in a tooltip, a thin progress bar only while the torrent is incomplete, and the download speed only while it downloads
+- The navigation pane lists All, Active, Errors and Stopped with their counts; a click filters the list
+- A search box filters the list by name
+- A status bar under the list shows the total upload and download speeds and what was sent during the session
+- The toolbar buttons show only their icon, with a tooltip; the announce button shows the time left before it can be used
+- The first torrent is selected automatically, and the details show size, number of files and tracker on one line (the full address and info-hash are in its tooltip)
+- Sizes and speeds use KiB, MiB and GiB like the speed fields, with only the decimals that matter
+- Log messages fit on one line; the whole text is in a tooltip and *Copy* still copies everything
+- Every on/off option in Settings is a switch
+
 ## 2.1.1
 
 - Fix: an update could not be installed when the RatioMaster folder was held open by another program (OneDrive, Explorer, an antivirus); the files are now moved one by one instead of renaming the folder
