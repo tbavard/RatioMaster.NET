@@ -13,7 +13,9 @@ public sealed partial class MainWindow : Window
     private readonly ISettingsService _settings;
     private readonly string _iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "Main.ico");
     private TrayIcon? _tray;
+    private readonly SessionEndWatcher _sessionEnd;
     private bool _closing;
+    private bool _closed;
     private bool _exiting;
 
     public MainWindow(ISettingsService settings)
@@ -40,6 +42,8 @@ public sealed partial class MainWindow : Window
         UpdateTray();
         settings.Changed += OnSettingsChanged;
         Closed += OnClosed;
+
+        _sessionEnd = new SessionEndWatcher(WindowNative.GetWindowHandle(this), TorrentList.SaveNow);
 
         Navigation.SelectedItem = TorrentsItem;
         AppWindow.Closing += OnClosing;
@@ -78,6 +82,7 @@ public sealed partial class MainWindow : Window
     private void OnClosed(object sender, WindowEventArgs args)
     {
         _settings.Changed -= OnSettingsChanged;
+        _sessionEnd.Dispose();
         _tray?.Dispose();
     }
 
@@ -150,12 +155,18 @@ public sealed partial class MainWindow : Window
 
     private async void OnClosing(AppWindow sender, AppWindowClosingEventArgs args)
     {
+        if (_closed)
+        {
+            return;
+        }
+
+        // While the torrents stop, closing again must not cut the "stopped" announces and the save short.
+        args.Cancel = true;
         if (_closing)
         {
             return;
         }
 
-        args.Cancel = true;
         if (!_exiting && _settings.Current.CloseToTray)
         {
             sender.Hide();
@@ -164,9 +175,10 @@ public sealed partial class MainWindow : Window
 
         _closing = true;
         _tray?.Hide();
+        ClosingOverlay.Visibility = Visibility.Visible;
         try
         {
-            await App.GetService<TorrentsViewModel>().StopAllAsync();
+            await TorrentList.StopAllAsync();
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
@@ -174,6 +186,7 @@ public sealed partial class MainWindow : Window
         }
         finally
         {
+            _closed = true;
             Close();
         }
     }

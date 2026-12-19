@@ -21,6 +21,7 @@ public sealed partial class TorrentsViewModel : ObservableObject
 {
     private static readonly TimeSpan SaveDelay = TimeSpan.FromMilliseconds(500);
     private static readonly TimeSpan StopTimeout = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan ProgressSaveInterval = TimeSpan.FromMinutes(1);
 
     private readonly IDialogService _dialogs;
     private readonly ISettingsService _settings;
@@ -31,6 +32,7 @@ public sealed partial class TorrentsViewModel : ObservableObject
     private readonly ILogger<TorrentsViewModel> _logger;
     private CancellationTokenSource? _saveDelay;
     private readonly DispatcherQueueTimer? _refresh;
+    private DateTime _lastProgressSave = DateTime.UtcNow;
 
     public TorrentsViewModel(
         IDialogService dialogs,
@@ -61,7 +63,11 @@ public sealed partial class TorrentsViewModel : ObservableObject
         if (_refresh is not null)
         {
             _refresh.Interval = TimeSpan.FromSeconds(1);
-            _refresh.Tick += (_, _) => RefreshView();
+            _refresh.Tick += (_, _) =>
+            {
+                RefreshView();
+                SaveProgressIfDue();
+            };
             _refresh.Start();
         }
 
@@ -282,16 +288,18 @@ public sealed partial class TorrentsViewModel : ObservableObject
     public async Task StopAllAsync()
     {
         var stopping = Task.WhenAll(Torrents.Select(item => item.StopAsync()));
-        try
+        if (await Task.WhenAny(stopping, Task.Delay(StopTimeout)) != stopping)
         {
-            await Task.WhenAny(stopping, Task.Delay(StopTimeout));
+            _logger.LogWarning("Some torrents did not stop within {Seconds} seconds.", StopTimeout.TotalSeconds);
         }
-        catch (Exception ex) when (ex is not OutOfMemoryException)
-        {
-            _logger.LogWarning("A session could not be stopped cleanly: {Message}", ex.Message);
-        }
-        _saveDelay?.Cancel();
-        _library.Save(Torrents.Select(item => item.ToEntry()));
+
+        // Observed here so a late failure is logged instead of reported as a crash.
+        _ = stopping.ContinueWith(
+            task => _logger.LogWarning("A torrent could not be stopped cleanly: {Message}", task.Exception?.GetBaseException().Message),
+            CancellationToken.None,
+            TaskContinuationOptions.OnlyOnFaulted,
+            TaskScheduler.Default);
+        SaveNow();
     }
 
     private TorrentItemViewModel CreateItem(TorrentMetadata torrent, TorrentEntry entry)
@@ -367,6 +375,28 @@ public sealed partial class TorrentsViewModel : ObservableObject
         RemoveSelectedCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(AnnounceLabel));
         OnPropertyChanged(nameof(AnnounceCountdown));
+    }
+
+    /// <summary>Running torrents are saved now and then, so a crash or a Windows shutdown keeps most of their progress.</summary>
+    private void SaveProgressIfDue()
+    {
+        if (DateTime.UtcNow - _lastProgressSave < ProgressSaveInterval)
+        {
+            return;
+        }
+
+        _lastProgressSave = DateTime.UtcNow;
+        if (Torrents.Any(item => item.IsRunning))
+        {
+            SaveNow();
+        }
+    }
+
+    /// <summary>Saves at once, for example when Windows ends the session.</summary>
+    public void SaveNow()
+    {
+        _saveDelay?.Cancel();
+        _library.Save(Torrents.Select(item => item.ToEntry()));
     }
 
     private async void ScheduleSave()

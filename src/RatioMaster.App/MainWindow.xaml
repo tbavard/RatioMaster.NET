@@ -107,5 +107,19 @@
             </NavigationView.FooterMenuItems>
             <Frame x:Name="ContentFrame" />
         </NavigationView>
+
+        <Grid
+            x:Name="ClosingOverlay"
+            Grid.RowSpan="3"
+            Visibility="Collapsed"
+            Background="{ThemeResource SmokeFillColorDefaultBrush}">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" Padding="32,24" CornerRadius="8"
+                        Background="{ThemeResource SolidBackgroundFillColorBaseBrush}">
+                <ProgressRing IsActive="True" HorizontalAlignment="Center" />
+                <TextBlock Text="Stopping the torrents..." HorizontalAlignment="Center" />
+                <TextBlock Text="The trackers are told that RatioMaster leaves." Style="{StaticResource CaptionTextBlockStyle}"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center" />
+            </StackPanel>
+        </Grid>
     </Grid>
 </Window>
