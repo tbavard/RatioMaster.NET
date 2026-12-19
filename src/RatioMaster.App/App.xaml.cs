@@ -59,7 +59,8 @@ public partial class App : Application
         _instance.ActivationRequested += () => MainWindow.DispatcherQueue.TryEnqueue(MainWindow.Restore);
         MainWindow.Activate();
 
-        _ = Task.Run(UpdateApplier.CleanUp);
+        UpdateApplier.ConfirmStarted();
+        _ = Task.Run(UpdateApplier.CleanUpAsync);
         _ = GetService<UpdateViewModel>().CheckOnStartupAsync();
 
         GetService<ILogger<App>>().LogInformation(

@@ -80,9 +80,13 @@ The executable is not code-signed, so Windows SmartScreen may warn on the first 
 RatioMaster looks for a newer version on the GitHub Releases page a few seconds after it starts (this can be turned off in the
 settings; pre-releases are only offered on request or when you already run one). When a version is available, a bar offers to:
 
-- **Install and restart**: the archive is downloaded and checked (size and the SHA-256 published by GitHub), then unpacked next to the
-  application. RatioMaster stops its torrents properly and closes, and the new version replaces the installed folder and starts.
-  The previous version is kept in a `RatioMaster.update-backup` folder until the new one has started, and is restored if anything goes wrong.
+- **Install and restart**: the archive is downloaded (it can be cancelled, and fails if nothing arrives for 30 seconds), checked
+  (size and the SHA-256 published by GitHub) and unpacked in `%LocalAppData%\RatioMaster\update`. RatioMaster stops its torrents
+  properly and closes, and the new version replaces the application files and starts. Other files kept in the folder (your own
+  `.torrent` files, for example) stay where they are.
+  The previous version is kept in a `<folder>.update-backup` folder next to the installed one until the new version has shown its
+  window. It is put back if the copy fails, if a file is missing after the copy (an antivirus may remove one), or if the new version
+  does not start.
 - **Release notes**: opens the release page.
 - **Skip this version**: stops offering this version. A newer version is still offered, and *About > Check for updates* always reports it.
 
