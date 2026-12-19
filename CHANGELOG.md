@@ -11,6 +11,12 @@ The history of the versions up to 0.43 (Windows Forms) is kept in `HISTORY.TXT`.
 - Fix: closing the window again while the torrents stop no longer skips the `stopped` announces and the save; a message shows that RatioMaster is stopping
 - Fix: the progress of running torrents is saved every minute and when Windows ends the session, so a crash or a restart keeps it
 - Fix: `stopped` is sent to every tracker that accepted the torrent, and no longer to a tracker that never did
+- `left` counts only whole pieces, and `downloaded` and `uploaded` whole 16 KiB blocks, like a real client; a torrent started partly complete starts at the last whole piece
+- Nothing is uploaded before the torrent has its first complete piece (a client with nothing cannot share); the log says so when a torrent starts with nothing done and nothing to download
+- The `tracker id` a tracker gives is sent back to it with the next announces (BEP 3)
+- After a failed or refused announce, each new failure in a row doubles the wait (1, 2, 4... up to 30 minutes) instead of retrying every minute forever; a refusal's `retry in` (BEP 31) or `interval` is followed, and `retry in: never` ends the torrent unless refusals are ignored
+- The random upload variation can now reach its maximum
+- The default upload speed for new installations is 200 KiB/s instead of 12000 KiB/s
 
 ## 2.2.0
 
