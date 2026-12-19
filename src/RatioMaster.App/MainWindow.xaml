@@ -62,7 +62,7 @@
                 </NavigationViewItem>
                 <NavigationViewItem x:Name="ActiveItem" AutomationProperties.Name="Active" ToolTipService.ToolTip="Active" Tag="active" HorizontalContentAlignment="Stretch">
                     <NavigationViewItem.Icon>
-                        <PathIcon Foreground="#6CCB5F">
+                        <PathIcon Foreground="{ThemeResource SystemFillColorSuccessBrush}">
                             <PathIcon.Data>
                                 <EllipseGeometry Center="8,8" RadiusX="4" RadiusY="4" />
                             </PathIcon.Data>
@@ -75,7 +75,7 @@
                 </NavigationViewItem>
                 <NavigationViewItem x:Name="ErrorsItem" AutomationProperties.Name="Errors" ToolTipService.ToolTip="Errors" Tag="errors" HorizontalContentAlignment="Stretch">
                     <NavigationViewItem.Icon>
-                        <PathIcon Foreground="#FF6B6B">
+                        <PathIcon Foreground="{ThemeResource SystemFillColorCriticalBrush}">
                             <PathIcon.Data>
                                 <EllipseGeometry Center="8,8" RadiusX="4" RadiusY="4" />
                             </PathIcon.Data>
@@ -88,7 +88,7 @@
                 </NavigationViewItem>
                 <NavigationViewItem x:Name="StoppedItem" AutomationProperties.Name="Stopped" ToolTipService.ToolTip="Stopped" Tag="stopped" HorizontalContentAlignment="Stretch">
                     <NavigationViewItem.Icon>
-                        <PathIcon Foreground="#8A8A8A">
+                        <PathIcon Foreground="{ThemeResource SystemFillColorNeutralBrush}">
                             <PathIcon.Data>
                                 <EllipseGeometry Center="8,8" RadiusX="4" RadiusY="4" />
                             </PathIcon.Data>

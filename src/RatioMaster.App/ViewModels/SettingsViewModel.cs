@@ -8,8 +8,11 @@ namespace RatioMaster.ViewModels;
 
 public sealed partial class SettingsViewModel : ObservableObject
 {
+    private static readonly TimeSpan SaveDelay = TimeSpan.FromMilliseconds(400);
+
     private readonly ISettingsService _settings;
     private readonly bool _loading;
+    private CancellationTokenSource? _saveDelay;
 
     public SettingsViewModel(ISettingsService settings, ClientCatalog catalog)
     {
@@ -230,7 +233,39 @@ public sealed partial class SettingsViewModel : ObservableObject
         s.ProxyPort = Math.Clamp(ToInt(ProxyPort), 0, 65535);
         s.ProxyUser = ProxyUser;
         s.ProxyPassword = ProxyPassword;
-        _settings.Save();
+        ScheduleSave();
+    }
+
+    /// <summary>Writes the settings now when a change is still waiting, for example when RatioMaster closes.</summary>
+    public void Flush()
+    {
+        if (_saveDelay is { } pending)
+        {
+            pending.Cancel();
+            _saveDelay = null;
+            _settings.Save();
+        }
+    }
+
+    // The settings in memory change at once; the file (and the encryption of the proxy password) waits for a pause in the typing.
+    private async void ScheduleSave()
+    {
+        _saveDelay?.Cancel();
+        var delay = _saveDelay = new CancellationTokenSource();
+        try
+        {
+            await Task.Delay(SaveDelay, delay.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        if (ReferenceEquals(_saveDelay, delay))
+        {
+            _saveDelay = null;
+            _settings.Save();
+        }
     }
 
     private static int ToInt(double value) => double.IsNaN(value) ? 0 : (int)Math.Max(0, Math.Round(value));

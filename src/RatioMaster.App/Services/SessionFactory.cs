@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Sockets;
 using Microsoft.Extensions.Logging;
+using RatioMaster.Core;
 using RatioMaster.Core.Clients;
 using RatioMaster.Core.Engine;
 using RatioMaster.Core.Torrents;
@@ -97,8 +98,32 @@ public sealed class SessionFactory(
         }
     }
 
+    /// <summary>Null when the custom peer id can be sent, otherwise why it cannot: a tracker expects exactly 20 bytes.</summary>
+    public static string? CheckPeerId(string? peerId)
+    {
+        if (string.IsNullOrWhiteSpace(peerId))
+        {
+            return null;
+        }
+
+        try
+        {
+            var length = PercentEncoding.Decode(peerId.Trim()).Length;
+            return length == 20 ? null : $"The peer ID must be 20 bytes; this one is {length}. Escape bytes as %xx.";
+        }
+        catch (FormatException)
+        {
+            return "The peer ID has an invalid %xx escape.";
+        }
+    }
+
     private static ClientIdentity BuildIdentity(ClientProfile profile, TorrentEntry options)
     {
+        if (CheckPeerId(options.CustomPeerId) is { } problem)
+        {
+            throw new ArgumentException(problem);
+        }
+
         var generated = ClientIdentity.Generate(profile);
         return new ClientIdentity(
             string.IsNullOrWhiteSpace(options.CustomPeerId) ? generated.PeerId : options.CustomPeerId.Trim(),

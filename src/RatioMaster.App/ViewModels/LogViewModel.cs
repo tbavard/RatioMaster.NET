@@ -10,10 +10,12 @@ public sealed partial class LogViewModel : ObservableObject
     private static readonly string[] LevelChoices = ["All levels", "Warnings and errors"];
 
     private readonly InMemoryLogStore _store;
+    private readonly IDialogService _dialogs;
 
-    public LogViewModel(InMemoryLogStore store)
+    public LogViewModel(InMemoryLogStore store, IDialogService dialogs)
     {
         _store = store;
+        _dialogs = dialogs;
         foreach (var entry in store.Entries)
         {
             RegisterSource(entry);
@@ -36,6 +38,9 @@ public sealed partial class LogViewModel : ObservableObject
 
     public bool IsEmpty => Entries.Count == 0;
 
+    /// <summary>What the empty list says: nothing logged yet, or nothing matching the filters.</summary>
+    public string EmptyText => _store.Entries.Count == 0 ? "Nothing logged yet." : "No log line matches.";
+
     [ObservableProperty]
     public partial string? SelectedSource { get; set; } = LogFilter.AllSources;
 
@@ -57,6 +62,26 @@ public sealed partial class LogViewModel : ObservableObject
 
     [RelayCommand]
     private void Clear() => _store.Clear();
+
+    /// <summary>Saves the visible lines (those matching the filters) to a text file.</summary>
+    [RelayCommand]
+    private async Task SaveAsync()
+    {
+        var path = await _dialogs.PickTextFileToSaveAsync($"RatioMaster log {DateTime.Now:yyyy-MM-dd HHmm}");
+        if (path is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await File.WriteAllLinesAsync(path, Entries.Select(entry => entry.ToString()));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            await _dialogs.ShowErrorAsync("Cannot save the log", ex.Message);
+        }
+    }
 
     /// <summary>Copies the selected lines, or every visible line when nothing is selected.</summary>
     public void Copy(IReadOnlyCollection<LogEntry> selected)
@@ -122,5 +147,6 @@ public sealed partial class LogViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(CountText));
         OnPropertyChanged(nameof(IsEmpty));
+        OnPropertyChanged(nameof(EmptyText));
     }
 }
