@@ -162,8 +162,12 @@ public class ClientProfileFidelityTests
 
     [Theory]
     [InlineData("uTorrent 3.5.5", "uTorrent 3.6.0")]
-    [InlineData("qBittorrent 5.0.3", "qBittorrent 5.1.4")]
-    [InlineData("Transmission 4.0.6", "Transmission 3.00")]
-    public void A_removed_profile_moves_to_the_closest_one(string removed, string expected) =>
+    [InlineData("uTorrent 3.2.0", "uTorrent 3.6.0")]
+    [InlineData("qBittorrent 5.0.3", "qBittorrent 5.2.4")]
+    [InlineData("TRANSMISSION 2.92 (14714)", "Transmission 3.00")]
+    [InlineData("Azureus 3.1.1.0", ClientCatalog.DefaultClientName)]
+    [InlineData("uTorrentX 1.0", ClientCatalog.DefaultClientName)]
+    [InlineData("", ClientCatalog.DefaultClientName)]
+    public void A_removed_version_moves_to_the_latest_version_of_the_same_client(string removed, string expected) =>
         Assert.Equal(expected, Catalog.GetOrDefault(removed).Name);
 }

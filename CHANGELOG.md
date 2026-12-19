@@ -13,7 +13,7 @@ The history of the versions up to 0.43 (Windows Forms) is kept in `HISTORY.TXT`.
 - Client profiles taken from the 2026 rewrite of the original project: uTorrent 3.6.0, BitTorrent 7.11.0, qBittorrent 5.2.4, 5.2.3, 5.1.4 and 4.6.7, Transmission 3.00 and 2.94, Deluge 2.2.0 and 2.1.1, rTorrent 0.16.25 and 0.9.6, BitComet 2.22, 1.20 and 1.03, Vuze 5.7.6.0 and 5.7.5.0
 - Peer ids follow each client: Transmission's check character, uTorrent's SHA-1 check bytes and build number, libtorrent's unescaped characters; Transmission's key is a variable-length hex number; random bytes are never zero
 - Vuze asks for fewer peers while seeding, BitComet 2.x keeps its numwant on stop, and older BitComet leaves its local address out of the started announce
-- Removed: uTorrent 3.5.5, Transmission 4.0.6 and 2.92, qBittorrent 5.1.2 and 5.0.3 (written from memory and wrong in several fields), and uTorrent 3.2.0 (its peer id was 22 bytes long); a torrent using one of them moves to the closest remaining version
+- Removed: uTorrent 3.5.5, Transmission 4.0.6 and 2.92, qBittorrent 5.1.2 and 5.0.3 (written from memory and wrong in several fields), and uTorrent 3.2.0 (its peer id was 22 bytes long); a torrent saved with a version that no longer exists moves to the latest version of the same client
 - A `completed` event the tracker did not get is sent again with the next announce
 - After a switch to another tracker of the torrent, that tracker first gets its own `started`
 - Counters start with the first tracker answer, so no upload builds up before the tracker knows the torrent

@@ -14,17 +14,6 @@ public sealed class ClientCatalog
         AllowTrailingCommas = true,
     };
 
-    /// <summary>Profiles that were removed, and the closest one that a saved torrent using them moves to.</summary>
-    private static readonly Dictionary<string, string> Replacements = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ["uTorrent 3.5.5"] = "uTorrent 3.6.0",
-        ["uTorrent 3.2.0"] = "uTorrent 3.3.0",
-        ["qBittorrent 5.1.2"] = "qBittorrent 5.1.4",
-        ["qBittorrent 5.0.3"] = "qBittorrent 5.1.4",
-        ["Transmission 4.0.6"] = "Transmission 3.00",
-        ["Transmission 2.92 (14714)"] = "Transmission 2.94",
-    };
-
     private readonly Dictionary<string, ClientProfile> _byName;
 
     public ClientCatalog(IEnumerable<ClientProfile> profiles)
@@ -82,12 +71,23 @@ public sealed class ClientCatalog
 
     public bool TryGet(string name, out ClientProfile profile) => _byName.TryGetValue(name, out profile!);
 
+    /// <summary>
+    /// The profile with this name. A name that is no longer in the catalog (a removed version) gets the latest
+    /// version of the same client, and an unknown client gets the default one.
+    /// </summary>
     public ClientProfile GetOrDefault(string name)
     {
-        if (_byName.TryGetValue(name, out var profile)
-            || (Replacements.TryGetValue(name, out var replacement) && _byName.TryGetValue(replacement, out profile)))
+        if (_byName.TryGetValue(name, out var profile))
         {
             return profile;
+        }
+
+        var sameClient = Families
+            .Where(family => family.Versions.Count > 0 && name.StartsWith(family.Name + " ", StringComparison.OrdinalIgnoreCase))
+            .MaxBy(family => family.Name.Length);
+        if (sameClient is not null)
+        {
+            return sameClient.Versions[0];
         }
 
         return _byName.TryGetValue(DefaultClientName, out var fallback) ? fallback : Profiles[0];
