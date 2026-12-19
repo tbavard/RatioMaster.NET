@@ -17,6 +17,7 @@ public sealed class PeerListener : IDisposable
     private const int InfoHashEnd = 48;
     private const int MaxPendingConnections = 64;
     private static readonly TimeSpan ReadTimeout = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan DrainTimeout = TimeSpan.FromSeconds(2);
     private static readonly ConcurrentDictionary<int, PeerListener> Shared = new();
     private static readonly object SharedGate = new();
 
@@ -44,31 +45,32 @@ public sealed class PeerListener : IDisposable
     }
 
     /// <summary>
-    /// Answers for this torrent on the port, sharing the listener with the other torrents announced on it.
-    /// Returns null when the port cannot be bound. Disposing the result stops answering for the torrent.
+    /// Answers for this torrent on the port, sharing the listener with the other torrents announced on it;
+    /// port 0 opens a new listener on a port the system picks. Returns null when the port cannot be bound.
+    /// Disposing the result stops answering for the torrent.
     /// </summary>
-    public static IDisposable? Register(int port, byte[] infoHash, byte[] peerId)
+    public static Registration? Register(int port, byte[] infoHash, byte[] peerId, IPAddress? address = null)
     {
         lock (SharedGate)
         {
-            if (!Shared.TryGetValue(port, out var listener))
+            if (port == 0 || !Shared.TryGetValue(port, out var listener))
             {
-                listener = TryBind(port, null);
+                listener = TryBind(port, address);
                 if (listener is null)
                 {
                     return null;
                 }
 
-                Shared[port] = listener;
+                Shared[listener.Port] = listener;
             }
 
             var key = listener.Add(infoHash, peerId);
-            return new Registration(() =>
+            return new Registration(listener.Port, () =>
             {
                 lock (SharedGate)
                 {
                     listener._torrents.TryRemove(key, out _);
-                    if (listener._torrents.IsEmpty && Shared.TryRemove(port, out _))
+                    if (listener._torrents.IsEmpty && Shared.TryRemove(listener.Port, out _))
                     {
                         listener.Dispose();
                     }
@@ -94,7 +96,8 @@ public sealed class PeerListener : IDisposable
 
     private static PeerListener? TryBind(int port, IPAddress? address)
     {
-        var listener = new TcpListener(address ?? IPAddress.Any, port);
+        // Exclusive, so no other socket can bind the same port on a more specific address and take its connections.
+        var listener = new TcpListener(address ?? IPAddress.Any, port) { ExclusiveAddressUse = true };
         try
         {
             listener.Start();
@@ -178,8 +181,26 @@ public sealed class PeerListener : IDisposable
             {
                 await stream.WriteAsync(BuildHandshake(buffer.AsSpan(28, 20), peerId), timeout.Token).ConfigureAwait(false);
             }
+
+            await CloseGracefullyAsync(client, stream).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is IOException or OperationCanceledException or SocketException or ObjectDisposedException)
+        {
+        }
+    }
+
+    /// <summary>
+    /// Closing a socket that still holds unread bytes (the rest of the peer's handshake, its next messages) sends a
+    /// reset, which can make the peer drop our answer before reading it. Finish sending, then drain until the peer
+    /// closes or a short delay passes.
+    /// </summary>
+    private async Task CloseGracefullyAsync(TcpClient client, NetworkStream stream)
+    {
+        client.Client.Shutdown(SocketShutdown.Send);
+        using var drain = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
+        drain.CancelAfter(DrainTimeout);
+        var scratch = new byte[1024];
+        while (await stream.ReadAsync(scratch, drain.Token).ConfigureAwait(false) > 0)
         {
         }
     }
@@ -194,9 +215,11 @@ public sealed class PeerListener : IDisposable
         return handshake;
     }
 
-    private sealed class Registration(Action release) : IDisposable
+    public sealed class Registration(int port, Action release) : IDisposable
     {
         private Action? _release = release;
+
+        public int Port { get; } = port;
 
         public void Dispose() => Interlocked.Exchange(ref _release, null)?.Invoke();
     }

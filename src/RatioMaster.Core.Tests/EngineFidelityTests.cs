@@ -215,15 +215,6 @@ public class SharedPeerListenerTests
 
     private static byte[] Hash(byte seed) => [.. Enumerable.Range(0, 20).Select(i => (byte)(seed + i))];
 
-    private static int FreePort()
-    {
-        var probe = new TcpListener(IPAddress.Loopback, 0);
-        probe.Start();
-        var port = ((IPEndPoint)probe.LocalEndpoint).Port;
-        probe.Stop();
-        return port;
-    }
-
     private static async Task<byte[]?> HandshakeAsync(int port, byte[] infoHash, bool sendPeerId = true)
     {
         using var client = new TcpClient();
@@ -251,12 +242,13 @@ public class SharedPeerListenerTests
     [Fact]
     public async Task Torrents_on_the_same_port_share_one_listener_and_keep_their_own_peer_id()
     {
-        var port = FreePort();
-        using var a = PeerListener.Register(port, Hash(1), PeerA);
+        // Port 0 and the loopback address: a port probed then released, or bound on every address, can be taken by another test.
+        using var a = PeerListener.Register(0, Hash(1), PeerA, IPAddress.Loopback)!;
+        var port = a.Port;
         using var b = PeerListener.Register(port, Hash(50), PeerB);
 
-        Assert.NotNull(a);
         Assert.NotNull(b);
+        Assert.Equal(port, b.Port);
         Assert.Equal(PeerA, (await HandshakeAsync(port, Hash(1)))![48..]);
         Assert.Equal(PeerB, (await HandshakeAsync(port, Hash(50)))![48..]);
         Assert.Null(await HandshakeAsync(port, Hash(99)));
@@ -265,8 +257,8 @@ public class SharedPeerListenerTests
     [Fact]
     public async Task The_port_is_released_when_its_last_torrent_leaves()
     {
-        var port = FreePort();
-        var a = PeerListener.Register(port, Hash(1), PeerA)!;
+        var a = PeerListener.Register(0, Hash(1), PeerA, IPAddress.Loopback)!;
+        var port = a.Port;
         var b = PeerListener.Register(port, Hash(50), PeerB)!;
 
         a.Dispose();
@@ -274,15 +266,40 @@ public class SharedPeerListenerTests
         Assert.NotNull(await HandshakeAsync(port, Hash(50)));
 
         b.Dispose();
-        using var again = new TcpListener(IPAddress.Any, port);
+        using var again = new TcpListener(IPAddress.Loopback, port);
         again.Start();
+    }
+
+    [Fact]
+    public async Task The_answer_survives_a_peer_that_sends_more_than_its_handshake()
+    {
+        using var a = PeerListener.Register(0, Hash(1), PeerA, IPAddress.Loopback)!;
+        for (var attempt = 0; attempt < 3; attempt++)
+        {
+            using var client = new TcpClient();
+            await client.ConnectAsync(IPAddress.Loopback, a.Port);
+            var stream = client.GetStream();
+            var request = new byte[68 + 300];
+            request[0] = 19;
+            Encoding.ASCII.GetBytes("BitTorrent protocol").CopyTo(request, 1);
+            Hash(1).CopyTo(request, 28);
+            await stream.WriteAsync(request);
+
+            // A busy peer reads later: an abrupt close would have reset the connection and lost the answer by then.
+            await Task.Delay(300);
+            var reply = new byte[68];
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(3));
+            await stream.ReadExactlyAsync(reply, timeout.Token);
+
+            Assert.Equal(PeerA, reply[48..]);
+        }
     }
 
     [Fact]
     public async Task Answers_as_soon_as_the_info_hash_is_known()
     {
-        var port = FreePort();
-        using var a = PeerListener.Register(port, Hash(1), PeerA);
+        using var a = PeerListener.Register(0, Hash(1), PeerA, IPAddress.Loopback)!;
+        var port = a.Port;
 
         Assert.Equal(PeerA, (await HandshakeAsync(port, Hash(1), sendPeerId: false))![48..]);
     }
