@@ -26,6 +26,7 @@
     <Compile Include="..\RatioMaster.App\Services\CorruptFile.cs" Link="App\CorruptFile.cs" />
     <Compile Include="..\RatioMaster.App\Services\CrashLog.cs" Link="App\CrashLog.cs" />
     <Compile Include="..\RatioMaster.App\Services\SessionFactory.cs" Link="App\SessionFactory.cs" />
+    <Compile Include="..\RatioMaster.App\Services\StartupRegistration.cs" Link="App\StartupRegistration.cs" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

@@ -10,6 +10,9 @@ public sealed partial class UpdateViewModel(UpdateService service, ISettingsServ
     private static readonly TimeSpan StartupDelay = TimeSpan.FromSeconds(5);
 
     private ReleaseInfo? _release;
+
+    /// <summary>Raised when the check made at start finds a version to offer.</summary>
+    public event Action<ReleaseInfo>? UpdateAvailable;
     private CancellationTokenSource? _download;
 
     public string CurrentVersionText => "Version " + service.CurrentVersion;
@@ -66,6 +69,7 @@ public sealed partial class UpdateViewModel(UpdateService service, ISettingsServ
         if (outcome.Status == UpdateStatus.Available)
         {
             Offer(outcome.Release!);
+            UpdateAvailable?.Invoke(outcome.Release!);
         }
     }
 

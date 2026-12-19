@@ -33,6 +33,7 @@ public sealed partial class TorrentItemViewModel : ObservableObject
         "Uploaded above (MiB)",
         "Downloaded above (MiB)",
         "Leechers per seeder below",
+        "Ratio reached (all runs)",
     ];
 
     private readonly ISessionFactory _factory;
@@ -41,6 +42,11 @@ public sealed partial class TorrentItemViewModel : ObservableObject
     private readonly DispatcherQueue _ui;
     private readonly ILogger _logger;
     private SessionHandle? _handle;
+    private long _totalUploaded;
+    private long _totalDownloaded;
+
+    // Set while RatioMaster closes: the torrent was running and starts again next time.
+    private bool _resumeNextTime;
 
     public TorrentItemViewModel(
         TorrentMetadata torrent,
@@ -67,9 +73,36 @@ public sealed partial class TorrentItemViewModel : ObservableObject
         CustomKey = entry.CustomKey;
         CustomPort = entry.CustomPort;
         CustomNumWant = entry.CustomNumWant;
+        _totalUploaded = entry.TotalUploaded;
+        _totalDownloaded = entry.TotalDownloaded;
+        WasRunning = entry.WasRunning;
     }
 
     public event Action? OptionsChanged;
+
+    /// <summary>Raised on the UI thread when a run ends by itself: the tracker refused it or its stop condition was met.</summary>
+    public event Action<TorrentItemViewModel, SessionSnapshot>? RunEnded;
+
+    /// <summary>The torrent was running when RatioMaster last closed.</summary>
+    public bool WasRunning { get; private set; }
+
+    /// <summary>What every run sent, the current one included.</summary>
+    public long AllTimeUploaded => _totalUploaded + (IsRunning ? Snapshot?.Uploaded ?? 0 : 0);
+
+    /// <summary>What every run received, the current one included.</summary>
+    public long AllTimeDownloaded => _totalDownloaded + (IsRunning ? Snapshot?.Downloaded ?? 0 : 0);
+
+    public string AllTimeText => $"All runs: ↑ {ByteSize.Format(AllTimeUploaded)}  ·  ↓ {ByteSize.Format(AllTimeDownloaded)}"
+        + (AllTimeRatio is { } ratio ? $"  ·  ratio {ratio:0.00}" : string.Empty);
+
+    private double? AllTimeRatio
+    {
+        get
+        {
+            var basis = AllTimeDownloaded / 1024 >= 100 ? AllTimeDownloaded : Torrent.TotalLength;
+            return basis / 1024 < 100 ? null : Math.Round((double)AllTimeUploaded / basis, 2);
+        }
+    }
 
     public TorrentMetadata Torrent { get; }
 
@@ -267,6 +300,9 @@ public sealed partial class TorrentItemViewModel : ObservableObject
         UploadRateKiB = TorrentEntry.ToInt(UploadRateKiB),
         DownloadRateKiB = TorrentEntry.ToInt(DownloadRateKiB),
         InitialPercent = SavedPercent,
+        TotalUploaded = AllTimeUploaded,
+        TotalDownloaded = AllTimeDownloaded,
+        WasRunning = IsRunning || _resumeNextTime,
         StopKindIndex = StopKindIndex,
         StopValue = StopValue,
         CustomPeerId = (CustomPeerId ?? string.Empty).Trim(),
@@ -282,6 +318,8 @@ public sealed partial class TorrentItemViewModel : ObservableObject
             return;
         }
 
+        _resumeNextTime = false;
+        WasRunning = false;
         try
         {
             _handle = _factory.Create(Torrent, ToEntry());
@@ -296,15 +334,17 @@ public sealed partial class TorrentItemViewModel : ObservableObject
         _handle.Session.Start();
     }
 
-    public async Task StopAsync()
+    /// <param name="resumeNextTime">True when RatioMaster closes: a running torrent starts again at the next launch.</param>
+    public async Task StopAsync(bool resumeNextTime = false)
     {
         if (_handle is { } handle)
         {
+            _resumeNextTime = resumeNextTime;
             _handle = null;
             handle.Session.SnapshotChanged -= OnSnapshot;
             await handle.DisposeAsync();
             Apply(handle.Session.Snapshot);
-            KeepProgress(handle.Session.Snapshot);
+            EndRun(handle.Session.Snapshot);
         }
     }
 
@@ -401,17 +441,30 @@ public sealed partial class TorrentItemViewModel : ObservableObject
             _handle = null;
             handle.Session.SnapshotChanged -= OnSnapshot;
             _ = handle.DisposeAsync().AsTask();
-            KeepProgress(snapshot);
+            EndRun(snapshot);
             OnPropertyChanged(string.Empty);
+            if (snapshot.State == SessionState.Faulted || snapshot.StopConditionMet)
+            {
+                RunEnded?.Invoke(this, snapshot);
+            }
         }
     }
 
-    /// <summary>The next run starts where this one ended, so the tracker sees a consistent "left" and a finished torrent seeds.</summary>
-    private void KeepProgress(SessionSnapshot snapshot)
+    /// <summary>
+    /// The next run starts where this one ended, so the tracker sees a consistent "left" and a finished torrent seeds,
+    /// and what this run sent and received joins the totals.
+    /// </summary>
+    private void EndRun(SessionSnapshot snapshot)
     {
+        _totalUploaded += snapshot.Uploaded;
+        _totalDownloaded += snapshot.Downloaded;
         if (snapshot.ResumePercent is { } percent && percent > InitialPercent)
         {
             InitialPercent = percent;
+        }
+        else
+        {
+            OptionsChanged?.Invoke();
         }
     }
 }

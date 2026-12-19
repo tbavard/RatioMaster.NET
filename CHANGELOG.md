@@ -17,6 +17,11 @@ The history of the versions up to 0.43 (Windows Forms) is kept in `HISTORY.TXT`.
 - After a failed or refused announce, each new failure in a row doubles the wait (1, 2, 4... up to 30 minutes) instead of retrying every minute forever; a refusal's `retry in` (BEP 31) or `interval` is followed, and `retry in: never` ends the torrent unless refusals are ignored
 - The random upload variation can now reach its maximum
 - The default upload speed for new installations is 200 KiB/s instead of 12000 KiB/s
+- New stop condition *Ratio reached (all runs)*: the torrent stops once its ratio over all its runs reaches the value
+- What each torrent sent and received is kept across runs and restarts; the details show these totals with the ratio over all runs, and the status bar the total sent of all time
+- The torrents running when RatioMaster closes (or when Windows ends the session) start again at the next launch; this can be turned off in the settings
+- New setting to start RatioMaster when you sign in to Windows, in the notification area when it is used, otherwise minimized
+- Windows notifications when a torrent is refused or reaches its stop condition, and when an update is available, shown only when the window is not in front; a click opens RatioMaster (they can be turned off, and they keep the icon in the notification area)
 
 ## 2.2.0
 

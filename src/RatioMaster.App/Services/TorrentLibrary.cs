@@ -28,6 +28,15 @@ public sealed class TorrentEntry
 
     public int CustomNumWant { get; set; }
 
+    /// <summary>What all the runs of this torrent sent, in bytes.</summary>
+    public long TotalUploaded { get; set; }
+
+    /// <summary>What all the runs of this torrent received, in bytes.</summary>
+    public long TotalDownloaded { get; set; }
+
+    /// <summary>The torrent was running when RatioMaster closed (or Windows ended the session).</summary>
+    public bool WasRunning { get; set; }
+
     /// <summary>Converts a value coming from a NumberBox (NaN when the box is empty) to a bounded integer.</summary>
     public static int ToInt(double value, int max = int.MaxValue) =>
         double.IsNaN(value) || double.IsInfinity(value) ? 0 : (int)Math.Clamp(Math.Round(value), 0, max);
@@ -40,13 +49,18 @@ public sealed class TorrentEntry
         UploadRateKiB = Math.Max(0, UploadRateKiB),
         DownloadRateKiB = Math.Max(0, DownloadRateKiB),
         InitialPercent = Clean(InitialPercent, 100),
-        StopKindIndex = Math.Clamp(StopKindIndex, 0, 6),
+        StopKindIndex = Math.Clamp(StopKindIndex, 0, MaxStopKindIndex),
         StopValue = Clean(StopValue, 1_000_000_000),
         CustomPeerId = CustomPeerId ?? string.Empty,
         CustomKey = CustomKey ?? string.Empty,
         CustomPort = Math.Clamp(CustomPort, 0, 65535),
         CustomNumWant = Math.Clamp(CustomNumWant, 0, 1000),
+        TotalUploaded = Math.Max(0, TotalUploaded),
+        TotalDownloaded = Math.Max(0, TotalDownloaded),
+        WasRunning = WasRunning,
     };
+
+    public const int MaxStopKindIndex = (int)Core.Engine.StopKind.RatioAbove;
 
     private static double Clean(double value, double max) =>
         double.IsNaN(value) || double.IsInfinity(value) ? 0 : Math.Clamp(value, 0, max);
