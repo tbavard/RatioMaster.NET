@@ -2,6 +2,8 @@
   <PropertyGroup>
     <RootNamespace>RatioMaster.Core</RootNamespace>
     <AssemblyName>RatioMaster.Core</AssemblyName>
+    <!-- The application is published for these runtimes; the lock file must know them. -->
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Clients\clients.json" LogicalName="RatioMaster.Core.clients.json" />

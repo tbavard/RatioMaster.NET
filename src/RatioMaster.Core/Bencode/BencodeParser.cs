@@ -97,7 +97,10 @@ public static class BencodeParser
             var text = System.Text.Encoding.ASCII.GetString(digits);
             var leadingZero = digits.Length > 1 && digits[0] == (byte)'0';
             var negativeLeadingZero = digits.Length > 1 && digits[0] == (byte)'-' && digits[1] == (byte)'0';
+
+            // Bencode allows a minus sign but no plus sign.
             if (digits.IsEmpty
+                || digits[0] == (byte)'+'
                 || leadingZero
                 || negativeLeadingZero
                 || !long.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var number))

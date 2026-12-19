@@ -50,8 +50,6 @@ public sealed class TrayIcon : IDisposable
 
     public event Action? ExitRequested;
 
-    public bool IsVisible => _visible;
-
     public void Show()
     {
         if (_visible || _disposed)

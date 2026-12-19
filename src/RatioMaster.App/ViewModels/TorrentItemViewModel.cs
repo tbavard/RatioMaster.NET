@@ -282,16 +282,6 @@ public sealed partial class TorrentItemViewModel : ObservableObject
 
     public bool StopValueEnabled => CanEdit && StopKindIndex > 0;
 
-    public string StateText => Snapshot?.State switch
-    {
-        SessionState.Starting => "Starting",
-        SessionState.Running => "Running",
-        SessionState.Stopping => "Stopping",
-        SessionState.Stopped => "Stopped",
-        SessionState.Faulted => "Rejected by tracker",
-        _ => "Idle",
-    };
-
     public double ProgressPercent => Snapshot?.PercentComplete ?? (double.IsNaN(InitialPercent) ? 0 : Math.Clamp(InitialPercent, 0, 100));
 
     public string UploadedText => ByteSize.Format(Snapshot?.Uploaded ?? 0);
@@ -309,14 +299,6 @@ public sealed partial class TorrentItemViewModel : ObservableObject
     public string ElapsedText => DurationFormat.Format(Snapshot?.Elapsed ?? TimeSpan.Zero);
 
     public string NextAnnounceText => IsRunning && Snapshot is { } s ? DurationFormat.Format(s.UntilNextAnnounce) : "–";
-
-    public string SpeedText => IsRunning && Snapshot is { } s
-        ? $"↑ {ByteSize.Format(s.ActualUploadRate)}/s   ↓ {ByteSize.Format(s.ActualDownloadRate)}/s"
-        : string.Empty;
-
-    public string UploadSpeedText => IsRunning && Snapshot is { } s ? ByteSize.Format(s.ActualUploadRate) + "/s" : "–";
-
-    public string DownloadSpeedText => IsRunning && Snapshot is { } s ? ByteSize.Format(s.ActualDownloadRate) + "/s" : "–";
 
     /// <summary>The tracker error of the run, or why the torrent could not start.</summary>
     public string ErrorText => Snapshot?.LastError ?? _startError ?? string.Empty;

@@ -34,6 +34,8 @@ The history of the versions up to 0.43 (Windows Forms) is kept in `HISTORY.TXT`.
 - Dropping a folder or another file says that only .torrent files are added; dropping a torrent already in the list selects it
 - A custom peer ID that is not 20 bytes is pointed out under the box and refused at start, and a torrent that cannot start says why in its details
 - Fix: two dialogs at once (for example several invalid files dropped) no longer crash RatioMaster
+- Fix: a bencoded integer with a plus sign (`i+5e`), which bencode does not allow, is rejected
+- Releases come with a `SHA256SUMS.txt` file next to the archive
 
 ## 2.2.0
 

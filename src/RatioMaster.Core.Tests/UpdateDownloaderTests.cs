@@ -87,6 +87,18 @@ public sealed class UpdateDownloaderTests : IDisposable
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => downloader.PrepareAsync(Release(archive), _work, null, cancel.Token));
     }
 
+    /// <summary>Unlike Progress&lt;T&gt;, which posts each value to the thread pool, records it at once: no wait is needed.</summary>
+    private sealed class ImmediateProgress(List<double> values) : IProgress<double>
+    {
+        public void Report(double value)
+        {
+            lock (values)
+            {
+                values.Add(value);
+            }
+        }
+    }
+
     /// <summary>Sends a few bytes, then nothing, like a connection that died without closing.</summary>
     private sealed class StallingStream(byte[] start) : Stream
     {
@@ -166,8 +178,7 @@ public sealed class UpdateDownloaderTests : IDisposable
         var values = new List<double>();
         var downloader = Create(_ => StubHandler.Bytes(archive));
 
-        await downloader.PrepareAsync(Release(archive), _work, new Progress<double>(values.Add), CancellationToken.None);
-        await Task.Delay(50);
+        await downloader.PrepareAsync(Release(archive), _work, new ImmediateProgress(values), CancellationToken.None);
 
         Assert.NotEmpty(values);
         Assert.Equal(1.0, values.Max());
