@@ -8,16 +8,24 @@ public sealed class UpdateDownloader
 {
     private const long DefaultMaxExtractedBytes = 2L * 1024 * 1024 * 1024;
     private const string ExecutableName = "RatioMaster.exe";
+    private static readonly TimeSpan DefaultStallTimeout = TimeSpan.FromSeconds(30);
 
     private readonly HttpClient _http;
     private readonly Func<Uri, bool> _isAllowed;
     private readonly long _maxExtractedBytes;
+    private readonly TimeSpan _stallTimeout;
 
-    public UpdateDownloader(HttpClient http, Func<Uri, bool>? isAllowed = null, long maxExtractedBytes = DefaultMaxExtractedBytes)
+    /// <param name="stallTimeout">The download fails when nothing arrives for this long (30 seconds by default).</param>
+    public UpdateDownloader(
+        HttpClient http,
+        Func<Uri, bool>? isAllowed = null,
+        long maxExtractedBytes = DefaultMaxExtractedBytes,
+        TimeSpan? stallTimeout = null)
     {
         _http = http;
         _isAllowed = isAllowed ?? IsGitHubUrl;
         _maxExtractedBytes = maxExtractedBytes;
+        _stallTimeout = stallTimeout ?? DefaultStallTimeout;
     }
 
     /// <summary>Only HTTPS addresses served by GitHub are trusted as download sources.</summary>
@@ -150,9 +158,11 @@ public sealed class UpdateDownloader
     {
         try
         {
+            using var stall = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            stall.CancelAfter(_stallTimeout);
             using var request = new HttpRequestMessage(HttpMethod.Get, asset.DownloadUrl);
             request.Headers.UserAgent.Add(new System.Net.Http.Headers.ProductInfoHeaderValue("RatioMaster-Updater", "1.0"));
-            using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
+            using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, stall.Token)
                 .ConfigureAwait(false);
 
             if (response.RequestMessage?.RequestUri is { } finalUrl && !_isAllowed(finalUrl))
@@ -165,13 +175,14 @@ public sealed class UpdateDownloader
 
             using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
             long received = 0;
-            await using (var source = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false))
+            await using (var source = await response.Content.ReadAsStreamAsync(stall.Token).ConfigureAwait(false))
             await using (var file = new FileStream(archivePath, FileMode.Create, FileAccess.Write, FileShare.None, 81920, useAsync: true))
             {
                 var buffer = new byte[81920];
                 int read;
-                while ((read = await source.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) > 0)
+                while ((read = await source.ReadAsync(buffer, stall.Token).ConfigureAwait(false)) > 0)
                 {
+                    stall.CancelAfter(_stallTimeout);
                     await file.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
                     hash.AppendData(buffer, 0, read);
                     received += read;
@@ -204,10 +215,10 @@ public sealed class UpdateDownloader
             DeleteQuietly(archivePath);
             throw new UpdateException("The archive could not be saved: " + ex.Message, ex);
         }
-        catch (TaskCanceledException ex) when (!cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException ex) when (!cancellationToken.IsCancellationRequested)
         {
             DeleteQuietly(archivePath);
-            throw new UpdateException("The download timed out.", ex);
+            throw new UpdateException($"The download stalled: nothing arrived for {_stallTimeout.TotalSeconds:0} seconds.", ex);
         }
         catch
         {

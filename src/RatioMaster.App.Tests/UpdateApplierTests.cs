@@ -36,8 +36,113 @@ public sealed class UpdateApplierTests : IDisposable
         ("Assets/Main.ico", "new icon"),
         ("Assets/Added.png", "new asset"));
 
-    private static bool Apply(string source, string target, Func<bool> wait, List<string> started, List<string> log, int attempts = 3) =>
-        UpdateApplier.Apply(source, target, wait, started.Add, log.Add, attempts, TimeSpan.FromMilliseconds(5));
+    private static bool Apply(
+        string source,
+        string target,
+        Func<bool> wait,
+        List<string> started,
+        List<string> log,
+        int attempts = 3,
+        Func<bool>? confirmStart = null) =>
+        UpdateApplier.Apply(source, target, wait, started.Add, log.Add, attempts, TimeSpan.FromMilliseconds(5), confirmStart);
+
+    private static string Package(TempDirectory dir, string name)
+    {
+        var folder = dir.File(name);
+        foreach (var (path, content) in new[]
+        {
+            ("RatioMaster.exe", "launcher"),
+            ("app/RatioMaster.exe", "new exe"),
+            ("app/RatioMaster.dll", "new dll"),
+            ("app/Assets/Main.ico", "new icon"),
+        })
+        {
+            var full = Path.Combine(folder, path);
+            Directory.CreateDirectory(Path.GetDirectoryName(full)!);
+            File.WriteAllText(full, content);
+        }
+
+        return folder;
+    }
+
+    [Fact]
+    public void The_files_of_the_user_stay_in_the_installed_folder()
+    {
+        var target = Folder(
+            "install",
+            ("RatioMaster.exe", "old exe"),
+            ("RatioMaster.dll", "old dll"),
+            ("stale-library.dll", "removed in the new version"),
+            ("Assets/Main.ico", "old icon"),
+            ("fr-FR/Microsoft.ui.xaml.dll.mui", "old resource"),
+            ("my torrents/linux.torrent", "torrent of the user"),
+            ("notes.txt", "notes of the user"));
+
+        Assert.True(Apply(Package(_dir, "staged-package"), target, () => true, [], []));
+
+        Assert.Equal("torrent of the user", File.ReadAllText(Path.Combine(target, "my torrents", "linux.torrent")));
+        Assert.Equal("notes of the user", File.ReadAllText(Path.Combine(target, "notes.txt")));
+        Assert.Equal("launcher", File.ReadAllText(Path.Combine(target, "RatioMaster.exe")));
+        Assert.False(File.Exists(Path.Combine(target, "stale-library.dll")));
+        Assert.False(Directory.Exists(Path.Combine(target, "fr-FR")));
+        Assert.False(Directory.Exists(Path.Combine(target, "Assets")));
+        Assert.False(File.Exists(Path.Combine(target + UpdateApplier.BackupSuffix, "notes.txt")));
+    }
+
+    [Fact]
+    public void Restores_the_previous_version_when_the_new_one_does_not_start()
+    {
+        var target = Folder("install", ("RatioMaster.exe", "old exe"), ("RatioMaster.dll", "old dll"), ("notes.txt", "notes"));
+        var started = new List<string>();
+        var log = new List<string>();
+
+        var applied = Apply(Package(_dir, "staged-package"), target, () => true, started, log, confirmStart: () => false);
+
+        Assert.False(applied);
+        Assert.Equal("old exe", File.ReadAllText(Path.Combine(target, "RatioMaster.exe")));
+        Assert.Equal("old dll", File.ReadAllText(Path.Combine(target, "RatioMaster.dll")));
+        Assert.Equal("notes", File.ReadAllText(Path.Combine(target, "notes.txt")));
+        Assert.False(Directory.Exists(Path.Combine(target, "app")));
+        Assert.False(Directory.Exists(target + UpdateApplier.BackupSuffix));
+        Assert.Equal([Path.Combine(target, "RatioMaster.exe"), Path.Combine(target, "RatioMaster.exe")], started);
+        Assert.Contains(log, line => line.Contains("did not start"));
+    }
+
+    [Fact]
+    public void Keeps_the_new_version_once_it_has_started()
+    {
+        var target = Folder("install", ("RatioMaster.exe", "old exe"), ("RatioMaster.dll", "old dll"));
+
+        Assert.True(Apply(Package(_dir, "staged-package"), target, () => true, [], [], confirmStart: () => true));
+
+        Assert.Equal("new dll", File.ReadAllText(Path.Combine(target, "app", "RatioMaster.dll")));
+    }
+
+    [Theory]
+    [InlineData("RatioMaster.exe", true)]
+    [InlineData(@"app\anything.txt", true)]
+    [InlineData("RatioMaster.dll", true)]
+    [InlineData(@"Assets\Main.ico", true)]
+    [InlineData("Microsoft.WindowsAppRuntime.dll", true)]
+    [InlineData(@"fr-FR\Microsoft.ui.xaml.dll.mui", true)]
+    [InlineData("RatioMaster.deps.json", true)]
+    [InlineData("linux.torrent", false)]
+    [InlineData(@"my files\notes.txt", false)]
+    [InlineData("application.txt", false)]
+    public void Tells_application_files_from_the_files_of_the_user(string relativePath, bool expected)
+    {
+        var source = Package(_dir, "source-" + Guid.NewGuid().ToString("N"));
+
+        Assert.Equal(expected, UpdateApplier.IsApplicationFile(relativePath, source));
+    }
+
+    [Fact]
+    public void Only_a_copy_in_the_staging_folder_may_apply_an_update()
+    {
+        Assert.True(UpdateApplier.IsStagedCopy(@"C:\Users\me\AppData\Local\RatioMaster\update\2.3.0\extracted\RatioMaster\app\", @"C:\Users\me\AppData\Local\RatioMaster\update"));
+        Assert.False(UpdateApplier.IsStagedCopy(@"C:\Users\me\AppData\Local\RatioMaster\update-evil\RatioMaster\", @"C:\Users\me\AppData\Local\RatioMaster\update"));
+        Assert.False(UpdateApplier.IsStagedCopy(@"C:\Tools\RatioMaster\app\", @"C:\Users\me\AppData\Local\RatioMaster\update"));
+    }
 
     [Fact]
     public void Replaces_the_installation_with_the_new_version_and_keeps_a_backup()

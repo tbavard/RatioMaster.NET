@@ -257,13 +257,16 @@ public sealed partial class TorrentItemViewModel : ObservableObject
 
     public bool HasError => !string.IsNullOrEmpty(ErrorText);
 
+    /// <summary>While a torrent runs, what it has completed so far, so a crash or a Windows restart does not lose it.</summary>
+    private double SavedPercent => IsRunning && Snapshot?.ResumePercent is { } percent && percent > InitialPercent ? percent : InitialPercent;
+
     public TorrentEntry ToEntry() => new TorrentEntry
     {
         InfoHash = Torrent.InfoHashHex,
         ClientName = ClientName,
         UploadRateKiB = TorrentEntry.ToInt(UploadRateKiB),
         DownloadRateKiB = TorrentEntry.ToInt(DownloadRateKiB),
-        InitialPercent = InitialPercent,
+        InitialPercent = SavedPercent,
         StopKindIndex = StopKindIndex,
         StopValue = StopValue,
         CustomPeerId = (CustomPeerId ?? string.Empty).Trim(),

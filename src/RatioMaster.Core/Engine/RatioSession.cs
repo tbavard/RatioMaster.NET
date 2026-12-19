@@ -227,9 +227,13 @@ public sealed class RatioSession : IAsyncDisposable
         {
             _listener?.Dispose();
             _listener = null;
-            if (announceStopped && _state != SessionState.Idle)
+            if (announceStopped && _startedOn.Count > 0)
             {
                 await SendStoppedAsync().ConfigureAwait(false);
+            }
+            else if (_state != SessionState.Faulted)
+            {
+                SetState(SessionState.Stopped);
             }
         }
     }
@@ -252,31 +256,41 @@ public sealed class RatioSession : IAsyncDisposable
         }
     }
 
+    /// <summary>Every tracker that accepted our "started" hears that we leave, and only those.</summary>
     private async Task SendStoppedAsync()
     {
         SetState(SessionState.Stopping);
         using var timeout = new CancellationTokenSource(StopAnnounceTimeout);
-        try
+        foreach (var tracker in _torrent.Trackers.Where(t => _startedOn.Contains(t.OriginalString)).ToList())
         {
-            await AnnounceAsync(AnnounceEvent.Stopped, timeout.Token).ConfigureAwait(false);
-        }
-        catch (OperationCanceledException)
-        {
-            _logger.LogWarning("The final 'stopped' announce timed out.");
+            try
+            {
+                await AnnounceAsync(AnnounceEvent.Stopped, timeout.Token, tracker).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+                _logger.LogWarning("The final 'stopped' announce timed out.");
+                break;
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                _logger.LogWarning("The final 'stopped' announce failed: {Message}", ex.Message);
+            }
         }
 
         SetState(SessionState.Stopped);
     }
 
     /// <summary>Returns false when the session must end because the tracker refused it.</summary>
-    private async Task<bool> AnnounceAsync(AnnounceEvent announceEvent, CancellationToken cancellationToken)
+    private async Task<bool> AnnounceAsync(AnnounceEvent announceEvent, CancellationToken cancellationToken, Uri? target = null)
     {
         _sinceAnnounce = TimeSpan.Zero;
         _sinceAttempt = TimeSpan.Zero;
         RefreshKeyIfDue(announceEvent);
-        var tracker = CurrentTracker.OriginalString;
+        var trackerUri = target ?? CurrentTracker;
+        var tracker = trackerUri.OriginalString;
         var parameters = new AnnounceParameters(
-            CurrentTracker,
+            trackerUri,
             _torrent.InfoHash,
             _identity,
             _port,
@@ -301,6 +315,11 @@ public sealed class RatioSession : IAsyncDisposable
         {
             _lastError = ex.Message;
             _logger.LogWarning("Announce ({Event}) failed: {Message}", label, ex.Message);
+            if (announceEvent == AnnounceEvent.Stopped)
+            {
+                return true;
+            }
+
             SwitchTracker();
             ScheduleRetry();
             Publish();
