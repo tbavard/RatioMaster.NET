@@ -88,7 +88,7 @@ public sealed class TorrentMetadata
             throw new TorrentFormatException("The piece hashes are damaged.");
         }
 
-        var name = info.GetString("name") ?? string.Empty;
+        var name = info.GetString("name.utf-8") ?? info.GetString("name") ?? string.Empty;
         var files = ReadFiles(info, name);
         long total;
         try
@@ -165,7 +165,7 @@ public sealed class TorrentMetadata
             {
                 throw new TorrentFormatException("A file entry has a negative length.");
             }
-            var parts = entry.Get<BList>("path")?.OfType<BString>().Select(part => part.Text)
+            var parts = (entry.Get<BList>("path.utf-8") ?? entry.Get<BList>("path"))?.OfType<BString>().Select(part => part.Text)
                 ?? throw new TorrentFormatException("A file entry has no path.");
             files.Add(new TorrentFileEntry(string.Join('/', parts), fileLength));
         }

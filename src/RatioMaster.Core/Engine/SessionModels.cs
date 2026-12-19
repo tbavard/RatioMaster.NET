@@ -47,6 +47,9 @@ public sealed record SessionSettings
     /// <summary>Peers requested from the tracker; 0 uses the client's default.</summary>
     public int NumWant { get; init; }
 
+    /// <summary>How often a new key is drawn, for clients that do it (uTorrent); null keeps the same key.</summary>
+    public TimeSpan? KeyRefresh { get; init; }
+
     /// <summary>Bytes per second.</summary>
     public long UploadRate { get; init; } = 60 * 1024;
 
@@ -122,6 +125,14 @@ public sealed record SessionSnapshot
     public string? LastError { get; init; }
 
     public double PercentComplete => TotalSize == 0 ? 100 : Math.Round((TotalSize - Left) * 100.0 / TotalSize, 2);
+
+    /// <summary>
+    /// The progress to start the next run from, rounded down to 0.01 % so a torrent never resumes as complete
+    /// before it is; null when this run downloaded nothing.
+    /// </summary>
+    public double? ResumePercent => Downloaded > 0 && TotalSize > 0
+        ? Math.Floor((TotalSize - Left) * 10000.0 / TotalSize) / 100
+        : null;
 
     /// <summary>Uploaded divided by what was downloaded, or by the size of the torrent when it was already complete.</summary>
     public double? Ratio

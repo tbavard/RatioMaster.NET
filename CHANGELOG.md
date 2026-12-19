@@ -12,6 +12,14 @@ The history of the versions up to 0.43 (Windows Forms) is kept in `HISTORY.TXT`.
 - Peer ids follow each client: Transmission's check character, uTorrent's SHA-1 check bytes and build number, libtorrent's unescaped characters; Transmission's key is a variable-length hex number; random bytes are never zero
 - Vuze asks for fewer peers while seeding, BitComet 2.x keeps its numwant on stop, and older BitComet leaves its local address out of the started announce
 - Removed: uTorrent 3.5.5, Transmission 4.0.6 and 2.92, qBittorrent 5.1.2 and 5.0.3 (written from memory and wrong in several fields), and uTorrent 3.2.0 (its peer id was 22 bytes long); a torrent using one of them moves to the closest remaining version
+- A `completed` event the tracker did not get is sent again with the next announce
+- After a switch to another tracker of the torrent, that tracker first gets its own `started`
+- Counters start with the first tracker answer, so no upload builds up before the tracker knows the torrent
+- Every torrent of a client announces the same port, drawn once from that client's usual range and kept between runs; the torrents on one port share a single peer listener, each answering with its own peer id
+- uTorrent and BitTorrent draw a new key every 10 minutes, like the real clients
+- A torrent resumes where its last run stopped (rounded down to 0.01 %), so a finished download comes back as a seed
+- The peer listener answers as soon as the info-hash has arrived and waits up to 5 seconds for it
+- A `.torrent` file or tracker answer followed by extra bytes (such as a newline) is accepted; `name.utf-8` and `path.utf-8` are preferred when present
 
 ## 2.0.4
 

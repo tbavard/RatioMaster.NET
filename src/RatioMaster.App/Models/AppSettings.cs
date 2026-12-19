@@ -21,6 +21,9 @@ public sealed class AppSettings
 
     public string ClientName { get; set; } = ClientCatalog.DefaultClientName;
 
+    /// <summary>The listening port of each emulated client, drawn once and kept, as a real client keeps its port.</summary>
+    public Dictionary<string, int> ClientPorts { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
     public int UploadRateKiB { get; set; } = 12000;
 
     public int DownloadRateKiB { get; set; } = 25;

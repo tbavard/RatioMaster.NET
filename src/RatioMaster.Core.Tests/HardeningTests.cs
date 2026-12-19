@@ -251,7 +251,7 @@ public class PeerListenerResilienceTests
                 idle.Add(client);
             }
 
-            await Task.Delay(1800);
+            await Task.Delay(5600);
 
             using var peer = new TcpClient();
             await peer.ConnectAsync(IPAddress.Loopback, listener.Port);

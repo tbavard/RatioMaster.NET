@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -5,48 +6,75 @@ using System.Text;
 namespace RatioMaster.Core.Net;
 
 /// <summary>
-/// Accepts incoming connections on the announced port and answers BitTorrent handshakes for one
-/// torrent, so the port looks open to peers and trackers that probe it.
+/// Accepts incoming connections on the announced port and answers BitTorrent handshakes, so the port looks
+/// open to peers and trackers that probe it. One listener serves every torrent announced on its port, each
+/// with its own peer id, as a real client does.
 /// </summary>
 public sealed class PeerListener : IDisposable
 {
     private const string Protocol = "BitTorrent protocol";
     private const int HandshakeLength = 68;
+    private const int InfoHashEnd = 48;
     private const int MaxPendingConnections = 64;
-    private static readonly TimeSpan ReadTimeout = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan ReadTimeout = TimeSpan.FromSeconds(5);
+    private static readonly ConcurrentDictionary<int, PeerListener> Shared = new();
+    private static readonly object SharedGate = new();
 
     private readonly TcpListener _listener;
     private readonly CancellationTokenSource _cts = new();
-    private readonly byte[] _infoHash;
-    private readonly byte[] _peerId;
+    private readonly ConcurrentDictionary<string, byte[]> _torrents = new();
     private readonly Task _acceptLoop;
     private readonly SemaphoreSlim _slots = new(MaxPendingConnections);
 
-    private PeerListener(TcpListener listener, byte[] infoHash, byte[] peerId)
+    private PeerListener(TcpListener listener)
     {
         _listener = listener;
-        _infoHash = infoHash;
-        _peerId = NormalizePeerId(peerId);
         Port = ((IPEndPoint)listener.LocalEndpoint).Port;
         _acceptLoop = Task.Run(AcceptLoopAsync);
     }
 
     public int Port { get; }
 
-    /// <summary>Starts listening, or returns null when the port cannot be bound (for example it is already in use).</summary>
+    /// <summary>Starts a listener of its own for one torrent, or returns null when the port cannot be bound.</summary>
     public static PeerListener? TryStart(int port, byte[] infoHash, byte[] peerId, IPAddress? address = null)
     {
-        var listener = new TcpListener(address ?? IPAddress.Any, port);
-        try
-        {
-            listener.Start();
-        }
-        catch (SocketException)
-        {
-            return null;
-        }
+        var listener = TryBind(port, address);
+        listener?.Add(infoHash, peerId);
+        return listener;
+    }
 
-        return new PeerListener(listener, infoHash, peerId);
+    /// <summary>
+    /// Answers for this torrent on the port, sharing the listener with the other torrents announced on it.
+    /// Returns null when the port cannot be bound. Disposing the result stops answering for the torrent.
+    /// </summary>
+    public static IDisposable? Register(int port, byte[] infoHash, byte[] peerId)
+    {
+        lock (SharedGate)
+        {
+            if (!Shared.TryGetValue(port, out var listener))
+            {
+                listener = TryBind(port, null);
+                if (listener is null)
+                {
+                    return null;
+                }
+
+                Shared[port] = listener;
+            }
+
+            var key = listener.Add(infoHash, peerId);
+            return new Registration(() =>
+            {
+                lock (SharedGate)
+                {
+                    listener._torrents.TryRemove(key, out _);
+                    if (listener._torrents.IsEmpty && Shared.TryRemove(port, out _))
+                    {
+                        listener.Dispose();
+                    }
+                }
+            });
+        }
     }
 
     public void Dispose()
@@ -64,11 +92,28 @@ public sealed class PeerListener : IDisposable
         _cts.Dispose();
     }
 
-    private static byte[] NormalizePeerId(byte[] peerId)
+    private static PeerListener? TryBind(int port, IPAddress? address)
     {
-        var result = new byte[20];
-        Array.Copy(peerId, result, Math.Min(peerId.Length, result.Length));
-        return result;
+        var listener = new TcpListener(address ?? IPAddress.Any, port);
+        try
+        {
+            listener.Start();
+        }
+        catch (SocketException)
+        {
+            return null;
+        }
+
+        return new PeerListener(listener);
+    }
+
+    private string Add(byte[] infoHash, byte[] peerId)
+    {
+        var normalized = new byte[20];
+        Array.Copy(peerId, normalized, Math.Min(peerId.Length, normalized.Length));
+        var key = Convert.ToHexString(infoHash);
+        _torrents[key] = normalized;
+        return key;
     }
 
     private async Task AcceptLoopAsync()
@@ -116,6 +161,7 @@ public sealed class PeerListener : IDisposable
         }
     }
 
+    /// <summary>The info-hash ends at byte 48: answer then, without waiting for the peer id some peers send late.</summary>
     private async Task HandleCoreAsync(TcpClient client)
     {
         try
@@ -124,11 +170,13 @@ public sealed class PeerListener : IDisposable
             timeout.CancelAfter(ReadTimeout);
 
             var stream = client.GetStream();
-            var buffer = new byte[HandshakeLength];
+            var buffer = new byte[InfoHashEnd];
             await stream.ReadExactlyAsync(buffer, timeout.Token).ConfigureAwait(false);
-            if (IsHandshakeForThisTorrent(buffer))
+            if (buffer[0] == Protocol.Length
+                && buffer.AsSpan(1, Protocol.Length).SequenceEqual(Encoding.ASCII.GetBytes(Protocol))
+                && _torrents.TryGetValue(Convert.ToHexString(buffer, 28, 20), out var peerId))
             {
-                await stream.WriteAsync(BuildHandshake(), timeout.Token).ConfigureAwait(false);
+                await stream.WriteAsync(BuildHandshake(buffer.AsSpan(28, 20), peerId), timeout.Token).ConfigureAwait(false);
             }
         }
         catch (Exception ex) when (ex is IOException or OperationCanceledException or SocketException or ObjectDisposedException)
@@ -136,18 +184,20 @@ public sealed class PeerListener : IDisposable
         }
     }
 
-    private bool IsHandshakeForThisTorrent(ReadOnlySpan<byte> buffer) =>
-        buffer[0] == Protocol.Length
-        && buffer.Slice(1, Protocol.Length).SequenceEqual(Encoding.ASCII.GetBytes(Protocol))
-        && buffer.Slice(28, 20).SequenceEqual(_infoHash);
-
-    private byte[] BuildHandshake()
+    private static byte[] BuildHandshake(ReadOnlySpan<byte> infoHash, byte[] peerId)
     {
         var handshake = new byte[HandshakeLength];
         handshake[0] = (byte)Protocol.Length;
         Encoding.ASCII.GetBytes(Protocol).CopyTo(handshake, 1);
-        _infoHash.CopyTo(handshake, 28);
-        _peerId.CopyTo(handshake, 48);
+        infoHash.CopyTo(handshake.AsSpan(28));
+        peerId.CopyTo(handshake, 48);
         return handshake;
+    }
+
+    private sealed class Registration(Action release) : IDisposable
+    {
+        private Action? _release = release;
+
+        public void Dispose() => Interlocked.Exchange(ref _release, null)?.Invoke();
     }
 }

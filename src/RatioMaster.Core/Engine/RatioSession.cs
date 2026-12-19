@@ -22,7 +22,7 @@ public sealed class RatioSession : IAsyncDisposable
 
     private readonly TorrentMetadata _torrent;
     private readonly ClientProfile _profile;
-    private readonly ClientIdentity _identity;
+    private ClientIdentity _identity;
     private readonly SessionSettings _settings;
     private readonly ITrackerClient _tracker;
     private readonly TimeProvider _time;
@@ -43,8 +43,15 @@ public sealed class RatioSession : IAsyncDisposable
     private int? _seeders;
     private int? _leechers;
     private string? _lastError;
-    private PeerListener? _listener;
-    private bool _startAccepted;
+    private IDisposable? _listener;
+
+    // Trackers that accepted our "started": after a failover the next tracker gets its own.
+    private readonly HashSet<string> _startedOn = new(StringComparer.Ordinal);
+
+    // Counters only grow once a tracker has answered, as a real client has no peers before that.
+    private bool _counting;
+    private bool _completedPending;
+    private TimeSpan _sinceKey;
     private int _consecutiveRefusals;
     private int _trackerIndex;
 
@@ -71,7 +78,7 @@ public sealed class RatioSession : IAsyncDisposable
         _random = random ?? Random.Shared;
         _logger = logger ?? NullLogger.Instance;
 
-        _port = _settings.Port > 0 ? _settings.Port : _random.Next(1025, 65535);
+        _port = _settings.Port > 0 ? _settings.Port : PortRanges.Pick(profile.PortRanges, _random);
         _interval = Math.Clamp(settings.Interval, MinInterval, MaxInterval);
         _transfer = new TransferState(
             torrent.TotalLength,
@@ -173,8 +180,10 @@ public sealed class RatioSession : IAsyncDisposable
                 _elapsed += delta;
                 _sinceAnnounce += delta;
                 _sinceAttempt += delta;
+                _sinceKey += delta;
 
-                var completed = _transfer.Advance(delta > MaxCreditedStep ? MaxCreditedStep : delta);
+                var completed = _counting && _transfer.Advance(delta > MaxCreditedStep ? MaxCreditedStep : delta);
+                _completedPending |= completed;
                 Publish();
 
                 if (_settings.StopCondition.IsMet(Snapshot))
@@ -194,7 +203,7 @@ public sealed class RatioSession : IAsyncDisposable
                 {
                     _announceRequested = false;
                     RandomizeRates();
-                    var regular = _startAccepted ? AnnounceEvent.None : AnnounceEvent.Started;
+                    var regular = NextEvent();
                     if (!await AnnounceAsync(regular, cancellationToken).ConfigureAwait(false))
                     {
                         announceStopped = false;
@@ -232,7 +241,7 @@ public sealed class RatioSession : IAsyncDisposable
             return;
         }
 
-        _listener = PeerListener.TryStart(_port, _torrent.InfoHash, PercentEncoding.Decode(_identity.PeerId));
+        _listener = PeerListener.Register(_port, _torrent.InfoHash, PercentEncoding.Decode(_identity.PeerId));
         if (_listener is null)
         {
             _logger.LogWarning("Port {Port} is already in use, not listening for peers.", _port);
@@ -264,6 +273,8 @@ public sealed class RatioSession : IAsyncDisposable
     {
         _sinceAnnounce = TimeSpan.Zero;
         _sinceAttempt = TimeSpan.Zero;
+        RefreshKeyIfDue(announceEvent);
+        var tracker = CurrentTracker.OriginalString;
         var parameters = new AnnounceParameters(
             CurrentTracker,
             _torrent.InfoHash,
@@ -301,15 +312,25 @@ public sealed class RatioSession : IAsyncDisposable
             _lastError = response.FailureReason;
             _logger.LogWarning("Announce ({Event}) refused by the tracker: {Reason}", label, response.FailureReason);
             _consecutiveRefusals++;
+            _counting |= _settings.IgnoreTrackerFailure;
             ScheduleRetry();
             Publish();
             return _settings.IgnoreTrackerFailure
-                || (_startAccepted && announceEvent != AnnounceEvent.Started && _consecutiveRefusals < MaxConsecutiveRefusals);
+                || (_startedOn.Count > 0 && announceEvent != AnnounceEvent.Started && _consecutiveRefusals < MaxConsecutiveRefusals);
         }
 
         _lastError = null;
         _consecutiveRefusals = 0;
-        _startAccepted |= announceEvent == AnnounceEvent.Started;
+        _counting = true;
+        if (announceEvent == AnnounceEvent.Started)
+        {
+            _startedOn.Add(tracker);
+        }
+
+        if (announceEvent == AnnounceEvent.Completed)
+        {
+            _completedPending = false;
+        }
         if (response.WarningMessage is not null)
         {
             _logger.LogWarning("Tracker warning: {Message}", response.WarningMessage);
@@ -340,6 +361,26 @@ public sealed class RatioSession : IAsyncDisposable
     }
 
     private Uri CurrentTracker => _torrent.Trackers[_trackerIndex % _torrent.Trackers.Count];
+
+    /// <summary>
+    /// The event of a regular announce: "started" until the current tracker accepted one, then a "completed" the
+    /// tracker has not accepted yet (a lost one is sent again), otherwise none.
+    /// </summary>
+    private AnnounceEvent NextEvent() =>
+        !_startedOn.Contains(CurrentTracker.OriginalString) ? AnnounceEvent.Started
+        : _completedPending ? AnnounceEvent.Completed
+        : AnnounceEvent.None;
+
+    /// <summary>Some clients (uTorrent) draw a new key every few minutes; the next announce carries it.</summary>
+    private void RefreshKeyIfDue(AnnounceEvent announceEvent)
+    {
+        if (_settings.KeyRefresh is { } every && every > TimeSpan.Zero && announceEvent != AnnounceEvent.Stopped && _sinceKey >= every)
+        {
+            _identity = _identity with { Key = IdentityTemplate.Expand(_profile.KeyTemplate, _random, _profile.Unreserved) };
+            _sinceKey = TimeSpan.Zero;
+            _logger.LogDebug("New tracker key: {Key}", _identity.Key);
+        }
+    }
 
     /// <summary>When a tracker does not answer, the next attempt goes to the next tracker of the torrent, if it has several.</summary>
     private void SwitchTracker()

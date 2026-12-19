@@ -88,7 +88,6 @@ public class BencodeTests
     [InlineData("d")]
     [InlineData("l")]
     [InlineData("di1ei2ee")]
-    [InlineData("i1ei2e")]
     [InlineData("x")]
     public void Rejects_malformed_documents(string input)
     {
@@ -100,6 +99,14 @@ public class BencodeTests
     {
         var input = new string('l', 200) + new string('e', 200);
         Assert.Throws<BencodeException>(() => BencodeParser.Parse(Bytes(input)));
+    }
+
+    [Fact]
+    public void Bytes_after_the_root_value_are_ignored()
+    {
+        var root = BencodeParser.ParseDictionary(Bytes("d1:ai1ee\r\n"));
+
+        Assert.Equal(1, root.GetInteger("a"));
     }
 
     [Fact]

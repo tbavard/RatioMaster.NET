@@ -229,7 +229,7 @@ public class RatioSessionTests
     }
 
     [Fact]
-    public async Task Network_errors_do_not_end_the_session()
+    public async Task Network_errors_do_not_end_the_session_and_nothing_is_counted_before_an_answer()
     {
         _tracker.Handler = _ => throw new TrackerException("unreachable");
         await using var session = CreateSession(_tracker, _time, Settings());
@@ -239,7 +239,7 @@ public class RatioSessionTests
 
         Assert.Equal(SessionState.Running, session.Snapshot.State);
         Assert.Equal("unreachable", session.Snapshot.LastError);
-        Assert.Equal(16384 * 3, session.Snapshot.Uploaded);
+        Assert.Equal(0, session.Snapshot.Uploaded);
     }
 
     [Fact]

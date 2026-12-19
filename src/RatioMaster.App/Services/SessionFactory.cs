@@ -31,6 +31,7 @@ public sealed class SessionFactory(
     ILoggerFactory loggerFactory) : ISessionFactory
 {
     private static readonly Lazy<string> LocalIp = new(DetectLocalIp);
+    private static readonly object PortsGate = new();
 
     public SessionHandle Create(TorrentMetadata torrent, TorrentEntry options)
     {
@@ -44,8 +45,11 @@ public sealed class SessionFactory(
 
         var sessionSettings = new SessionSettings
         {
-            Port = options.CustomPort,
+            Port = options.CustomPort > 0 ? options.CustomPort : PortFor(profile),
             NumWant = options.CustomNumWant,
+            KeyRefresh = string.IsNullOrWhiteSpace(options.CustomKey) && profile.KeyRefreshMinutes > 0
+                ? TimeSpan.FromMinutes(profile.KeyRefreshMinutes)
+                : null,
             UploadRate = options.UploadRateKiB * 1024L,
             DownloadRate = options.DownloadRateKiB * 1024L,
             InitialPercentComplete = options.InitialPercent,
@@ -71,6 +75,24 @@ public sealed class SessionFactory(
             logger: loggerFactory.CreateLogger(LogEntry.TorrentCategoryPrefix + torrent.Name));
 
         return new SessionHandle(session, tracker);
+    }
+
+    /// <summary>Every torrent of a client announces the same port, kept between runs, as the real client does.</summary>
+    private int PortFor(ClientProfile profile)
+    {
+        lock (PortsGate)
+        {
+            var ports = settings.Current.ClientPorts;
+            if (ports.TryGetValue(profile.Name, out var port) && PortRanges.Contains(profile.PortRanges, port))
+            {
+                return port;
+            }
+
+            port = PortRanges.Pick(profile.PortRanges, Random.Shared);
+            ports[profile.Name] = port;
+            settings.Save();
+            return port;
+        }
     }
 
     private static ClientIdentity BuildIdentity(ClientProfile profile, TorrentEntry options)

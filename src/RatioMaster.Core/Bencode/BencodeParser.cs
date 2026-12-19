@@ -6,17 +6,8 @@ public static class BencodeParser
 {
     private const int MaxDepth = 64;
 
-    public static BValue Parse(ReadOnlyMemory<byte> data)
-    {
-        var reader = new Reader(data);
-        var value = reader.ReadValue(0);
-        if (reader.Position != data.Length)
-        {
-            throw new BencodeException("Unexpected data after the root value", reader.Position);
-        }
-
-        return value;
-    }
+    /// <summary>Bytes after the root value are ignored, as clients do: some files and trackers end with a newline.</summary>
+    public static BValue Parse(ReadOnlyMemory<byte> data) => new Reader(data).ReadValue(0);
 
     public static BDictionary ParseDictionary(ReadOnlyMemory<byte> data) =>
         Parse(data) as BDictionary ?? throw new BencodeException("Root value is not a dictionary", 0);

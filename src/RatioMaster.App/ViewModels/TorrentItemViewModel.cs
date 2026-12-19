@@ -213,6 +213,7 @@ public sealed partial class TorrentItemViewModel : ObservableObject
             handle.Session.SnapshotChanged -= OnSnapshot;
             await handle.DisposeAsync();
             Apply(handle.Session.Snapshot);
+            KeepProgress(handle.Session.Snapshot);
         }
     }
 
@@ -305,7 +306,17 @@ public sealed partial class TorrentItemViewModel : ObservableObject
             _handle = null;
             handle.Session.SnapshotChanged -= OnSnapshot;
             _ = handle.DisposeAsync().AsTask();
+            KeepProgress(snapshot);
             OnPropertyChanged(string.Empty);
+        }
+    }
+
+    /// <summary>The next run starts where this one ended, so the tracker sees a consistent "left" and a finished torrent seeds.</summary>
+    private void KeepProgress(SessionSnapshot snapshot)
+    {
+        if (snapshot.ResumePercent is { } percent && percent > InitialPercent)
+        {
+            InitialPercent = percent;
         }
     }
 }
