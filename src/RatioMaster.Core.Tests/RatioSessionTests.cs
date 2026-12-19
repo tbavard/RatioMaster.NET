@@ -173,6 +173,44 @@ public class RatioSessionTests
     }
 
     [Fact]
+    public async Task Stops_once_the_ratio_over_all_runs_is_reached()
+    {
+        // A complete 1 000 000-byte torrent that already sent 900 000 bytes in earlier runs: ratio 1 after 100 000 more.
+        await using var session = CreateSession(
+            _tracker,
+            _time,
+            Settings(s => s with
+            {
+                UploadRate = 50_000,
+                PriorUploaded = 900_000,
+                StopCondition = new StopCondition(StopKind.RatioAbove, 1),
+            }));
+        await StartAndWaitRunningAsync(session);
+
+        await AdvanceAsync(session, _time, 1);
+        Assert.Equal(SessionState.Running, session.Snapshot.State);
+
+        _time.Advance(TimeSpan.FromSeconds(1));
+        await WaitUntilAsync(() => session.Snapshot.State == SessionState.Stopped);
+
+        Assert.True(session.Snapshot.StopConditionMet);
+        Assert.Equal(1_000_000, session.Snapshot.AllTimeUploaded);
+        Assert.Equal(1.0, session.Snapshot.AllTimeRatio);
+        Assert.Equal("stopped", _tracker.Events[^1]);
+    }
+
+    [Fact]
+    public void The_ratio_over_all_runs_adds_the_earlier_runs()
+    {
+        var snapshot = new SessionSnapshot { TotalSize = 400 * 1024, Uploaded = 200 * 1024, PriorUploaded = 600 * 1024, PriorDownloaded = 0 };
+
+        Assert.Equal(2.0, snapshot.AllTimeRatio);
+        Assert.Equal(0.5, snapshot.Ratio);
+        Assert.False(new StopCondition(StopKind.RatioAbove, 0).IsMet(snapshot));
+        Assert.True(new StopCondition(StopKind.RatioAbove, 2).IsMet(snapshot));
+    }
+
+    [Fact]
     public async Task Stop_sends_the_stopped_event()
     {
         var session = CreateSession(_tracker, _time, Settings());

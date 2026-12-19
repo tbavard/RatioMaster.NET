@@ -55,6 +55,7 @@ public sealed class RatioSession : IAsyncDisposable
     private TimeSpan _sinceKey;
     private int _consecutiveRefusals;
     private int _consecutiveFailures;
+    private bool _stopConditionMet;
     private int _trackerIndex;
 
     // BEP 3: the "tracker id" each tracker gave, sent back to it.
@@ -200,6 +201,7 @@ public sealed class RatioSession : IAsyncDisposable
                 if (_settings.StopCondition.IsMet(Snapshot))
                 {
                     _logger.LogInformation("Stop condition reached ({Kind}).", _settings.StopCondition.Kind);
+                    _stopConditionMet = true;
                     break;
                 }
 
@@ -581,5 +583,8 @@ public sealed class RatioSession : IAsyncDisposable
         UntilManualAnnounce = RemainingManualWait(),
         Port = _port,
         LastError = _lastError,
+        StopConditionMet = _stopConditionMet,
+        PriorUploaded = Math.Max(0, _settings.PriorUploaded),
+        PriorDownloaded = Math.Max(0, _settings.PriorDownloaded),
     };
 }

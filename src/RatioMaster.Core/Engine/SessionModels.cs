@@ -20,6 +20,9 @@ public enum StopKind
     UploadedAboveMiB,
     DownloadedAboveMiB,
     LeechersPerSeederBelow,
+
+    /// <summary>The ratio of the torrent over all its runs reached the value.</summary>
+    RatioAbove,
 }
 
 public readonly record struct StopCondition(StopKind Kind, double Value)
@@ -35,6 +38,7 @@ public readonly record struct StopCondition(StopKind Kind, double Value)
         StopKind.DownloadedAboveMiB => s.Downloaded > Value * 1024 * 1024,
         StopKind.LeechersPerSeederBelow =>
             s.Seeders is > 0 && s.Leechers is { } l && (double)l / s.Seeders.Value < Value,
+        StopKind.RatioAbove => Value > 0 && s.AllTimeRatio is { } ratio && ratio >= Value,
         _ => false,
     };
 }
@@ -81,6 +85,12 @@ public sealed record SessionSettings
 
     public StopCondition StopCondition { get; init; } = StopCondition.Never;
 
+    /// <summary>What earlier runs of this torrent sent, for the totals and the ratio over all runs.</summary>
+    public long PriorUploaded { get; init; }
+
+    /// <summary>What earlier runs of this torrent received.</summary>
+    public long PriorDownloaded { get; init; }
+
     /// <summary>Value of the {localip} placeholder.</summary>
     public string LocalIp { get; init; } = "127.0.0.1";
 }
@@ -124,6 +134,20 @@ public sealed record SessionSnapshot
 
     public string? LastError { get; init; }
 
+    /// <summary>True when the session ended because its stop condition was met.</summary>
+    public bool StopConditionMet { get; init; }
+
+    public long PriorUploaded { get; init; }
+
+    public long PriorDownloaded { get; init; }
+
+    public long AllTimeUploaded => PriorUploaded + Uploaded;
+
+    public long AllTimeDownloaded => PriorDownloaded + Downloaded;
+
+    /// <summary>The ratio over all runs: uploaded divided by what was downloaded, or by the size when it was already complete.</summary>
+    public double? AllTimeRatio => RatioOf(AllTimeUploaded, AllTimeDownloaded, TotalSize);
+
     public double PercentComplete => TotalSize == 0 ? 100 : Math.Round((TotalSize - Left) * 100.0 / TotalSize, 2);
 
     /// <summary>
@@ -135,12 +159,11 @@ public sealed record SessionSnapshot
         : null;
 
     /// <summary>Uploaded divided by what was downloaded, or by the size of the torrent when it was already complete.</summary>
-    public double? Ratio
+    public double? Ratio => RatioOf(Uploaded, Downloaded, TotalSize);
+
+    private static double? RatioOf(long uploaded, long downloaded, long size)
     {
-        get
-        {
-            var basis = Downloaded / 1024 >= 100 ? Downloaded : TotalSize;
-            return basis / 1024 < 100 ? null : Math.Round((double)Uploaded / basis, 2);
-        }
+        var basis = downloaded / 1024 >= 100 ? downloaded : size;
+        return basis / 1024 < 100 ? null : Math.Round((double)uploaded / basis, 2);
     }
 }
