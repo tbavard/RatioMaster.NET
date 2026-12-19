@@ -2,6 +2,10 @@
 
 The history of the versions up to 0.43 (Windows Forms) is kept in `HISTORY.TXT`.
 
+## Unreleased
+
+- The application folder holds only `RatioMaster.exe` and an `app` folder with the binaries and language files; the update moves an existing installation to this layout
+
 ## 2.1.1
 
 - Fix: an update could not be installed when the RatioMaster folder was held open by another program (OneDrive, Explorer, an antivirus); the files are now moved one by one instead of renaming the folder

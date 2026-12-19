@@ -5,7 +5,25 @@ public static class UpdateEnvironment
 {
     private const int MaxFiles = 5000;
 
-    public static string InstallDirectory => Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);
+    /// <summary>Folder of the binaries when the application is started by the launcher of the installed folder.</summary>
+    public const string AppFolderName = "app";
+
+    public static string InstallDirectory => PackageRoot(AppContext.BaseDirectory);
+
+    /// <summary>
+    /// The folder the user sees: the parent of "app" when the binaries sit behind the launcher,
+    /// otherwise the folder of the binaries (older versions, development builds).
+    /// </summary>
+    public static string PackageRoot(string binariesDirectory)
+    {
+        var directory = Path.TrimEndingDirectorySeparator(Path.GetFullPath(binariesDirectory));
+        var parent = Path.GetDirectoryName(directory);
+        return parent is not null
+            && Path.GetFileName(directory).Equals(AppFolderName, StringComparison.OrdinalIgnoreCase)
+            && File.Exists(Path.Combine(parent, UpdateApplier.ExecutableName))
+            ? parent
+            : directory;
+    }
 
     /// <summary>Returns null when the installed folder can be updated in place, otherwise the reason it cannot.</summary>
     public static string? WhyCannotUpdate(string installDirectory)
@@ -16,7 +34,8 @@ public static class UpdateEnvironment
             return "This copy runs from a build folder.";
         }
 
-        if (!File.Exists(Path.Combine(directory, UpdateApplier.ExecutableName)) || !File.Exists(Path.Combine(directory, "RatioMaster.dll")))
+        if (!File.Exists(Path.Combine(directory, UpdateApplier.ExecutableName))
+            || !(File.Exists(Path.Combine(directory, "RatioMaster.dll")) || File.Exists(Path.Combine(directory, AppFolderName, "RatioMaster.dll"))))
         {
             return "This folder does not look like a RatioMaster installation.";
         }
