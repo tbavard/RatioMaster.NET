@@ -16,8 +16,14 @@ public sealed class ClientProfile
     /// <summary>Template for the "key" parameter, e.g. "$numeric:5:false:false".</summary>
     public string KeyTemplate { get; init; } = string.Empty;
 
-    /// <summary>Raw header lines separated by CRLF. "{host}" is replaced by the tracker host.</summary>
+    /// <summary>Raw header lines separated by CRLF, sent in this order. "{host}" is replaced by the tracker host.</summary>
     public string Headers { get; init; } = string.Empty;
+
+    /// <summary>Characters besides letters and digits that the client leaves unescaped in the info-hash and peer id.</summary>
+    public string Unreserved { get; init; } = string.Empty;
+
+    /// <summary>Whether "{host}" carries the port when it is not the default one; BitComet writes the bare host.</summary>
+    public bool HostPort { get; init; } = true;
 
     /// <summary>Template for the peer id, e.g. "-UT3320-$alphanumeric:12:false:false".</summary>
     public string PeerIDTemplate { get; init; } = string.Empty;

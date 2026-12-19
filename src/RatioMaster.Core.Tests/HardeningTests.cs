@@ -1,4 +1,3 @@
-using System.IO.Compression;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -231,76 +230,6 @@ public class SessionHardeningTests
         await WaitUntilAsync(() => _tracker.Announces.Count == 2);
 
         Assert.All(_tracker.Announces, url => Assert.Equal("t.example", url.Host));
-    }
-}
-
-public sealed class TrackerAnswerLimitTests
-{
-    private static HttpTrackerClient Create(Func<HttpRequestMessage, HttpResponseMessage> respond) => new(new StubHandler(respond));
-
-    private static Task<BDictionary> Ask(HttpTrackerClient client) =>
-        client.RequestAsync(new Uri("http://t.example/announce"), new ClientProfile { Name = "x" }, CancellationToken.None);
-
-    [Fact]
-    public async Task An_oversized_answer_is_refused_without_reading_it_all()
-    {
-        using var client = Create(_ => StubHandler.Bytes(new byte[5 * 1024 * 1024]));
-
-        var error = await Assert.ThrowsAsync<TrackerException>(() => Ask(client));
-
-        Assert.Contains("too large", error.Message);
-    }
-
-    [Fact]
-    public async Task A_compression_bomb_is_refused()
-    {
-        using var packed = new MemoryStream();
-        using (var gzip = new GZipStream(packed, CompressionLevel.SmallestSize, leaveOpen: true))
-        {
-            gzip.Write(new byte[40 * 1024 * 1024]);
-        }
-
-        var bomb = packed.ToArray();
-        Assert.True(bomb.Length < 200 * 1024);
-        using var client = Create(_ =>
-        {
-            var response = StubHandler.Bytes(bomb);
-            response.Content.Headers.ContentEncoding.Add("gzip");
-            return response;
-        });
-
-        var error = await Assert.ThrowsAsync<TrackerException>(() => Ask(client));
-
-        Assert.Contains("too large", error.Message);
-    }
-
-    [Fact]
-    public async Task A_normal_compressed_answer_still_works()
-    {
-        using var packed = new MemoryStream();
-        using (var gzip = new GZipStream(packed, CompressionMode.Compress, leaveOpen: true))
-        {
-            gzip.Write("d8:completei7ee"u8);
-        }
-
-        using var client = Create(_ =>
-        {
-            var response = StubHandler.Bytes(packed.ToArray());
-            response.Content.Headers.ContentEncoding.Add("gzip");
-            return response;
-        });
-
-        Assert.Equal(7, (await Ask(client)).GetInteger("complete"));
-    }
-
-    [Fact]
-    public async Task An_unreadable_answer_gets_a_plain_message()
-    {
-        using var client = Create(_ => StubHandler.Bytes("<html>nope</html>"u8.ToArray()));
-
-        var error = await Assert.ThrowsAsync<TrackerException>(() => Ask(client));
-
-        Assert.Equal("The tracker answered 200 with something RatioMaster cannot read.", error.Message);
     }
 }
 

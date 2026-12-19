@@ -80,6 +80,26 @@ public class AnnounceUrlBuilderTests
     }
 
     [Fact]
+    public void The_tracker_address_and_the_escaping_are_kept_as_written()
+    {
+        var profile = new ClientProfile { Name = "x", Query = "info_hash={infohash}", Unreserved = "-._~" };
+        var parameters = Parameters(tracker: "http://t.example/a%2Db/announce?pk=x%2Fy") with { InfoHash = [0x2D, 0x2E, 0x21, 0x7E, 0x80] };
+
+        var url = AnnounceUrlBuilder.BuildAnnounce(profile, parameters);
+
+        Assert.Equal("http://t.example/a%2Db/announce?pk=x%2Fy&info_hash=-.%21~%80", url.OriginalString);
+    }
+
+    [Fact]
+    public void Without_unreserved_characters_every_symbol_is_escaped()
+    {
+        var profile = new ClientProfile { Name = "x", Query = "info_hash={infohash}", HashUpperCase = true };
+        var parameters = Parameters() with { InfoHash = [0x2D, 0x2E, 0x5F, 0x7E] };
+
+        Assert.EndsWith("info_hash=%2D%2E%5F%7E", AnnounceUrlBuilder.BuildAnnounce(profile, parameters).OriginalString);
+    }
+
+    [Fact]
     public void A_partly_complete_torrent_announces_only_what_is_missing()
     {
         var url = AnnounceUrlBuilder.BuildAnnounce(Profile, Parameters(downloaded: 0, left: 750, total: 1000)).AbsoluteUri;

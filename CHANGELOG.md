@@ -2,6 +2,13 @@
 
 The history of the versions up to 0.43 (Windows Forms) is kept in `HISTORY.TXT`.
 
+## Unreleased
+
+- Tracker requests are written byte for byte like the emulated client: the escaping of the info-hash and of the tracker address is kept, header lines go out in the profile's order with nothing added (no more forced `Connection: close`), and the `Host` header follows the client (BitComet omits the port)
+- Each client profile lists the characters it leaves unescaped in the info-hash and peer id
+- HTTP, SOCKS4, SOCKS4a and SOCKS5 proxies are handled by RatioMaster itself; SOCKS4a and SOCKS5 let the proxy resolve the tracker name
+- Raw `deflate` answers are decoded too
+
 ## 2.0.4
 
 - Fix: a torrent started partly complete (*Already done* between 0 and 100 %) announced the whole size as `left` since 2.0.3; it now announces only what is missing

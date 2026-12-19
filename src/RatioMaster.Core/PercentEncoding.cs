@@ -4,13 +4,14 @@ namespace RatioMaster.Core;
 
 public static class PercentEncoding
 {
-    public static string Encode(ReadOnlySpan<byte> bytes, bool upperCaseHex)
+    /// <summary>Escapes every byte except letters, digits and the characters listed in <paramref name="unreserved"/>.</summary>
+    public static string Encode(ReadOnlySpan<byte> bytes, bool upperCaseHex, string unreserved = "")
     {
         var digits = upperCaseHex ? "0123456789ABCDEF" : "0123456789abcdef";
         var builder = new StringBuilder(bytes.Length * 3);
         foreach (var value in bytes)
         {
-            if (char.IsAsciiLetterOrDigit((char)value))
+            if (char.IsAsciiLetterOrDigit((char)value) || (value < 0x80 && unreserved.Contains((char)value, StringComparison.Ordinal)))
             {
                 builder.Append((char)value);
             }

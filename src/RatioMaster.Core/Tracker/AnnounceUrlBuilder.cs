@@ -39,7 +39,7 @@ public static class AnnounceUrlBuilder
         var numWant = p.Event == AnnounceEvent.Stopped ? 0 : p.NumWant <= 0 ? profile.DefNumWant : p.NumWant;
 
         var query = profile.Query
-            .Replace("{infohash}", PercentEncoding.Encode(p.InfoHash, profile.HashUpperCase), StringComparison.Ordinal)
+            .Replace("{infohash}", PercentEncoding.Encode(p.InfoHash, profile.HashUpperCase, profile.Unreserved), StringComparison.Ordinal)
             .Replace("{peerid}", p.Identity.PeerId, StringComparison.Ordinal)
             .Replace("{port}", Format(p.Port), StringComparison.Ordinal)
             .Replace("{uploaded}", Format(uploaded), StringComparison.Ordinal)
@@ -50,12 +50,13 @@ public static class AnnounceUrlBuilder
             .Replace("{localip}", p.LocalIp, StringComparison.Ordinal)
             .Replace("{event}", EventFragment(p.Event), StringComparison.Ordinal);
 
-        return new Uri(Append(p.Tracker.AbsoluteUri, query));
+        // OriginalString, not AbsoluteUri: the tracker address and the escaping must go out exactly as written.
+        return new Uri(Append(p.Tracker.OriginalString, query));
     }
 
     public static Uri? BuildScrape(ClientProfile profile, Uri announce, byte[] infoHash)
     {
-        var url = announce.AbsoluteUri;
+        var url = announce.OriginalString;
         var queryStart = url.IndexOf('?', StringComparison.Ordinal);
         var pathPart = queryStart < 0 ? url : url[..queryStart];
         var queryPart = queryStart < 0 ? string.Empty : url[queryStart..];
@@ -68,7 +69,7 @@ public static class AnnounceUrlBuilder
         }
 
         var scrape = pathPart[..(slash + 1)] + "scrape" + pathPart[(slash + 1 + announceWord.Length)..] + queryPart;
-        return new Uri(Append(scrape, "info_hash=" + PercentEncoding.Encode(infoHash, profile.HashUpperCase)));
+        return new Uri(Append(scrape, "info_hash=" + PercentEncoding.Encode(infoHash, profile.HashUpperCase, profile.Unreserved)));
     }
 
     /// <summary>The value substituted for "{event}": a full "&amp;event=..." fragment, or nothing.</summary>

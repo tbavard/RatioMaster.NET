@@ -13,8 +13,8 @@ public sealed record ClientIdentity(string PeerId, string Key)
     {
         random ??= Random.Shared;
         return new ClientIdentity(
-            IdentityTemplate.Expand(profile.PeerIDTemplate, random),
-            IdentityTemplate.Expand(profile.KeyTemplate, random));
+            IdentityTemplate.Expand(profile.PeerIDTemplate, random, profile.Unreserved),
+            IdentityTemplate.Expand(profile.KeyTemplate, random, profile.Unreserved));
     }
 }
 
@@ -28,7 +28,7 @@ public static class IdentityTemplate
     private const string Digits = "0123456789";
     private const string HexDigits = "0123456789ABCDEF";
 
-    public static string Expand(string? template, Random random)
+    public static string Expand(string? template, Random random, string unreserved = "")
     {
         if (string.IsNullOrEmpty(template))
         {
@@ -54,7 +54,7 @@ public static class IdentityTemplate
         var generated = Generate(parts[0], length, random);
         if (urlEncode)
         {
-            return prefix + PercentEncoding.Encode(Encoding.Latin1.GetBytes(generated), upperCase);
+            return prefix + PercentEncoding.Encode(Encoding.Latin1.GetBytes(generated), upperCase, unreserved);
         }
 
         return prefix + (upperCase ? generated.ToUpperInvariant() : generated);
