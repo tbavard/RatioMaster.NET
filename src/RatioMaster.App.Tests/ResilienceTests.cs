@@ -54,7 +54,7 @@ public sealed class ResilienceTests : IDisposable
 
         var kept = Assert.Single(Directory.GetFiles(_dir.Path, "settings.json.corrupt-*"));
         Assert.Equal("{ nope", File.ReadAllText(kept));
-        Assert.Contains("uTorrent 3.3.2", File.ReadAllText(path));
+        Assert.Contains("qBittorrent 5.2.4", File.ReadAllText(path));
     }
 
     [Fact]

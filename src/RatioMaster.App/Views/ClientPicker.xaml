@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="RatioMaster.Views.ClientPicker"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid ColumnSpacing="8">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="3*" />
+            <ColumnDefinition Width="2*" />
+        </Grid.ColumnDefinitions>
+        <ComboBox
+            x:Name="FamilyBox"
+            HorizontalAlignment="Stretch"
+            AutomationProperties.Name="Emulated client"
+            SelectionChanged="OnFamilyChanged" />
+        <ComboBox
+            x:Name="VersionBox"
+            Grid.Column="1"
+            HorizontalAlignment="Stretch"
+            AutomationProperties.Name="Client version"
+            SelectionChanged="OnVersionChanged" />
+    </Grid>
+</UserControl>

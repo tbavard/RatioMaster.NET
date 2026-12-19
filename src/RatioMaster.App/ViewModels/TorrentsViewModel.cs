@@ -37,7 +37,6 @@ public sealed partial class TorrentsViewModel : ObservableObject
         _memoryReader = memoryReader;
         _catalog = catalog;
         _logger = logger;
-        ClientNames = catalog.Profiles.Select(profile => profile.Name).ToList();
 
         foreach (var loaded in library.LoadAll())
         {
@@ -55,8 +54,6 @@ public sealed partial class TorrentsViewModel : ObservableObject
     }
 
     public ObservableCollection<TorrentItemViewModel> Torrents { get; } = [];
-
-    public IReadOnlyList<string> ClientNames { get; }
 
     public IReadOnlyList<string> StopOptions => TorrentItemViewModel.StopOptions;
 

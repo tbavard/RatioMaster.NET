@@ -14,7 +14,6 @@ public sealed partial class SettingsViewModel : ObservableObject
     public SettingsViewModel(ISettingsService settings, ClientCatalog catalog)
     {
         _settings = settings;
-        ClientNames = catalog.Profiles.Select(profile => profile.Name).ToList();
 
         _loading = true;
         var s = settings.Current;
@@ -51,8 +50,6 @@ public sealed partial class SettingsViewModel : ObservableObject
         ProxyPassword = s.ProxyPassword;
         _loading = false;
     }
-
-    public IReadOnlyList<string> ClientNames { get; }
 
     public string ClientsFilePath => ClientCatalogLoader.DefaultUserFilePath;
 

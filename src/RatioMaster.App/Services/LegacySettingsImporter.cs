@@ -45,14 +45,14 @@ public static class LegacySettingsImporter
         }
 
         var defaults = new AppSettings();
-        var client = Text(root, "Client", "uTorrent");
-        var version = Text(root, "ClientVersion", "3.3.2");
+        var client = Text(root, "Client", string.Empty);
+        var version = Text(root, "ClientVersion", string.Empty);
 
         return new AppSettings
         {
             MinimizeToTray = Flag(root, "MinimizeToTray", false),
             CloseToTray = Flag(root, "CloseToTray", false),
-            ClientName = $"{client} {version}".Trim(),
+            ClientName = client.Length == 0 ? defaults.ClientName : $"{client} {version}".Trim(),
             UploadRateKiB = Number(root, "UploadRate", defaults.UploadRateKiB),
             DownloadRateKiB = Number(root, "DownloadRate", defaults.DownloadRateKiB),
             IntervalSeconds = Math.Clamp(Number(root, "Interval", defaults.IntervalSeconds), 60, 3600),

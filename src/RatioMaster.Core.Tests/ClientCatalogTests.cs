@@ -22,7 +22,7 @@ public class ClientCatalogTests
     public void Default_catalog_contains_the_default_client()
     {
         Assert.True(Catalog.TryGet(ClientCatalog.DefaultClientName, out var profile));
-        Assert.Equal("uTorrent", profile.Family);
+        Assert.Equal("qBittorrent", profile.Family);
     }
 
     [Fact]

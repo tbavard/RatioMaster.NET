@@ -4,6 +4,8 @@ The history of the versions up to 0.43 (Windows Forms) is kept in `HISTORY.TXT`.
 
 ## Unreleased
 
+- The emulated client is picked in two lists, the client then its version; choosing a client selects its latest version
+- The default client is now qBittorrent 5.2.4
 - Tracker requests are written byte for byte like the emulated client: the escaping of the info-hash and of the tracker address is kept, header lines go out in the profile's order with nothing added (no more forced `Connection: close`), and the `Host` header follows the client (BitComet omits the port)
 - Each client profile lists the characters it leaves unescaped in the info-hash and peer id
 - HTTP, SOCKS4, SOCKS4a and SOCKS5 proxies are handled by RatioMaster itself; SOCKS4a and SOCKS5 let the proxy resolve the tracker name

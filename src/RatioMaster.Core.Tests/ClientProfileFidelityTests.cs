@@ -142,6 +142,24 @@ public class ClientProfileFidelityTests
         Assert.True(Catalog.GetOrDefault("qBittorrent 5.2.4").HostPort);
     }
 
+    [Fact]
+    public void The_default_client_is_the_latest_qbittorrent()
+    {
+        var qBittorrent = Assert.Single(Catalog.Families, family => family.Name == "qBittorrent");
+
+        Assert.Equal(ClientCatalog.DefaultClientName, qBittorrent.Versions[0].Name);
+    }
+
+    [Fact]
+    public void Each_family_lists_its_latest_version_first()
+    {
+        foreach (var family in Catalog.Families)
+        {
+            var versions = family.Versions.Select(profile => Version.Parse(string.Concat(profile.DisplayVersion.Split(' ')[0].Where(c => char.IsDigit(c) || c == '.')))).ToList();
+            Assert.Equal(versions.OrderByDescending(version => version), versions);
+        }
+    }
+
     [Theory]
     [InlineData("uTorrent 3.5.5", "uTorrent 3.6.0")]
     [InlineData("qBittorrent 5.0.3", "qBittorrent 5.1.4")]

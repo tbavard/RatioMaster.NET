@@ -4,7 +4,8 @@ namespace RatioMaster.Core.Clients;
 
 public sealed class ClientCatalog
 {
-    public const string DefaultClientName = "uTorrent 3.3.2";
+    /// <summary>The latest qBittorrent: the most common client on trackers today.</summary>
+    public const string DefaultClientName = "qBittorrent 5.2.4";
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {

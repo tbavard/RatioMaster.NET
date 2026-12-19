@@ -4,6 +4,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:vm="using:RatioMaster.ViewModels"
+    xmlns:views="using:RatioMaster.Views"
     NavigationCacheMode="Required"
     AllowDrop="True"
     DragOver="OnDragOver"
@@ -239,11 +240,9 @@
 
                         <TextBlock Text="Options" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,2,0,0" />
 
-                        <ComboBox
+                        <views:ClientPicker
                             Header="Emulated client"
-                            HorizontalAlignment="Stretch"
-                            ItemsSource="{x:Bind ViewModel.ClientNames}"
-                            SelectedItem="{x:Bind ViewModel.Selected.ClientName, Mode=TwoWay}"
+                            ClientName="{x:Bind ViewModel.Selected.ClientName, Mode=TwoWay}"
                             IsEnabled="{x:Bind ViewModel.Selected.CanEdit, Mode=OneWay}" />
 
                         <Grid ColumnSpacing="10">
