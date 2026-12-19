@@ -2,7 +2,7 @@
 
 The history of the versions up to 0.43 (Windows Forms) is kept in `HISTORY.TXT`.
 
-## Unreleased
+## 2.3.0
 
 - Fix: an update no longer deletes the files you keep in the RatioMaster folder (such as `.torrent` files); only the application files are replaced
 - Fix: the previous version is put back when the new one does not start or when a file is missing after the copy
