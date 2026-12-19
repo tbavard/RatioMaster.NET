@@ -33,6 +33,21 @@ public sealed class ClientProfile
 
     public int DefNumWant { get; init; } = 200;
 
+    /// <summary>Peers asked for once the torrent is complete, when the client asks for fewer (Vuze); null keeps <see cref="DefNumWant"/>.</summary>
+    public int? SeedingNumWant { get; init; }
+
+    /// <summary>Whether the stopped announce keeps the usual numwant instead of 0 (BitComet 2.x).</summary>
+    public bool KeepNumWantOnStop { get; init; }
+
+    /// <summary>Whether "&amp;natmapped=1&amp;localip=" is also sent with the started announce; older BitComet versions leave it out.</summary>
+    public bool LocalIpOnStart { get; init; }
+
+    /// <summary>Minutes after which the client draws a new key (uTorrent); 0 keeps the same key for the whole run.</summary>
+    public int KeyRefreshMinutes { get; init; }
+
+    /// <summary>Ranges the client picks its listening port from, e.g. "10000-64999"; empty for any port.</summary>
+    public string PortRanges { get; init; } = string.Empty;
+
     /// <summary>True when the identity can be read from the memory of the running client.</summary>
     public bool Parse { get; init; }
 

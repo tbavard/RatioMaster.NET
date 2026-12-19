@@ -13,6 +13,17 @@ public sealed class ClientCatalog
         AllowTrailingCommas = true,
     };
 
+    /// <summary>Profiles that were removed, and the closest one that a saved torrent using them moves to.</summary>
+    private static readonly Dictionary<string, string> Replacements = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["uTorrent 3.5.5"] = "uTorrent 3.6.0",
+        ["uTorrent 3.2.0"] = "uTorrent 3.3.0",
+        ["qBittorrent 5.1.2"] = "qBittorrent 5.1.4",
+        ["qBittorrent 5.0.3"] = "qBittorrent 5.1.4",
+        ["Transmission 4.0.6"] = "Transmission 3.00",
+        ["Transmission 2.92 (14714)"] = "Transmission 2.94",
+    };
+
     private readonly Dictionary<string, ClientProfile> _byName;
 
     public ClientCatalog(IEnumerable<ClientProfile> profiles)
@@ -72,7 +83,8 @@ public sealed class ClientCatalog
 
     public ClientProfile GetOrDefault(string name)
     {
-        if (_byName.TryGetValue(name, out var profile))
+        if (_byName.TryGetValue(name, out var profile)
+            || (Replacements.TryGetValue(name, out var replacement) && _byName.TryGetValue(replacement, out profile)))
         {
             return profile;
         }

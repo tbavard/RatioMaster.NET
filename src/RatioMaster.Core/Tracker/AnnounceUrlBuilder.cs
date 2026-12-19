@@ -36,9 +36,16 @@ public static class AnnounceUrlBuilder
         var downloaded = RoundDown(p.Downloaded, DownloadGranularity);
         // What the rounding takes off the downloaded amount stays in left, so both keep adding up.
         var left = p.Left > 0 ? Math.Min(p.TotalSize, p.Left + (p.Downloaded - downloaded)) : 0;
-        var numWant = p.Event == AnnounceEvent.Stopped ? 0 : p.NumWant <= 0 ? profile.DefNumWant : p.NumWant;
+        var numWant = p.NumWant > 0 ? p.NumWant : p.Left <= 0 ? profile.SeedingNumWant ?? profile.DefNumWant : profile.DefNumWant;
+        if (p.Event == AnnounceEvent.Stopped && !profile.KeepNumWantOnStop)
+        {
+            numWant = 0;
+        }
 
-        var query = profile.Query
+        var template = p.Event == AnnounceEvent.Started && !profile.LocalIpOnStart
+            ? profile.Query.Replace("&natmapped=1&localip={localip}", string.Empty, StringComparison.Ordinal)
+            : profile.Query;
+        var query = template
             .Replace("{infohash}", PercentEncoding.Encode(p.InfoHash, profile.HashUpperCase, profile.Unreserved), StringComparison.Ordinal)
             .Replace("{peerid}", p.Identity.PeerId, StringComparison.Ordinal)
             .Replace("{port}", Format(p.Port), StringComparison.Ordinal)

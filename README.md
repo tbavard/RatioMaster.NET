@@ -5,11 +5,11 @@ RatioMaster.NET is a small standalone application which fakes upload and downloa
 
 This means that it does NOT rely on your bittorrent client (uTorrent, qBittorrent, Transmission and etc.) and it will NOT download/upload the files on a torrent - it only can fake download/upload.
 
-RatioMaster.NET has built-in emulations for the most commonly used BitTorrent clients: uTorrent, qBittorrent, Transmission, Deluge, BitComet and Vuze (see `src/RatioMaster.Core/Clients/clients.json`).
+RatioMaster.NET has built-in emulations for the most commonly used BitTorrent clients: uTorrent, BitTorrent, qBittorrent, Transmission, Deluge, rTorrent, BitComet and Vuze (see `src/RatioMaster.Core/Clients/clients.json`).
 
 ## Features
 
-- Emulation of 14 client versions (peer id, key, headers and query format)
+- Emulation of 21 client versions (peer id, key, headers and query format)
 - Several torrents at once, with live upload/download counters, ratio and swarm size
 - Random speed variation every second and/or at every announce
 - Automatic stop conditions (time, uploaded, downloaded, seeders, leechers)
@@ -89,4 +89,4 @@ Added torrents are kept in `%AppData%\RatioMaster\torrents` together with their 
 
 ## Credits
 
-RatioMaster.NET was created by [Nikolay Kostov](https://github.com/NikolayIT/RatioMaster.NET). This version is a complete rewrite on .NET 10 and WinUI 3 that keeps the original idea and its list of emulated clients. It is released under the same MIT license, which keeps the original copyright notice.
+RatioMaster.NET was created by [Nikolay Kostov](https://github.com/NikolayIT/RatioMaster.NET). This version is a complete rewrite on .NET 10 and WinUI 3 that keeps the original idea and its list of emulated clients. It is released under the same MIT license, which keeps the original copyright notice. Most client profiles (peer id, key, headers and query formats) and the escaping rules come from the author's own 2026 rewrite of the original project.
