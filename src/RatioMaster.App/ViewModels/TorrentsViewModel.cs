@@ -133,8 +133,6 @@ public sealed partial class TorrentsViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasSelection))]
     public partial TorrentItemViewModel? Selected { get; set; }
 
-    public bool AnyRunning => Torrents.Any(item => item.IsRunning);
-
     partial void OnSelectedChanged(TorrentItemViewModel? oldValue, TorrentItemViewModel? newValue)
     {
         if (oldValue is not null)
@@ -255,9 +253,17 @@ public sealed partial class TorrentsViewModel : ObservableObject
         try
         {
             var torrent = _library.Import(path);
-            if (Torrents.Any(item => item.InfoHash == torrent.InfoHashHex))
+            if (Torrents.FirstOrDefault(item => item.InfoHash == torrent.InfoHashHex) is { } existing)
             {
                 _logger.LogInformation("{Name} is already in the list", torrent.Name);
+                if (!Matches(existing))
+                {
+                    Filter = TorrentFilter.All;
+                    SearchText = string.Empty;
+                    RefreshView();
+                }
+
+                Selected = existing;
                 return;
             }
 
@@ -304,6 +310,26 @@ public sealed partial class TorrentsViewModel : ObservableObject
         SaveNow();
     }
 
+    /// <summary>Copies the name, the info hash or the tracker address of the selected torrent.</summary>
+    [RelayCommand]
+    private void CopySelected(string? what)
+    {
+        if (Selected is not { } item)
+        {
+            return;
+        }
+
+        var text = what switch
+        {
+            "hash" => item.InfoHash,
+            "tracker" => item.Tracker,
+            _ => item.Name,
+        };
+        var package = new Windows.ApplicationModel.DataTransfer.DataPackage();
+        package.SetText(text);
+        Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(package);
+    }
+
     /// <summary>Raised when a torrent stops by itself: refused by its tracker, or its stop condition met.</summary>
     public event Action<TorrentItemViewModel, SessionSnapshot>? TorrentEnded;
 
@@ -333,17 +359,31 @@ public sealed partial class TorrentsViewModel : ObservableObject
         var item = new TorrentItemViewModel(torrent, entry, _factory, _memoryReader, _catalog, _logger);
         item.OptionsChanged += ScheduleSave;
         item.RunEnded += (ended, snapshot) => TorrentEnded?.Invoke(ended, snapshot);
-        item.PropertyChanged += (_, _) =>
+        item.PropertyChanged += (_, e) =>
         {
-            OnPropertyChanged(nameof(AnyRunning));
-            StartAllTorrentsCommand.NotifyCanExecuteChanged();
-            StopAllTorrentsCommand.NotifyCanExecuteChanged();
-            AnnounceAllTorrentsCommand.NotifyCanExecuteChanged();
+            // The state of a torrent changes everything (empty name); otherwise only the announce can become possible.
+            if (string.IsNullOrEmpty(e.PropertyName))
+            {
+                StartAllTorrentsCommand.NotifyCanExecuteChanged();
+                StopAllTorrentsCommand.NotifyCanExecuteChanged();
+                AnnounceAllTorrentsCommand.NotifyCanExecuteChanged();
+            }
+            else if (e.PropertyName == nameof(TorrentItemViewModel.CanAnnounce))
+            {
+                AnnounceAllTorrentsCommand.NotifyCanExecuteChanged();
+            }
         };
         return item;
     }
 
-    private void OnSelectedItemChanged(object? sender, PropertyChangedEventArgs e) => NotifyCommands();
+    private void OnSelectedItemChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (string.IsNullOrEmpty(e.PropertyName)
+            || e.PropertyName == nameof(TorrentItemViewModel.AnnounceCountdown))
+        {
+            NotifyCommands();
+        }
+    }
 
     private bool Matches(TorrentItemViewModel item) =>
         (Filter switch

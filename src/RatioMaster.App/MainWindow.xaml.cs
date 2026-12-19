@@ -17,6 +17,7 @@ public sealed partial class MainWindow : Window
     private bool _closing;
     private bool _closed;
     private bool _active;
+    private RectInt32? _restoredBounds;
     private bool _exiting;
 
     public MainWindow(ISettingsService settings)
@@ -40,11 +41,16 @@ public sealed partial class MainWindow : Window
         SetInitialSize();
 
         ApplyTheme();
+        Root.ActualThemeChanged += (_, _) => ApplyCaptionButtonColors();
         UpdateTray();
         settings.Changed += OnSettingsChanged;
         Closed += OnClosed;
 
-        _sessionEnd = new SessionEndWatcher(WindowNative.GetWindowHandle(this), TorrentList.SaveNow);
+        _sessionEnd = new SessionEndWatcher(WindowNative.GetWindowHandle(this), () =>
+        {
+            App.GetService<SettingsViewModel>().Flush();
+            TorrentList.SaveNow();
+        });
         Activated += (_, e) => _active = e.WindowActivationState != WindowActivationState.Deactivated;
         TorrentList.TorrentEnded += OnTorrentEnded;
         Updates.UpdateAvailable += release => Notify($"RatioMaster {release.Version} is available", "Open RatioMaster to install it.", warning: false);
@@ -54,10 +60,32 @@ public sealed partial class MainWindow : Window
         AppWindow.Changed += OnAppWindowChanged;
     }
 
-    /// <summary>Opens at 1200x760 device-independent pixels, centered, and never larger than 90% of the screen; it cannot shrink below 800x560.</summary>
+    /// <summary>
+    /// Opens where it was closed when that place is still on a screen; otherwise at 1200x760 device-independent pixels,
+    /// centered, and never larger than 90% of the screen. It cannot shrink below 800x560.
+    /// </summary>
     private void SetInitialSize()
     {
         var scale = GetDpiForWindow(WindowNative.GetWindowHandle(this)) / 96.0;
+        var presenter = AppWindow.Presenter as OverlappedPresenter;
+        if (presenter is not null)
+        {
+            presenter.PreferredMinimumWidth = (int)(800 * scale);
+            presenter.PreferredMinimumHeight = (int)(560 * scale);
+        }
+
+        if (_settings.Current.Window is { Width: > 0, Height: > 0 } saved && IsOnAScreen(saved))
+        {
+            AppWindow.MoveAndResize(new RectInt32(saved.X, saved.Y, saved.Width, saved.Height));
+            _restoredBounds = new RectInt32(saved.X, saved.Y, saved.Width, saved.Height);
+            if (saved.Maximized)
+            {
+                presenter?.Maximize();
+            }
+
+            return;
+        }
+
         var area = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
         var width = (int)Math.Min(1200 * scale, area.Width * 0.9);
         var height = (int)Math.Min(760 * scale, area.Height * 0.9);
@@ -66,12 +94,46 @@ public sealed partial class MainWindow : Window
             area.Y + ((area.Height - height) / 2),
             width,
             height));
+    }
 
-        if (AppWindow.Presenter is OverlappedPresenter presenter)
+    /// <summary>At least a good part of the title bar must be visible on a connected screen, or the window could not be reached.</summary>
+    private static bool IsOnAScreen(WindowPlacement placement)
+    {
+        var titleBar = new RectInt32(placement.X, placement.Y, placement.Width, 40);
+        var area = DisplayArea.GetFromRect(titleBar, DisplayAreaFallback.None);
+        if (area is null)
         {
-            presenter.PreferredMinimumWidth = (int)(800 * scale);
-            presenter.PreferredMinimumHeight = (int)(560 * scale);
+            return false;
         }
+
+        var work = area.WorkArea;
+        var visibleWidth = Math.Min(placement.X + placement.Width, work.X + work.Width) - Math.Max(placement.X, work.X);
+        var visibleTop = placement.Y >= work.Y && placement.Y < work.Y + work.Height - 40;
+        return visibleWidth >= Math.Min(200, placement.Width) && visibleTop;
+    }
+
+    /// <summary>Kept in the settings when the window closes or goes to the notification area.</summary>
+    private void RememberPlacement()
+    {
+        var maximized = AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Maximized };
+        if (AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Restored })
+        {
+            _restoredBounds = new RectInt32(AppWindow.Position.X, AppWindow.Position.Y, AppWindow.Size.Width, AppWindow.Size.Height);
+        }
+
+        if (_restoredBounds is not { } bounds)
+        {
+            return;
+        }
+
+        _settings.Current.Window = new WindowPlacement
+        {
+            X = bounds.X,
+            Y = bounds.Y,
+            Width = bounds.Width,
+            Height = bounds.Height,
+            Maximized = maximized,
+        };
     }
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]
@@ -98,6 +160,22 @@ public sealed partial class MainWindow : Window
             AppTheme.Dark => ElementTheme.Dark,
             _ => ElementTheme.Default,
         };
+        ApplyCaptionButtonColors();
+    }
+
+    /// <summary>The minimize, maximize and close buttons are drawn by Windows and follow the system theme unless told otherwise.</summary>
+    private void ApplyCaptionButtonColors()
+    {
+        var dark = Root.ActualTheme == ElementTheme.Dark;
+        var bar = AppWindow.TitleBar;
+        bar.ButtonBackgroundColor = Microsoft.UI.Colors.Transparent;
+        bar.ButtonInactiveBackgroundColor = Microsoft.UI.Colors.Transparent;
+        bar.ButtonForegroundColor = dark ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black;
+        bar.ButtonInactiveForegroundColor = dark ? Windows.UI.Color.FromArgb(255, 0x9A, 0x9A, 0x9A) : Windows.UI.Color.FromArgb(255, 0x70, 0x70, 0x70);
+        bar.ButtonHoverBackgroundColor = dark ? Windows.UI.Color.FromArgb(0x18, 0xFF, 0xFF, 0xFF) : Windows.UI.Color.FromArgb(0x10, 0, 0, 0);
+        bar.ButtonHoverForegroundColor = bar.ButtonForegroundColor;
+        bar.ButtonPressedBackgroundColor = dark ? Windows.UI.Color.FromArgb(0x10, 0xFF, 0xFF, 0xFF) : Windows.UI.Color.FromArgb(0x0A, 0, 0, 0);
+        bar.ButtonPressedForegroundColor = bar.ButtonForegroundColor;
     }
 
     private void UpdateTray()
@@ -186,6 +264,11 @@ public sealed partial class MainWindow : Window
 
     private void OnAppWindowChanged(AppWindow sender, AppWindowChangedEventArgs args)
     {
+        if ((args.DidPositionChange || args.DidSizeChange) && sender.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Restored })
+        {
+            _restoredBounds = new RectInt32(sender.Position.X, sender.Position.Y, sender.Size.Width, sender.Size.Height);
+        }
+
         if (args.DidPresenterChange
             && _settings.Current.MinimizeToTray
             && sender.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized })
@@ -215,6 +298,9 @@ public sealed partial class MainWindow : Window
         }
 
         _closing = true;
+        RememberPlacement();
+        App.GetService<SettingsViewModel>().Flush();
+        _settings.Save();
         _tray?.Hide();
         ClosingOverlay.Visibility = Visibility.Visible;
         try

@@ -15,6 +15,9 @@ public sealed class AppSettings
 {
     public AppTheme Theme { get; set; } = AppTheme.System;
 
+    /// <summary>Where the window was, in screen pixels, when it was last not maximized; null until it has been closed once.</summary>
+    public WindowPlacement? Window { get; set; }
+
     public bool MinimizeToTray { get; set; }
 
     public bool CloseToTray { get; set; }
@@ -90,4 +93,17 @@ public sealed class AppSettings
 
     [JsonConverter(typeof(ProtectedStringConverter))]
     public string ProxyPassword { get; set; } = string.Empty;
+}
+
+public sealed class WindowPlacement
+{
+    public int X { get; set; }
+
+    public int Y { get; set; }
+
+    public int Width { get; set; }
+
+    public int Height { get; set; }
+
+    public bool Maximized { get; set; }
 }

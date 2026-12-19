@@ -22,6 +22,18 @@ The history of the versions up to 0.43 (Windows Forms) is kept in `HISTORY.TXT`.
 - The torrents running when RatioMaster closes (or when Windows ends the session) start again at the next launch; this can be turned off in the settings
 - New setting to start RatioMaster when you sign in to Windows, in the notification area when it is used, otherwise minimized
 - Windows notifications when a torrent is refused or reaches its stop condition, and when an update is available, shown only when the window is not in front; a click opens RatioMaster (they can be turned off, and they keep the icon in the notification area)
+- A running torrent refreshes only the figures that change every second instead of the whole row and details, and the buttons are refreshed only when a state changes
+- Settings are written to disk after a short pause in the typing instead of at every key (the proxy password was encrypted at every key)
+- A theme forced in the settings now also applies to dialogs and to the minimize, maximize and close buttons
+- Status colors come from the Windows theme, so they stay readable in the light and high contrast themes; a torrent never started shows an empty circle
+- Screen readers read the name and status of a torrent row
+- The window opens where it was closed, with the same size, and maximized if it was
+- Keyboard: Delete removes the selected torrent, F5 announces it, Ctrl+F goes to the search box
+- The torrent menu can copy the name, the info hash or the tracker address
+- The log can be saved to a text file; an empty log says "Nothing logged yet."
+- Dropping a folder or another file says that only .torrent files are added; dropping a torrent already in the list selects it
+- A custom peer ID that is not 20 bytes is pointed out under the box and refused at start, and a torrent that cannot start says why in its details
+- Fix: two dialogs at once (for example several invalid files dropped) no longer crash RatioMaster
 
 ## 2.2.0
 

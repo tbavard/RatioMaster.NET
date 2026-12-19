@@ -9,6 +9,10 @@
     AllowDrop="True"
     DragOver="OnDragOver"
     Drop="OnDrop">
+    <Page.KeyboardAccelerators>
+        <KeyboardAccelerator Key="F" Modifiers="Control" Invoked="OnSearchAccelerator" />
+    </Page.KeyboardAccelerators>
+
 
     <Page.Resources>
         <x:Double x:Key="SplitButtonSecondaryButtonSize">28</x:Double>
@@ -81,7 +85,7 @@
             Width="260"
             HorizontalAlignment="Right"
             VerticalAlignment="Center"
-            PlaceholderText="Search torrents"
+            PlaceholderText="Search torrents (Ctrl+F)"
             QueryIcon="Find"
             AutomationProperties.Name="Search torrents"
             Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
@@ -132,7 +136,7 @@
                     </MenuFlyout>
                 </SplitButton.Flyout>
             </SplitButton>
-            <SplitButton Padding="10,5" AutomationProperties.Name="Remove" ToolTipService.ToolTip="Remove" Command="{x:Bind ViewModel.RemoveSelectedCommand}">
+            <SplitButton Padding="10,5" AutomationProperties.Name="Remove" ToolTipService.ToolTip="Remove (Del)" Command="{x:Bind ViewModel.RemoveSelectedCommand}">
                 <FontIcon Glyph="&#xE74D;" FontSize="14" />
                 <SplitButton.Flyout>
                     <MenuFlyout Placement="BottomEdgeAlignedLeft" MenuFlyoutPresenterStyle="{StaticResource CompactMenuStyle}">
@@ -162,9 +166,23 @@
                 <MenuFlyout>
                     <MenuFlyoutItem Text="Start" Icon="Play" Command="{x:Bind ViewModel.StartSelectedCommand}" />
                     <MenuFlyoutItem Text="Stop" Icon="Stop" Command="{x:Bind ViewModel.StopSelectedCommand}" />
-                    <MenuFlyoutItem Text="Announce now" Icon="Refresh" Command="{x:Bind ViewModel.AnnounceSelectedCommand}" />
+                    <MenuFlyoutItem Text="Announce now" Icon="Refresh" Command="{x:Bind ViewModel.AnnounceSelectedCommand}">
+                        <MenuFlyoutItem.KeyboardAccelerators>
+                            <KeyboardAccelerator Key="F5" />
+                        </MenuFlyoutItem.KeyboardAccelerators>
+                    </MenuFlyoutItem>
                     <MenuFlyoutSeparator />
-                    <MenuFlyoutItem Text="Remove" Icon="Delete" Command="{x:Bind ViewModel.RemoveSelectedCommand}" />
+                    <MenuFlyoutSubItem Text="Copy" Icon="Copy">
+                        <MenuFlyoutItem Text="Name" Command="{x:Bind ViewModel.CopySelectedCommand}" CommandParameter="name" />
+                        <MenuFlyoutItem Text="Info hash" Command="{x:Bind ViewModel.CopySelectedCommand}" CommandParameter="hash" />
+                        <MenuFlyoutItem Text="Tracker address" Command="{x:Bind ViewModel.CopySelectedCommand}" CommandParameter="tracker" />
+                    </MenuFlyoutSubItem>
+                    <MenuFlyoutSeparator />
+                    <MenuFlyoutItem Text="Remove" Icon="Delete" Command="{x:Bind ViewModel.RemoveSelectedCommand}">
+                        <MenuFlyoutItem.KeyboardAccelerators>
+                            <KeyboardAccelerator Key="Delete" />
+                        </MenuFlyoutItem.KeyboardAccelerators>
+                    </MenuFlyoutItem>
                 </MenuFlyout>
             </ListView.ContextFlyout>
             <ListView.ItemTemplate>
@@ -182,25 +200,22 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="6" />
                         </Grid.RowDefinitions>
-                        <Ellipse
-                            Width="9"
-                            Height="9"
-                            VerticalAlignment="Bottom"
-                            Margin="0,0,0,5"
-                            Fill="{x:Bind StatusBrush, Mode=OneWay}"
-                            ToolTipService.ToolTip="{x:Bind StatusTooltip, Mode=OneWay}" />
+                        <Grid VerticalAlignment="Bottom" Margin="0,0,0,5" ToolTipService.ToolTip="{x:Bind StatusTooltip, Mode=OneWay}">
+                            <Ellipse Width="9" Height="9" Fill="{ThemeResource SystemFillColorSuccessBrush}" Visibility="{x:Bind IsStatusActive, Mode=OneWay}" />
+                            <Ellipse Width="9" Height="9" Fill="{ThemeResource SystemFillColorCautionBrush}" Visibility="{x:Bind IsStatusRetrying, Mode=OneWay}" />
+                            <Ellipse Width="9" Height="9" Fill="{ThemeResource SystemFillColorCriticalBrush}" Visibility="{x:Bind IsStatusRefused, Mode=OneWay}" />
+                            <Ellipse Width="9" Height="9" Fill="{ThemeResource SystemFillColorNeutralBrush}" Visibility="{x:Bind IsStatusStopped, Mode=OneWay}" />
+                            <Ellipse Width="9" Height="9" StrokeThickness="1.5" Stroke="{ThemeResource SystemFillColorNeutralBrush}" Visibility="{x:Bind IsStatusNotStarted, Mode=OneWay}" />
+                        </Grid>
                         <TextBlock Grid.Column="1" Grid.ColumnSpan="2" Text="{x:Bind Name}" VerticalAlignment="Bottom" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind Name}" />
                         <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="4" Text="{x:Bind SubLine, Mode=OneWay}" Style="{StaticResource CaptionTextStyle}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" TextTrimming="CharacterEllipsis" />
                         <TextBlock Grid.Column="3" Text="{x:Bind UploadRateText, Mode=OneWay}" VerticalAlignment="Bottom" HorizontalAlignment="Right" />
                         <TextBlock Grid.Column="4" Text="{x:Bind DownloadRateText, Mode=OneWay}" VerticalAlignment="Bottom" HorizontalAlignment="Right" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        <TextBlock
-                            Grid.Column="3"
-                            Grid.ColumnSpan="2"
-                            Text="{x:Bind StatusLabel, Mode=OneWay}"
-                            VerticalAlignment="Bottom"
-                            HorizontalAlignment="Right"
-                            Foreground="{x:Bind StatusBrush, Mode=OneWay}"
-                            ToolTipService.ToolTip="{x:Bind StatusTooltip, Mode=OneWay}" />
+                        <Grid Grid.Column="3" Grid.ColumnSpan="2" VerticalAlignment="Bottom" HorizontalAlignment="Right" ToolTipService.ToolTip="{x:Bind StatusTooltip, Mode=OneWay}">
+                            <TextBlock Text="Retrying" Foreground="{ThemeResource SystemFillColorCautionBrush}" Visibility="{x:Bind IsStatusRetrying, Mode=OneWay}" />
+                            <TextBlock Text="Refused" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Visibility="{x:Bind IsStatusRefused, Mode=OneWay}" />
+                            <TextBlock Text="Stopped" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind IsStatusStopped, Mode=OneWay}" />
+                        </Grid>
                         <ProgressBar
                             Grid.Row="2"
                             Grid.Column="1"
@@ -266,7 +281,13 @@
                             <TextBlock Text="{x:Bind ViewModel.Selected.Name, Mode=OneWay}" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
                             <TextBlock Text="{x:Bind ViewModel.Selected.Details, Mode=OneWay}" Style="{StaticResource CaptionTextStyle}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind ViewModel.Selected.DetailsTooltip, Mode=OneWay}" />
                             <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,2,0,0">
-                                <Ellipse Width="9" Height="9" VerticalAlignment="Center" Fill="{x:Bind ViewModel.Selected.StatusBrush, Mode=OneWay}" />
+                                <Grid VerticalAlignment="Center">
+                                    <Ellipse Width="9" Height="9" Fill="{ThemeResource SystemFillColorSuccessBrush}" Visibility="{x:Bind ViewModel.Selected.IsStatusActive, Mode=OneWay}" />
+                                    <Ellipse Width="9" Height="9" Fill="{ThemeResource SystemFillColorCautionBrush}" Visibility="{x:Bind ViewModel.Selected.IsStatusRetrying, Mode=OneWay}" />
+                                    <Ellipse Width="9" Height="9" Fill="{ThemeResource SystemFillColorCriticalBrush}" Visibility="{x:Bind ViewModel.Selected.IsStatusRefused, Mode=OneWay}" />
+                                    <Ellipse Width="9" Height="9" Fill="{ThemeResource SystemFillColorNeutralBrush}" Visibility="{x:Bind ViewModel.Selected.IsStatusStopped, Mode=OneWay}" />
+                                    <Ellipse Width="9" Height="9" StrokeThickness="1.5" Stroke="{ThemeResource SystemFillColorNeutralBrush}" Visibility="{x:Bind ViewModel.Selected.IsStatusNotStarted, Mode=OneWay}" />
+                                </Grid>
                                 <TextBlock Text="{x:Bind ViewModel.Selected.StatusLine, Mode=OneWay}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             </StackPanel>
                         </StackPanel>
@@ -387,7 +408,9 @@
                         <Expander Header="Identity (advanced)" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" IsEnabled="{x:Bind ViewModel.Selected.CanEdit, Mode=OneWay}">
                             <StackPanel Spacing="10">
                                 <TextBlock Text="Leave a field empty to generate it at every start." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
-                                <TextBox Header="Peer ID" PlaceholderText="Generated" Text="{x:Bind ViewModel.Selected.CustomPeerId, Mode=TwoWay}" />
+                                <TextBox Header="Peer ID" PlaceholderText="Generated" Text="{x:Bind ViewModel.Selected.CustomPeerId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBlock Text="{x:Bind ViewModel.Selected.PeerIdProblem, Mode=OneWay}" Visibility="{x:Bind ViewModel.Selected.HasPeerIdProblem, Mode=OneWay}"
+                                           Foreground="{ThemeResource SystemFillColorCriticalBrush}" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
                                 <TextBox Header="Key" PlaceholderText="Generated" Text="{x:Bind ViewModel.Selected.CustomKey, Mode=TwoWay}" />
                                 <Grid ColumnSpacing="10">
                                     <Grid.ColumnDefinitions>

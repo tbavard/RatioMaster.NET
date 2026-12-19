@@ -116,6 +116,18 @@ public sealed class TorrentLibraryTests : IDisposable
         Assert.True(loaded.Entry.WasRunning);
     }
 
+    [Theory]
+    [InlineData("", true)]
+    [InlineData("-UT3600-%00%01abcdefghij", true)]
+    [InlineData("-qB5240-abcdefghijkl", true)]
+    [InlineData("-qB5240-short", false)]
+    [InlineData("-qB5240-abcdefghijklmnop", false)]
+    [InlineData("-qB5240-abcdefghijk%zz", false)]
+    public void A_custom_peer_id_must_be_twenty_bytes(string peerId, bool accepted)
+    {
+        Assert.Equal(accepted, SessionFactory.CheckPeerId(peerId) is null);
+    }
+
     [Fact]
     public void The_start_with_Windows_entry_runs_the_visible_executable_minimized()
     {

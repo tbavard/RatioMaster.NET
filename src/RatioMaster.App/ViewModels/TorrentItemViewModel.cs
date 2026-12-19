@@ -19,11 +19,6 @@ public enum TorrentStatus
 
 public sealed partial class TorrentItemViewModel : ObservableObject
 {
-    private static readonly SolidColorBrush ActiveBrush = new(Windows.UI.Color.FromArgb(255, 0x6C, 0xCB, 0x5F));
-    private static readonly SolidColorBrush RetryingBrush = new(Windows.UI.Color.FromArgb(255, 0xF7, 0xA9, 0x3B));
-    private static readonly SolidColorBrush RefusedBrush = new(Windows.UI.Color.FromArgb(255, 0xFF, 0x6B, 0x6B));
-    private static readonly SolidColorBrush StoppedBrush = new(Windows.UI.Color.FromArgb(255, 0x8A, 0x8A, 0x8A));
-
     public static readonly string[] StopOptions =
     [
         "Never",
@@ -36,12 +31,41 @@ public sealed partial class TorrentItemViewModel : ObservableObject
         "Ratio reached (all runs)",
     ];
 
+    /// <summary>What a snapshot of a running session changes, as long as its state and its error stay the same.</summary>
+    private static readonly string[] LiveProperties =
+    [
+        nameof(UploadRateLine),
+        nameof(DownloadRateLine),
+        nameof(UploadRateText),
+        nameof(DownloadRateText),
+        nameof(CurrentUploadRate),
+        nameof(CurrentDownloadRate),
+        nameof(ProgressPercent),
+        nameof(ProgressLine),
+        nameof(IsIncomplete),
+        nameof(UploadedText),
+        nameof(DownloadedText),
+        nameof(RatioText),
+        nameof(AllTimeText),
+        nameof(SeedersText),
+        nameof(LeechersText),
+        nameof(SwarmText),
+        nameof(ElapsedText),
+        nameof(NextAnnounceText),
+        nameof(StatusTooltip),
+        nameof(StatusLine),
+        nameof(AnnounceCountdown),
+        nameof(AnnounceLabel),
+        nameof(CanAnnounce),
+    ];
+
     private readonly ISessionFactory _factory;
     private readonly IClientMemoryReader _memoryReader;
     private readonly ClientCatalog _catalog;
     private readonly DispatcherQueue _ui;
     private readonly ILogger _logger;
     private SessionHandle? _handle;
+    private string? _startError;
     private long _totalUploaded;
     private long _totalDownloaded;
 
@@ -144,6 +168,9 @@ public sealed partial class TorrentItemViewModel : ObservableObject
 
     public string Name => Torrent.Name;
 
+    /// <summary>What a screen reader says for the row.</summary>
+    public override string ToString() => $"{Name}, {(StatusLabel.Length > 0 ? StatusLabel : StatusLine)}";
+
     public string Details => $"{SizeText}  ·  {(Torrent.Files.Count == 1 ? "1 file" : $"{Torrent.Files.Count} files")}  ·  {Torrent.Announce.Host}";
 
     public string DetailsTooltip => $"{Tracker}\n{InfoHash}";
@@ -166,13 +193,17 @@ public sealed partial class TorrentItemViewModel : ObservableObject
         _ => TorrentStatus.Active,
     };
 
-    public SolidColorBrush StatusBrush => Status switch
-    {
-        TorrentStatus.Active => ActiveBrush,
-        TorrentStatus.Retrying => RetryingBrush,
-        TorrentStatus.Refused => RefusedBrush,
-        _ => StoppedBrush,
-    };
+    // The dot of each status uses a theme color, so it reads well in light, dark and high contrast themes.
+    public bool IsStatusActive => Status == TorrentStatus.Active;
+
+    public bool IsStatusRetrying => Status == TorrentStatus.Retrying;
+
+    public bool IsStatusRefused => Status == TorrentStatus.Refused;
+
+    /// <summary>Stopped after a run (a filled grey dot); a torrent never started shows an empty circle.</summary>
+    public bool IsStatusStopped => Status == TorrentStatus.Stopped && Snapshot is not null;
+
+    public bool IsStatusNotStarted => Snapshot is null;
 
     public string StatusTooltip => Status switch
     {
@@ -243,6 +274,7 @@ public sealed partial class TorrentItemViewModel : ObservableObject
 
     public string ErrorTitle => Snapshot switch
     {
+        _ when _startError is not null && !IsRunning => "This torrent cannot start",
         { State: SessionState.Faulted } => "The tracker refused this torrent",
         { State: SessionState.Running } => "Announce failed",
         _ => "Tracker problem",
@@ -286,7 +318,13 @@ public sealed partial class TorrentItemViewModel : ObservableObject
 
     public string DownloadSpeedText => IsRunning && Snapshot is { } s ? ByteSize.Format(s.ActualDownloadRate) + "/s" : "–";
 
-    public string ErrorText => Snapshot?.LastError ?? string.Empty;
+    /// <summary>The tracker error of the run, or why the torrent could not start.</summary>
+    public string ErrorText => Snapshot?.LastError ?? _startError ?? string.Empty;
+
+    /// <summary>Shown under the peer ID box while what is typed cannot be sent.</summary>
+    public string PeerIdProblem => SessionFactory.CheckPeerId(CustomPeerId) ?? string.Empty;
+
+    public bool HasPeerIdProblem => PeerIdProblem.Length > 0;
 
     public bool HasError => !string.IsNullOrEmpty(ErrorText);
 
@@ -327,7 +365,15 @@ public sealed partial class TorrentItemViewModel : ObservableObject
         catch (Exception ex) when (ex is ArgumentException or UriFormatException or InvalidOperationException)
         {
             _logger.LogError("Cannot start {Name}: {Message}", Name, ex.Message);
+            _startError = ex.Message;
+            OnPropertyChanged(string.Empty);
             return;
+        }
+
+        if (_startError is not null)
+        {
+            _startError = null;
+            OnPropertyChanged(string.Empty);
         }
 
         _handle.Session.SnapshotChanged += OnSnapshot;
@@ -382,7 +428,12 @@ public sealed partial class TorrentItemViewModel : ObservableObject
 
     partial void OnStopValueChanged(double value) => OptionsChanged?.Invoke();
 
-    partial void OnCustomPeerIdChanged(string value) => OptionsChanged?.Invoke();
+    partial void OnCustomPeerIdChanged(string value)
+    {
+        OnPropertyChanged(nameof(PeerIdProblem));
+        OnPropertyChanged(nameof(HasPeerIdProblem));
+        OptionsChanged?.Invoke();
+    }
 
     partial void OnCustomKeyChanged(string value) => OptionsChanged?.Invoke();
 
@@ -433,8 +484,19 @@ public sealed partial class TorrentItemViewModel : ObservableObject
 
     private void Apply(SessionSnapshot snapshot)
     {
+        var previous = Snapshot;
         Snapshot = snapshot;
-        OnPropertyChanged(string.Empty);
+        if (previous is null || previous.State != snapshot.State || previous.LastError != snapshot.LastError)
+        {
+            OnPropertyChanged(string.Empty);
+        }
+        else
+        {
+            foreach (var name in LiveProperties)
+            {
+                OnPropertyChanged(name);
+            }
+        }
 
         if (snapshot.State is SessionState.Stopped or SessionState.Faulted && _handle is { } handle)
         {
