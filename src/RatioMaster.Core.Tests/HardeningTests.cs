@@ -107,7 +107,9 @@ public class SessionHardeningTests
     public async Task A_refusal_after_a_working_start_is_retried_before_the_session_gives_up()
     {
         var refuse = false;
-        _tracker.Handler = _ => refuse ? FakeTracker.Reply(("failure reason", new BString("overloaded"))) : FakeTracker.Reply();
+        _tracker.Handler = _ => refuse
+            ? FakeTracker.Reply(("failure reason", new BString("overloaded")), ("retry in", new BInteger(1)))
+            : FakeTracker.Reply();
         await using var session = Create(Settings());
         await StartAndWaitRunningAsync(session);
 
@@ -192,7 +194,7 @@ public class SessionHardeningTests
     public async Task While_leeching_a_second_leecher_keeps_the_upload_going()
     {
         _tracker.Handler = _ => Swarm(3, 2);
-        await using var session = Create(Settings(s => s with { InitialPercentComplete = 0, DownloadRate = 1000 }));
+        await using var session = Create(Settings(s => s with { InitialPercentComplete = 50, DownloadRate = 1000 }));
         await StartAndWaitRunningAsync(session);
 
         await AdvanceAsync(session, _time, 5);

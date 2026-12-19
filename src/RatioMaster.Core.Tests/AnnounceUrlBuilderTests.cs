@@ -22,8 +22,18 @@ public class AnnounceUrlBuilderTests
         long total = 1000,
         int numWant = 0,
         AnnounceEvent announceEvent = AnnounceEvent.None,
-        string tracker = "http://t.example/announce") =>
-        new(new Uri(tracker), InfoHash, new ClientIdentity("-TS0100-abc", "KEY1"), 51413, uploaded, downloaded, left, total, numWant, announceEvent, "10.1.2.3");
+        string tracker = "http://t.example/announce",
+        byte[]? trackerId = null) =>
+        new(new Uri(tracker), InfoHash, new ClientIdentity("-TS0100-abc", "KEY1"), 51413, uploaded, downloaded, left, total, numWant, announceEvent, "10.1.2.3", trackerId);
+
+    [Fact]
+    public void The_tracker_id_is_sent_back_escaped()
+    {
+        var url = AnnounceUrlBuilder.BuildAnnounce(Profile, Parameters(trackerId: [0x61, 0x20, 0xFF])).OriginalString;
+
+        Assert.EndsWith("&trackerid=a%20%ff", url, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("trackerid", AnnounceUrlBuilder.BuildAnnounce(Profile, Parameters()).OriginalString);
+    }
 
     [Fact]
     public void Substitutes_every_placeholder()
@@ -58,11 +68,11 @@ public class AnnounceUrlBuilderTests
     [Fact]
     public void Uploaded_and_downloaded_are_rounded_down_to_client_granularity()
     {
-        var url = AnnounceUrlBuilder.BuildAnnounce(Profile, Parameters(uploaded: 0x4000 * 3 + 5, downloaded: 0x10 * 7 + 3, left: 500 - (0x10 * 7 + 3), total: 1000)).AbsoluteUri;
+        var url = AnnounceUrlBuilder.BuildAnnounce(Profile, Parameters(uploaded: 0x4000 * 3 + 5, downloaded: 0x4000 * 2 + 3, left: 0x4000 * 4, total: 0x4000 * 8)).AbsoluteUri;
 
         Assert.Contains($"uploaded={0x4000 * 3}&", url);
-        Assert.Contains("downloaded=112&", url);
-        Assert.Contains("left=388&", url);
+        Assert.Contains($"downloaded={0x4000 * 2}&", url);
+        Assert.Contains($"left={0x4000 * 4}&", url);
     }
 
     [Fact]

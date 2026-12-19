@@ -16,7 +16,10 @@ public sealed record AnnounceResponse(
     int? MinInterval,
     int? Seeders,
     int? Leechers,
-    IReadOnlyList<PeerEndpoint> Peers)
+    IReadOnlyList<PeerEndpoint> Peers,
+    ReadOnlyMemory<byte>? TrackerId = null,
+    TimeSpan? RetryIn = null,
+    bool RetryNever = false)
 {
     public bool IsFailure => FailureReason is not null;
 
@@ -25,7 +28,21 @@ public sealed record AnnounceResponse(
         var failure = reply.GetString("failure reason");
         if (!string.IsNullOrEmpty(failure))
         {
-            return new AnnounceResponse(failure, null, null, null, null, null, []);
+            // BEP 31: a refusal may say when to come back, or that it is no use.
+            var retryNever = reply.Get<BString>("retry in") is { } text && text.Latin1.Equals("never", StringComparison.OrdinalIgnoreCase);
+            var retryIn = reply.GetInteger("retry in") is { } minutes && minutes > 0
+                ? TimeSpan.FromMinutes(Math.Min(minutes, 24 * 60))
+                : (TimeSpan?)null;
+            return new AnnounceResponse(
+                failure,
+                null,
+                ToInt(reply.GetInteger("interval")),
+                ToInt(reply.GetInteger("min interval")),
+                null,
+                null,
+                [],
+                RetryIn: retryIn,
+                RetryNever: retryNever);
         }
 
         var peers = new List<PeerEndpoint>();
@@ -51,7 +68,8 @@ public sealed record AnnounceResponse(
             ToInt(reply.GetInteger("min interval")),
             ToInt(reply.GetInteger("complete")),
             ToInt(reply.GetInteger("incomplete")),
-            peers);
+            peers,
+            reply.Get<BString>("tracker id") is { Value.Length: > 0 } id ? id.Value : null);
     }
 
     /// <summary>Compact format: addresses of <paramref name="addressLength"/> bytes, each followed by a big-endian port.</summary>

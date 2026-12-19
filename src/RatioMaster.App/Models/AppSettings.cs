@@ -24,7 +24,8 @@ public sealed class AppSettings
     /// <summary>The listening port of each emulated client, drawn once and kept, as a real client keeps its port.</summary>
     public Dictionary<string, int> ClientPorts { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
-    public int UploadRateKiB { get; set; } = 12000;
+    /// <summary>A modest default: a home connection seldom uploads more to one swarm, and a high flat rate stands out.</summary>
+    public int UploadRateKiB { get; set; } = 200;
 
     public int DownloadRateKiB { get; set; } = 25;
 
