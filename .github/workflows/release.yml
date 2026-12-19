@@ -52,14 +52,23 @@ jobs:
         --runtime win-x64
         --self-contained true
         -p:WindowsAppSDKSelfContained=true
+        --output artifacts/RatioMaster/app
+
+    - name: Publish the launcher (native AOT, win-x64)
+      run: >
+        dotnet publish src/RatioMaster.Launcher/RatioMaster.Launcher.csproj
+        --configuration Release
+        --runtime win-x64
         --output artifacts/RatioMaster
 
     - name: Check the published files
       shell: pwsh
       run: |
-        foreach ($file in 'RatioMaster.exe', 'Assets/Main.ico', 'Assets/Logo.png') {
+        foreach ($file in 'RatioMaster.exe', 'app/RatioMaster.exe', 'app/RatioMaster.dll', 'app/Assets/Main.ico', 'app/Assets/Logo.png') {
           if (-not (Test-Path "artifacts/RatioMaster/$file")) { throw "Missing from the published build: $file" }
         }
+        $extra = Get-ChildItem artifacts/RatioMaster | Where-Object { $_.Name -notin 'RatioMaster.exe', 'app' }
+        if ($extra) { throw "Unexpected files next to the launcher: $($extra.Name -join ', ')" }
 
     - name: Create the archive and the release notes
       shell: pwsh
@@ -76,7 +85,7 @@ jobs:
         } finally {
           $zip.Dispose()
         }
-        foreach ($entry in 'RatioMaster/RatioMaster.exe', 'RatioMaster/Assets/Main.ico') {
+        foreach ($entry in 'RatioMaster/RatioMaster.exe', 'RatioMaster/app/RatioMaster.exe', 'RatioMaster/app/Assets/Main.ico') {
           if ($entries -notcontains $entry) { throw "Missing from the archive: $entry" }
         }
 

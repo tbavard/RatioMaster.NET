@@ -25,6 +25,7 @@ RatioMaster.NET has built-in emulations for the most commonly used BitTorrent cl
 | `src/RatioMaster.Core` | UI-free library: bencode, torrent files, client emulation, tracker transport, announce engine |
 | `src/RatioMaster.Core.Tests` | xUnit tests for the core |
 | `src/RatioMaster.App` | WinUI 3 application (unpackaged, self-contained when published) |
+| `src/RatioMaster.Launcher` | Small native executable placed at the root of the published folder; it starts `app\RatioMaster.exe` |
 
 ## Building
 
@@ -39,8 +40,12 @@ dotnet run --project src/RatioMaster.App -p:Platform=x64
 To produce a self-contained build that needs no runtime installed (about 235 MB, 93 MB zipped):
 
 ```
-dotnet publish src/RatioMaster.App/RatioMaster.App.csproj -c Release -p:Platform=x64 -r win-x64 --self-contained true -p:WindowsAppSDKSelfContained=true -o artifacts/RatioMaster-win-x64
+dotnet publish src/RatioMaster.App/RatioMaster.App.csproj -c Release -p:Platform=x64 -r win-x64 --self-contained true -p:WindowsAppSDKSelfContained=true -o artifacts/RatioMaster-win-x64/app
+dotnet publish src/RatioMaster.Launcher/RatioMaster.Launcher.csproj -c Release -r win-x64 -o artifacts/RatioMaster-win-x64
 ```
+
+The published folder holds only `RatioMaster.exe` (the launcher) and the `app` folder with the binaries.
+The launcher is compiled with native AOT, which needs the Visual Studio C++ build tools.
 
 The GitHub Actions workflow builds, tests and publishes this artifact on every push and pull request.
 

@@ -13,6 +13,7 @@ The history of the versions up to 0.43 (Windows Forms) is kept in `HISTORY.TXT`.
 - Sizes and speeds use KiB, MiB and GiB like the speed fields, with only the decimals that matter
 - Log messages fit on one line; the whole text is in a tooltip and *Copy* still copies everything
 - Every on/off option in Settings is a switch
+- The application folder holds only `RatioMaster.exe` and an `app` folder with the binaries and language files; the update moves an existing installation to this layout
 
 ## 2.1.1
 

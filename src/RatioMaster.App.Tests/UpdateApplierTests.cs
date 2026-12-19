@@ -73,6 +73,38 @@ public sealed class UpdateApplierTests : IDisposable
     }
 
     [Fact]
+    public void Turns_a_flat_installation_into_a_launcher_and_an_app_folder()
+    {
+        var target = InstalledApp();
+        var source = Folder(
+            "staged-package",
+            ("RatioMaster.exe", "launcher"),
+            ("app/RatioMaster.exe", "new exe"),
+            ("app/RatioMaster.dll", "new dll"),
+            ("app/Assets/Main.ico", "new icon"));
+
+        Assert.True(Apply(source, target, () => true, [], []));
+
+        Assert.Equal(["RatioMaster.exe"], Directory.GetFiles(target).Select(Path.GetFileName));
+        Assert.Equal([Path.Combine(target, "app")], Directory.GetDirectories(target));
+        Assert.Equal("launcher", File.ReadAllText(Path.Combine(target, "RatioMaster.exe")));
+        Assert.Equal("new dll", File.ReadAllText(Path.Combine(target, "app", "RatioMaster.dll")));
+        Assert.Null(UpdateEnvironment.WhyCannotUpdate(target));
+        Assert.Equal(target, UpdateEnvironment.PackageRoot(Path.Combine(target, "app") + Path.DirectorySeparatorChar));
+    }
+
+    [Fact]
+    public void The_installer_starts_the_staged_binaries_without_their_launcher()
+    {
+        var staged = Folder("staged-package", ("RatioMaster.exe", "launcher"), ("app/RatioMaster.exe", "new exe"));
+
+        var info = UpdateApplier.CreateStartInfo(staged, @"C:\Tools\RatioMaster", 1);
+
+        Assert.Equal(Path.Combine(staged, "app", "RatioMaster.exe"), info.FileName);
+        Assert.Equal(Path.Combine(staged, "app"), info.WorkingDirectory);
+    }
+
+    [Fact]
     public void A_previous_backup_is_replaced()
     {
         var target = InstalledApp();
@@ -232,6 +264,29 @@ public sealed class UpdateEnvironmentTests : IDisposable
     public void A_regular_writable_installation_can_be_updated()
     {
         Assert.Null(UpdateEnvironment.WhyCannotUpdate(Install()));
+    }
+
+    [Fact]
+    public void An_installation_with_a_launcher_can_be_updated()
+    {
+        var root = _dir.File("Launched");
+        Directory.CreateDirectory(Path.Combine(root, "app"));
+        File.WriteAllText(Path.Combine(root, "RatioMaster.exe"), "launcher");
+        File.WriteAllText(Path.Combine(root, "app", "RatioMaster.exe"), "exe");
+        File.WriteAllText(Path.Combine(root, "app", "RatioMaster.dll"), "dll");
+
+        Assert.Equal(root, UpdateEnvironment.PackageRoot(Path.Combine(root, "app")));
+        Assert.Null(UpdateEnvironment.WhyCannotUpdate(root));
+    }
+
+    [Fact]
+    public void Binaries_without_a_launcher_are_their_own_installation()
+    {
+        var flat = Install();
+        var nested = Install(Path.Combine("Other", "app"));
+
+        Assert.Equal(flat, UpdateEnvironment.PackageRoot(flat));
+        Assert.Equal(nested, UpdateEnvironment.PackageRoot(nested));
     }
 
     [Fact]
