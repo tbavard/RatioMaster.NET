@@ -10,15 +10,11 @@ using RatioMaster.Core.Tracker;
 namespace RatioMaster.Services;
 
 /// <summary>A running session together with the transport it owns.</summary>
-public sealed class SessionHandle(RatioSession session, TrackerClient tracker) : IAsyncDisposable
+public sealed class SessionHandle(RatioSession session) : IAsyncDisposable
 {
     public RatioSession Session { get; } = session;
 
-    public async ValueTask DisposeAsync()
-    {
-        await Session.DisposeAsync();
-        tracker.Dispose();
-    }
+    public ValueTask DisposeAsync() => Session.DisposeAsync();
 }
 
 public interface ISessionFactory
@@ -77,7 +73,7 @@ public sealed class SessionFactory(
             tracker,
             logger: loggerFactory.CreateLogger(LogEntry.TorrentCategoryPrefix + torrent.Name));
 
-        return new SessionHandle(session, tracker);
+        return new SessionHandle(session);
     }
 
     /// <summary>Every torrent of a client announces the same port, kept between runs, as the real client does.</summary>
