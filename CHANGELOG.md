@@ -13,6 +13,9 @@ The history of the versions up to 0.43 (Windows Forms) is kept in `HISTORY.TXT`.
 - Sizes and speeds use KiB, MiB and GiB like the speed fields, with only the decimals that matter
 - Log messages fit on one line; the whole text is in a tooltip and *Copy* still copies everything
 - Every on/off option in Settings is a switch
+- The details of a torrent read from top to bottom: name and status, three figures (uploaded, downloaded, ratio) with their speeds, the swarm and timing, then the speed fields that apply right away and the options that need the torrent stopped
+- Smaller toolbar buttons and menus, a clearer selected row, and a slim status bar
+- Fix: the peer listener could reset the connection right after answering, so a peer that sent more than its handshake could lose the answer; it now closes the connection cleanly. It also keeps its port to itself, so another program cannot take its connections
 - The application folder holds only `RatioMaster.exe` and an `app` folder with the binaries and language files; the update moves an existing installation to this layout
 
 ## 2.1.1

@@ -160,6 +160,21 @@ public sealed partial class TorrentItemViewModel : ObservableObject
 
     public bool ShowsSpeeds => Status is TorrentStatus.Active;
 
+    /// <summary>One sentence under the name of the torrent in the details.</summary>
+    public string StatusLine => Status switch
+    {
+        TorrentStatus.Active => $"Running · next announce in {NextAnnounceText}",
+        TorrentStatus.Retrying => $"Retrying · new attempt in {NextAnnounceText}",
+        TorrentStatus.Refused => "Refused by the tracker",
+        _ => Snapshot is null ? "Not started" : "Stopped",
+    };
+
+    public string UploadRateLine => IsRunning && Snapshot is { } s ? $"↑ {ByteSize.Format(s.ActualUploadRate)}/s" : "–";
+
+    public string DownloadRateLine => IsRunning && Snapshot is { } s ? $"↓ {ByteSize.Format(s.ActualDownloadRate)}/s" : "–";
+
+    public string ProgressLine => $"{ProgressPercent:0.#} % done";
+
     public string UploadRateText => ShowsSpeeds && Snapshot is { } s ? $"↑ {ByteSize.Format(s.ActualUploadRate)}/s" : string.Empty;
 
     /// <summary>Only while there is something left to download.</summary>
@@ -196,7 +211,7 @@ public sealed partial class TorrentItemViewModel : ObservableObject
     public string ErrorTitle => Snapshot switch
     {
         { State: SessionState.Faulted } => "The tracker refused this torrent",
-        { State: SessionState.Running } running => $"Announce failed, new attempt in {DurationFormat.Format(running.UntilNextAnnounce)}",
+        { State: SessionState.Running } => "Announce failed",
         _ => "Tracker problem",
     };
 
