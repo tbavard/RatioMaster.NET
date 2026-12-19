@@ -7,10 +7,18 @@ This means that it does NOT rely on your bittorrent client (uTorrent, qBittorren
 
 RatioMaster.NET has built-in emulations for the most commonly used BitTorrent clients: uTorrent, BitTorrent, qBittorrent, Transmission, Deluge, rTorrent, BitComet and Vuze (see `src/RatioMaster.Core/Clients/clients.json`).
 
+![The torrent list with the details of the selected torrent](docs/screenshots/torrents.png)
+
+| Log | Settings |
+|---|---|
+| ![The log, with one color per torrent](docs/screenshots/log.png) | ![The settings](docs/screenshots/settings.png) |
+
 ## Features
 
 - Emulation of 21 client versions (peer id, key, headers and query format)
 - Several torrents at once, with live upload/download counters, ratio and swarm size
+- A status dot for each torrent, filters by status (active, errors, stopped) with their counts, a search box and the total speeds
+- HTTP, HTTPS and UDP trackers
 - Random speed variation every second and/or at every announce
 - Automatic stop conditions (time, uploaded, downloaded, seeders, leechers)
 - HTTP, SOCKS4, SOCKS4a and SOCKS5 proxies
@@ -26,6 +34,7 @@ RatioMaster.NET has built-in emulations for the most commonly used BitTorrent cl
 | `src/RatioMaster.Core.Tests` | xUnit tests for the core |
 | `src/RatioMaster.App` | WinUI 3 application (unpackaged, self-contained when published) |
 | `src/RatioMaster.Launcher` | Small native executable placed at the root of the published folder; it starts `app\RatioMaster.exe` |
+| `docs/screenshots` | Pictures used in this README, taken with fake torrents and a local fake tracker |
 
 ## Building
 
