@@ -207,6 +207,8 @@ public sealed partial class TrayIcon : IDisposable
         public int Y;
     }
 
+    // Kept as DllImport: LibraryImport cannot marshal a structure holding fixed-size strings, or a delegate.
+#pragma warning disable SYSLIB1054
     [DllImport("shell32.dll", EntryPoint = "Shell_NotifyIconW", CharSet = CharSet.Unicode)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool ShellNotifyIcon(uint message, ref NotifyIconData data);
@@ -218,46 +220,47 @@ public sealed partial class TrayIcon : IDisposable
     [DllImport("comctl32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool RemoveWindowSubclass(IntPtr window, SubclassProc procedure, UIntPtr id);
+#pragma warning restore SYSLIB1054
 
-    [DllImport("comctl32.dll")]
-    private static extern IntPtr DefSubclassProc(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
+    [LibraryImport("comctl32.dll")]
+    private static partial IntPtr DefSubclassProc(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
 
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    private static extern uint RegisterWindowMessage(string name);
+    [LibraryImport("user32.dll", EntryPoint = "RegisterWindowMessageW", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial uint RegisterWindowMessage(string name);
 
-    [DllImport("user32.dll")]
-    private static extern int GetSystemMetrics(int index);
+    [LibraryImport("user32.dll")]
+    private static partial int GetSystemMetrics(int index);
 
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    private static extern IntPtr LoadImage(IntPtr instance, string name, uint type, int width, int height, uint flags);
+    [LibraryImport("user32.dll", EntryPoint = "LoadImageW", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial IntPtr LoadImage(IntPtr instance, string name, uint type, int width, int height, uint flags);
 
-    [DllImport("user32.dll")]
+    [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool DestroyIcon(IntPtr icon);
+    private static partial bool DestroyIcon(IntPtr icon);
 
-    [DllImport("user32.dll")]
-    private static extern IntPtr CreatePopupMenu();
+    [LibraryImport("user32.dll")]
+    private static partial IntPtr CreatePopupMenu();
 
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    [LibraryImport("user32.dll", EntryPoint = "AppendMenuW", StringMarshalling = StringMarshalling.Utf16)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool AppendMenu(IntPtr menu, uint flags, nuint id, string text);
+    private static partial bool AppendMenu(IntPtr menu, uint flags, nuint id, string text);
 
-    [DllImport("user32.dll")]
+    [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool DestroyMenu(IntPtr menu);
+    private static partial bool DestroyMenu(IntPtr menu);
 
-    [DllImport("user32.dll")]
+    [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool GetCursorPos(out Point point);
+    private static partial bool GetCursorPos(out Point point);
 
-    [DllImport("user32.dll")]
+    [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool SetForegroundWindow(IntPtr window);
+    private static partial bool SetForegroundWindow(IntPtr window);
 
-    [DllImport("user32.dll")]
-    private static extern int TrackPopupMenu(IntPtr menu, uint flags, int x, int y, int reserved, IntPtr window, IntPtr rect);
+    [LibraryImport("user32.dll")]
+    private static partial int TrackPopupMenu(IntPtr menu, uint flags, int x, int y, int reserved, IntPtr window, IntPtr rect);
 
-    [DllImport("user32.dll")]
+    [LibraryImport("user32.dll", EntryPoint = "PostMessageW")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool PostMessage(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
+    private static partial bool PostMessage(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
 }

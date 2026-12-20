@@ -27,8 +27,8 @@ public sealed class SessionFactory(
     ClientCatalog catalog,
     ILoggerFactory loggerFactory) : ISessionFactory
 {
-    private static readonly Lazy<string> _localIp = new(DetectLocalIp);
-    private static readonly object _portsGate = new();
+    private static readonly Lazy<string> LocalIp = new(DetectLocalIp);
+    private static readonly object PortsGate = new();
 
     public SessionHandle Create(TorrentMetadata torrent, TorrentEntry options)
     {
@@ -62,7 +62,7 @@ public sealed class SessionFactory(
             StopCondition = new StopCondition((StopKind)Math.Clamp(options.StopKindIndex, 0, TorrentEntry.MaxStopKindIndex), options.StopValue),
             PriorUploaded = options.TotalUploaded,
             PriorDownloaded = options.TotalDownloaded,
-            LocalIp = _localIp.Value,
+            LocalIp = LocalIp.Value,
         };
 
         var session = new RatioSession(
@@ -79,7 +79,7 @@ public sealed class SessionFactory(
     /// <summary>Every torrent of a client announces the same port, kept between runs, as the real client does.</summary>
     private int PortFor(ClientProfile profile)
     {
-        lock (_portsGate)
+        lock (PortsGate)
         {
             var ports = settings.Current.ClientPorts;
             if (ports.TryGetValue(profile.Name, out var port) && PortRanges.Contains(profile.PortRanges, port))

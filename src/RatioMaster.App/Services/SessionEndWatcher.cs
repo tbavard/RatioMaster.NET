@@ -53,6 +53,8 @@ public sealed partial class SessionEndWatcher : IDisposable
 
     private delegate IntPtr SubclassProc(IntPtr window, uint message, IntPtr wParam, IntPtr lParam, UIntPtr id, UIntPtr reference);
 
+    // Kept as DllImport: LibraryImport cannot marshal a delegate.
+#pragma warning disable SYSLIB1054
     [DllImport("comctl32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool SetWindowSubclass(IntPtr window, SubclassProc procedure, UIntPtr id, UIntPtr reference);
@@ -60,7 +62,8 @@ public sealed partial class SessionEndWatcher : IDisposable
     [DllImport("comctl32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool RemoveWindowSubclass(IntPtr window, SubclassProc procedure, UIntPtr id);
+#pragma warning restore SYSLIB1054
 
-    [DllImport("comctl32.dll")]
-    private static extern IntPtr DefSubclassProc(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
+    [LibraryImport("comctl32.dll")]
+    private static partial IntPtr DefSubclassProc(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
 }

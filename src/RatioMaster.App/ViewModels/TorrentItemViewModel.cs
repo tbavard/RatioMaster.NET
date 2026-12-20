@@ -32,7 +32,7 @@ public sealed partial class TorrentItemViewModel : ObservableObject
     ];
 
     /// <summary>What a snapshot of a running session changes, as long as its state and its error stay the same.</summary>
-    private static readonly string[] _liveProperties =
+    private static readonly string[] LiveProperties =
     [
         nameof(UploadRateLine),
         nameof(DownloadRateLine),
@@ -474,7 +474,7 @@ public sealed partial class TorrentItemViewModel : ObservableObject
         }
         else
         {
-            foreach (var name in _liveProperties)
+            foreach (var name in LiveProperties)
             {
                 OnPropertyChanged(name);
             }

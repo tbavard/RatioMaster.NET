@@ -315,7 +315,7 @@ public sealed class UpdateApplierTests : IDisposable
 }
 
 /// <summary>Holds a folder open the way OneDrive or Explorer do: it cannot be renamed, its files can still move.</summary>
-internal static class FolderHandle
+internal static partial class FolderHandle
 {
     private const uint FileListDirectory = 0x1;
     private const uint ShareReadWrite = 0x1 | 0x2;
@@ -329,8 +329,8 @@ internal static class FolderHandle
         return handle;
     }
 
-    [System.Runtime.InteropServices.DllImport("kernel32.dll", EntryPoint = "CreateFileW", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
-    private static extern Microsoft.Win32.SafeHandles.SafeFileHandle CreateFile(
+    [System.Runtime.InteropServices.LibraryImport("kernel32.dll", EntryPoint = "CreateFileW", StringMarshalling = System.Runtime.InteropServices.StringMarshalling.Utf16, SetLastError = true)]
+    private static partial Microsoft.Win32.SafeHandles.SafeFileHandle CreateFile(
         string name, uint access, uint share, IntPtr security, uint disposition, uint flags, IntPtr template);
 }
 

@@ -146,8 +146,8 @@ public sealed partial class MainWindow : Window
         };
     }
 
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    private static extern uint GetDpiForWindow(IntPtr window);
+    [System.Runtime.InteropServices.LibraryImport("user32.dll")]
+    private static partial uint GetDpiForWindow(IntPtr window);
 
     private void OnSettingsChanged()
     {

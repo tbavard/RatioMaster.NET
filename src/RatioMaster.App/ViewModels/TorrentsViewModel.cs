@@ -20,9 +20,9 @@ public enum TorrentFilter
 
 public sealed partial class TorrentsViewModel : ObservableObject
 {
-    private static readonly TimeSpan _saveDelay = TimeSpan.FromMilliseconds(500);
-    private static readonly TimeSpan _stopTimeout = TimeSpan.FromSeconds(10);
-    private static readonly TimeSpan _progressSaveInterval = TimeSpan.FromMinutes(1);
+    private static readonly TimeSpan SaveDelay = TimeSpan.FromMilliseconds(500);
+    private static readonly TimeSpan StopTimeout = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan ProgressSaveInterval = TimeSpan.FromMinutes(1);
 
     private readonly IDialogService _dialogs;
     private readonly ISettingsService _settings;
@@ -296,9 +296,9 @@ public sealed partial class TorrentsViewModel : ObservableObject
     public async Task StopAllAsync()
     {
         var stopping = Task.WhenAll(Torrents.Select(item => item.StopAsync(resumeNextTime: true)));
-        if (await Task.WhenAny(stopping, Task.Delay(_stopTimeout)) != stopping)
+        if (await Task.WhenAny(stopping, Task.Delay(StopTimeout)) != stopping)
         {
-            _logger.LogWarning("Some torrents did not stop within {Seconds} seconds.", _stopTimeout.TotalSeconds);
+            _logger.LogWarning("Some torrents did not stop within {Seconds} seconds.", StopTimeout.TotalSeconds);
         }
 
         // Observed here so a late failure is logged instead of reported as a crash.
@@ -447,7 +447,7 @@ public sealed partial class TorrentsViewModel : ObservableObject
     /// <summary>Running torrents are saved now and then, so a crash or a Windows shutdown keeps most of their progress.</summary>
     private void SaveProgressIfDue()
     {
-        if (DateTime.UtcNow - _lastProgressSave < _progressSaveInterval)
+        if (DateTime.UtcNow - _lastProgressSave < ProgressSaveInterval)
         {
             return;
         }
@@ -472,7 +472,7 @@ public sealed partial class TorrentsViewModel : ObservableObject
         var delay = _saveDelayToken = new CancellationTokenSource();
         try
         {
-            await Task.Delay(_saveDelay, delay.Token);
+            await Task.Delay(SaveDelay, delay.Token);
             _library.Save(Torrents.Select(item => item.ToEntry()));
         }
         catch (OperationCanceledException)
