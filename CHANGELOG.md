@@ -2,6 +2,12 @@
 
 The history of the versions up to 0.43 (Windows Forms) is kept in `HISTORY.TXT`.
 
+## 2.3.3
+
+- The torrent under the pointer stands out clearly in the list, in dark mode especially
+- The figures of the torrent details are centered under their labels
+- Log messages are generated at build time and only formatted when their level is on
+
 ## 2.3.2
 
 - Each torrent of the list and each section of its details is shown as a card

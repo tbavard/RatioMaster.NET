@@ -12,6 +12,6 @@
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <!-- On a CI runner (CI=true), a restore that would change a lock file fails instead. -->
     <RestoreLockedMode Condition="'$(CI)' == 'true'">true</RestoreLockedMode>
-    <Version>2.3.2</Version>
+    <Version>2.3.3</Version>
   </PropertyGroup>
 </Project>
