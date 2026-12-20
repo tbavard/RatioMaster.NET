@@ -2,8 +2,9 @@
 
 The history of the versions up to 0.43 (Windows Forms) is kept in `HISTORY.TXT`.
 
-## Unreleased
+## 2.3.2
 
+- Each torrent of the list and each section of its details is shown as a card
 - Fix: a number field that is emptied (its clear button, or the text deleted) goes back to 0, or to its minimum, instead of showing NaN
 - Fix: a click on an empty area takes the focus away from a text or number field, and so applies what was typed
 - Number fields step by 10 with the arrows and by 50 with Page Up and Page Down (the announce interval keeps its step of 60)
