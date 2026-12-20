@@ -20,9 +20,9 @@ public enum TorrentFilter
 
 public sealed partial class TorrentsViewModel : ObservableObject
 {
-    private static readonly TimeSpan SaveDelay = TimeSpan.FromMilliseconds(500);
-    private static readonly TimeSpan StopTimeout = TimeSpan.FromSeconds(10);
-    private static readonly TimeSpan ProgressSaveInterval = TimeSpan.FromMinutes(1);
+    private static readonly TimeSpan _saveDelay = TimeSpan.FromMilliseconds(500);
+    private static readonly TimeSpan _stopTimeout = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan _progressSaveInterval = TimeSpan.FromMinutes(1);
 
     private readonly IDialogService _dialogs;
     private readonly ISettingsService _settings;
@@ -31,7 +31,7 @@ public sealed partial class TorrentsViewModel : ObservableObject
     private readonly IClientMemoryReader _memoryReader;
     private readonly ClientCatalog _catalog;
     private readonly ILogger<TorrentsViewModel> _logger;
-    private CancellationTokenSource? _saveDelay;
+    private CancellationTokenSource? _saveDelayToken;
     private readonly DispatcherQueueTimer? _refresh;
     private DateTime _lastProgressSave = DateTime.UtcNow;
 
@@ -296,9 +296,9 @@ public sealed partial class TorrentsViewModel : ObservableObject
     public async Task StopAllAsync()
     {
         var stopping = Task.WhenAll(Torrents.Select(item => item.StopAsync(resumeNextTime: true)));
-        if (await Task.WhenAny(stopping, Task.Delay(StopTimeout)) != stopping)
+        if (await Task.WhenAny(stopping, Task.Delay(_stopTimeout)) != stopping)
         {
-            _logger.LogWarning("Some torrents did not stop within {Seconds} seconds.", StopTimeout.TotalSeconds);
+            _logger.LogWarning("Some torrents did not stop within {Seconds} seconds.", _stopTimeout.TotalSeconds);
         }
 
         // Observed here so a late failure is logged instead of reported as a crash.
@@ -447,7 +447,7 @@ public sealed partial class TorrentsViewModel : ObservableObject
     /// <summary>Running torrents are saved now and then, so a crash or a Windows shutdown keeps most of their progress.</summary>
     private void SaveProgressIfDue()
     {
-        if (DateTime.UtcNow - _lastProgressSave < ProgressSaveInterval)
+        if (DateTime.UtcNow - _lastProgressSave < _progressSaveInterval)
         {
             return;
         }
@@ -462,17 +462,17 @@ public sealed partial class TorrentsViewModel : ObservableObject
     /// <summary>Saves at once, for example when Windows ends the session.</summary>
     public void SaveNow()
     {
-        _saveDelay?.Cancel();
+        _saveDelayToken?.Cancel();
         _library.Save(Torrents.Select(item => item.ToEntry()));
     }
 
     private async void ScheduleSave()
     {
-        _saveDelay?.Cancel();
-        var delay = _saveDelay = new CancellationTokenSource();
+        _saveDelayToken?.Cancel();
+        var delay = _saveDelayToken = new CancellationTokenSource();
         try
         {
-            await Task.Delay(SaveDelay, delay.Token);
+            await Task.Delay(_saveDelay, delay.Token);
             _library.Save(Torrents.Select(item => item.ToEntry()));
         }
         catch (OperationCanceledException)

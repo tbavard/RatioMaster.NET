@@ -25,10 +25,13 @@
       <Setter Property="FontSize" Value="13" />
       <Setter Property="MinHeight" Value="0" />
     </Style>
-    <Style x:Key="StatLabelStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextStyle}" />
+    <Style x:Key="StatLabelStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextStyle}" >
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
     <Style x:Key="FigureValueStyle" TargetType="TextBlock" BasedOn="{StaticResource SubtitleTextBlockStyle}">
       <Setter Property="FontSize" Value="18" />
       <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
     </Style>
     <Style x:Key="FigureCardStyle" TargetType="Border">
       <Setter Property="Background" Value="{ThemeResource LayerFillColorDefaultBrush}" />
@@ -451,15 +454,15 @@
                   <!-- Tier 2: Secondary Metrics aligned directly under KPI columns -->
                   <StackPanel Grid.Row="1" Grid.Column="0" Padding="4,0" Spacing="2">
                     <TextBlock Text="Seeders / Leechers" Style="{StaticResource StatLabelStyle}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="Seeders / Leechers" />
-                    <TextBlock Text="{x:Bind ViewModel.Selected.SwarmText, Mode=OneWay}" Typography.NumeralAlignment="Tabular" />
+                    <TextBlock Text="{x:Bind ViewModel.Selected.SwarmText, Mode=OneWay}" Typography.NumeralAlignment="Tabular" Style="{StaticResource StatLabelStyle}"/>
                   </StackPanel>
                   <StackPanel Grid.Row="1" Grid.Column="1" Padding="4,0" Spacing="2">
                     <TextBlock Text="Running time" Style="{StaticResource StatLabelStyle}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-                    <TextBlock Text="{x:Bind ViewModel.Selected.ElapsedText, Mode=OneWay}" Typography.NumeralAlignment="Tabular" />
+                    <TextBlock Text="{x:Bind ViewModel.Selected.ElapsedText, Mode=OneWay}" Typography.NumeralAlignment="Tabular" Style="{StaticResource StatLabelStyle}"/>
                   </StackPanel>
                   <StackPanel Grid.Row="1" Grid.Column="2" Padding="4,0" Spacing="2">
                     <TextBlock Text="Next announce" Style="{StaticResource StatLabelStyle}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-                    <TextBlock Text="{x:Bind ViewModel.Selected.NextAnnounceText, Mode=OneWay}" Typography.NumeralAlignment="Tabular" />
+                    <TextBlock Text="{x:Bind ViewModel.Selected.NextAnnounceText, Mode=OneWay}" Typography.NumeralAlignment="Tabular" Style="{StaticResource StatLabelStyle}"/>
                   </StackPanel>
                 </Grid>
 
@@ -468,6 +471,7 @@
                 <!-- Subtle All-Time summary at bottom of stats card -->
                 <TextBlock Text="{x:Bind ViewModel.Selected.AllTimeText, Mode=OneWay}"
                            Style="{StaticResource CaptionTextStyle}"
+                           HorizontalTextAlignment="Center"
                            Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                            Opacity="0.85"
                            Padding="2,0"
