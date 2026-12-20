@@ -25,7 +25,7 @@
       <Setter Property="FontSize" Value="13" />
       <Setter Property="MinHeight" Value="0" />
     </Style>
-    <Style x:Key="StatLabelStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextStyle}" >
+    <Style x:Key="StatLabelStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextStyle}">
       <Setter Property="HorizontalAlignment" Value="Center" />
     </Style>
     <Style x:Key="FigureValueStyle" TargetType="TextBlock" BasedOn="{StaticResource SubtitleTextBlockStyle}">
@@ -46,11 +46,6 @@
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="8" />
       <Setter Property="Padding" Value="14,12" />
-    </Style>
-    <Style x:Key="QuickActionButtonStyle" TargetType="Button">
-      <Setter Property="Padding" Value="8,6" />
-      <Setter Property="MinWidth" Value="32" />
-      <Setter Property="MinHeight" Value="32" />
     </Style>
   </Page.Resources>
 
@@ -342,16 +337,11 @@
             Text="{x:Bind ViewModel.EmptyViewText, Mode=OneWay}"
             Visibility="{x:Bind NoMatchVisibility(ViewModel.HasTorrents, ViewModel.HasVisibleTorrents), Mode=OneWay}" />
 
-    <!-- Modernized right-hand DetailsPanel with Windows 11 cards, quick actions, and aligned stats -->
-    <Border x:Name="DetailsPanel"
-            Grid.Row="2"
-            Grid.Column="1"
-            Background="Transparent"
-            BorderThickness="0"
-            Padding="0"
-            Margin="0"
-            Visibility="{x:Bind ViewModel.HasTorrents, Mode=OneWay}">
-      <Grid>
+    <!-- Details of the selected torrent, as a column of cards -->
+    <Grid x:Name="DetailsPanel"
+          Grid.Row="2"
+          Grid.Column="1"
+          Visibility="{x:Bind ViewModel.HasTorrents, Mode=OneWay}">
         <!-- Empty selection placeholder card -->
         <Border Style="{StaticResource DetailsSectionCardStyle}"
                 Visibility="{x:Bind EmptyVisibility(ViewModel.HasSelection), Mode=OneWay}">
@@ -366,30 +356,23 @@
         <ScrollViewer Visibility="{x:Bind ViewModel.HasSelection, Mode=OneWay}" VerticalScrollBarVisibility="Auto">
           <StackPanel Spacing="10" Padding="0,0,2,0">
 
-            <!-- Card 1: Header + Quick Action Bar -->
+            <!-- Card 1: name, size and tracker, status -->
             <Border Style="{StaticResource DetailsSectionCardStyle}">
               <StackPanel Spacing="10">
-                <Grid ColumnSpacing="8">
-                  <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                  </Grid.ColumnDefinitions>
-
-                  <StackPanel Spacing="3" VerticalAlignment="Center">
-                    <TextBlock Text="{x:Bind ViewModel.Selected.Name, Mode=OneWay}"
-                               Style="{StaticResource SubtitleTextBlockStyle}"
-                               FontSize="16"
-                               TextWrapping="NoWrap"
-                               MaxLines="1"
-                               TextTrimming="CharacterEllipsis"
-                               ToolTipService.ToolTip="{x:Bind ViewModel.Selected.Name, Mode=OneWay}" />
-                    <TextBlock Text="{x:Bind ViewModel.Selected.Details, Mode=OneWay}"
-                               Style="{StaticResource CaptionTextStyle}"
-                               Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-                               TextTrimming="CharacterEllipsis"
-                               ToolTipService.ToolTip="{x:Bind ViewModel.Selected.DetailsTooltip, Mode=OneWay}" />
-                  </StackPanel>
-                </Grid>
+                <StackPanel Spacing="3">
+                  <TextBlock Text="{x:Bind ViewModel.Selected.Name, Mode=OneWay}"
+                             Style="{StaticResource SubtitleTextBlockStyle}"
+                             FontSize="16"
+                             TextWrapping="NoWrap"
+                             MaxLines="1"
+                             TextTrimming="CharacterEllipsis"
+                             ToolTipService.ToolTip="{x:Bind ViewModel.Selected.Name, Mode=OneWay}" />
+                  <TextBlock Text="{x:Bind ViewModel.Selected.Details, Mode=OneWay}"
+                             Style="{StaticResource CaptionTextStyle}"
+                             Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                             TextTrimming="CharacterEllipsis"
+                             ToolTipService.ToolTip="{x:Bind ViewModel.Selected.DetailsTooltip, Mode=OneWay}" />
+                </StackPanel>
 
                 <!-- Status line -->
                 <StackPanel Orientation="Horizontal" Spacing="8">
@@ -484,19 +467,15 @@
               <StackPanel Spacing="10">
                 <StackPanel Spacing="2">
                   <TextBlock Text="Speed" Style="{StaticResource BodyStrongTextBlockStyle}" />
-                  <TextBlock Text="Applied right away, even while the torrent runs." Style="{StaticResource StatLabelStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                  <TextBlock Text="Applied right away, even while the torrent runs." Style="{StaticResource CaptionTextStyle}" />
                 </StackPanel>
                 <Grid ColumnSpacing="10">
                   <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
                   </Grid.ColumnDefinitions>
-                  <StackPanel Spacing="4">
-                    <NumberBox Header="Upload (KiB/s)" Minimum="0" Value="{x:Bind ViewModel.Selected.UploadRateKiB, Mode=TwoWay}" />
-                  </StackPanel>
-                  <StackPanel Grid.Column="1" Spacing="4">
-                    <NumberBox Header="Download (KiB/s)" Minimum="0" Value="{x:Bind ViewModel.Selected.DownloadRateKiB, Mode=TwoWay}" />
-                  </StackPanel>
+                  <NumberBox Header="Upload (KiB/s)" Minimum="0" Value="{x:Bind ViewModel.Selected.UploadRateKiB, Mode=TwoWay}" />
+                  <NumberBox Grid.Column="1" Header="Download (KiB/s)" Minimum="0" Value="{x:Bind ViewModel.Selected.DownloadRateKiB, Mode=TwoWay}" />
                 </Grid>
               </StackPanel>
             </Border>
@@ -580,8 +559,7 @@
 
           </StackPanel>
         </ScrollViewer>
-      </Grid>
-    </Border>
+    </Grid>
 
     <!-- Full-width Footer Status Bar with top separator -->
     <Border x:Name="StatusBar"
@@ -593,7 +571,6 @@
         Margin="0,-16,0,0"
         Visibility="{x:Bind ViewModel.HasTorrents, Mode=OneWay}"
         AutomationProperties.Name="Totals">
-      <Grid>
         <StackPanel HorizontalAlignment="Right"
                     Orientation="Horizontal"
                     Spacing="20">
@@ -601,7 +578,6 @@
           <TextBlock Text="{x:Bind ViewModel.TotalDownloadText, Mode=OneWay}" Style="{StaticResource CaptionTextStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Typography.NumeralAlignment="Tabular" />
           <TextBlock Text="{x:Bind ViewModel.TotalUploadedText, Mode=OneWay}" Style="{StaticResource CaptionTextStyle}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" Typography.NumeralAlignment="Tabular" />
         </StackPanel>
-      </Grid>
     </Border>
   </Grid>
 </Page>
