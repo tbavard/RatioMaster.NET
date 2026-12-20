@@ -8,7 +8,9 @@
     NavigationCacheMode="Required"
     AllowDrop="True"
     DragOver="OnDragOver"
-    Drop="OnDrop">
+    Drop="OnDrop"
+    KeyboardAcceleratorPlacementMode="Hidden">
+    <!-- Hidden: an accelerator on the page would otherwise show its own "Ctrl+F" tooltip wherever the pointer rests. -->
     <Page.KeyboardAccelerators>
         <KeyboardAccelerator Key="F" Modifiers="Control" Invoked="OnSearchAccelerator" />
     </Page.KeyboardAccelerators>
@@ -90,7 +92,7 @@
             Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
         <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="6">
-            <Button Padding="10,5" AutomationProperties.Name="Add torrents" Command="{x:Bind ViewModel.AddTorrentsCommand}" Style="{StaticResource AccentButtonStyle}" ToolTipService.ToolTip="Add torrents (Ctrl+O)">
+            <Button Padding="10,5" AutomationProperties.Name="Add torrents" Command="{x:Bind ViewModel.AddTorrentsCommand}" Style="{StaticResource AccentButtonStyle}" ToolTipService.ToolTip="Add torrents (Ctrl+O)" KeyboardAcceleratorPlacementMode="Hidden">
                 <Button.KeyboardAccelerators>
                     <KeyboardAccelerator Key="O" Modifiers="Control" />
                 </Button.KeyboardAccelerators>
