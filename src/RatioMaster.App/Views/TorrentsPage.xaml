@@ -10,76 +10,86 @@
     DragOver="OnDragOver"
     Drop="OnDrop"
     KeyboardAcceleratorPlacementMode="Hidden">
-    <!-- Hidden: an accelerator on the page would otherwise show its own "Ctrl+F" tooltip wherever the pointer rests. -->
-    <Page.KeyboardAccelerators>
-        <KeyboardAccelerator Key="F" Modifiers="Control" Invoked="OnSearchAccelerator" />
-    </Page.KeyboardAccelerators>
+  <!-- Hidden: an accelerator on the page would otherwise show its own "Ctrl+F" tooltip wherever the pointer rests. -->
+  <Page.KeyboardAccelerators>
+    <KeyboardAccelerator Key="F" Modifiers="Control" Invoked="OnSearchAccelerator" />
+  </Page.KeyboardAccelerators>
 
+  <Page.Resources>
+    <x:Double x:Key="SplitButtonSecondaryButtonSize">28</x:Double>
+    <Style x:Key="CompactMenuStyle" TargetType="MenuFlyoutPresenter" BasedOn="{StaticResource DefaultMenuFlyoutPresenterStyle}">
+      <Setter Property="Padding" Value="0,2" />
+    </Style>
+    <Style x:Key="CompactMenuItemStyle" TargetType="MenuFlyoutItem" BasedOn="{StaticResource DefaultMenuFlyoutItemStyle}">
+      <Setter Property="Padding" Value="10,5,12,6" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="MinHeight" Value="0" />
+    </Style>
+    <Style x:Key="StatLabelStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextStyle}" />
+    <Style x:Key="FigureValueStyle" TargetType="TextBlock" BasedOn="{StaticResource SubtitleTextBlockStyle}">
+      <Setter Property="FontSize" Value="18" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style x:Key="FigureCardStyle" TargetType="Border">
+      <Setter Property="Background" Value="{ThemeResource LayerFillColorDefaultBrush}" />
+      <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="10,8" />
+    </Style>
+    <Style x:Key="DetailsSectionCardStyle" TargetType="Border">
+      <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+      <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="14,12" />
+    </Style>
+    <Style x:Key="QuickActionButtonStyle" TargetType="Button">
+      <Setter Property="Padding" Value="8,6" />
+      <Setter Property="MinWidth" Value="32" />
+      <Setter Property="MinHeight" Value="32" />
+    </Style>
+  </Page.Resources>
 
-    <Page.Resources>
-        <x:Double x:Key="SplitButtonSecondaryButtonSize">28</x:Double>
-        <Style x:Key="CompactMenuStyle" TargetType="MenuFlyoutPresenter" BasedOn="{StaticResource DefaultMenuFlyoutPresenterStyle}">
-            <Setter Property="Padding" Value="0,2" />
-        </Style>
-        <Style x:Key="CompactMenuItemStyle" TargetType="MenuFlyoutItem" BasedOn="{StaticResource DefaultMenuFlyoutItemStyle}">
-            <Setter Property="Padding" Value="10,5,12,6" />
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="MinHeight" Value="0" />
-        </Style>
-        <Style x:Key="StatLabelStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextStyle}" />
-        <Style x:Key="FigureValueStyle" TargetType="TextBlock" BasedOn="{StaticResource SubtitleTextBlockStyle}">
-            <Setter Property="FontSize" Value="18" />
-            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-        </Style>
-        <Style x:Key="FigureCardStyle" TargetType="Border">
-            <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorSecondaryBrush}" />
-            <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="6" />
-            <Setter Property="Padding" Value="10,8" />
-        </Style>
-    </Page.Resources>
+  <Grid Padding="32,16,32,8" RowSpacing="12" ColumnSpacing="16">
+    <VisualStateManager.VisualStateGroups>
+      <VisualStateGroup>
+        <VisualState x:Name="Wide">
+          <VisualState.StateTriggers>
+            <AdaptiveTrigger MinWindowWidth="900" />
+          </VisualState.StateTriggers>
+        </VisualState>
+        <VisualState x:Name="Narrow">
+          <VisualState.StateTriggers>
+            <AdaptiveTrigger MinWindowWidth="0" />
+          </VisualState.StateTriggers>
+          <VisualState.Setters>
+            <Setter Target="DetailsColumn.Width" Value="0" />
+            <Setter Target="SearchBox.Width" Value="180" />
+            <Setter Target="ListRow.Height" Value="1.3*" />
+            <Setter Target="DetailsRow.Height" Value="*" />
+            <Setter Target="DetailsPanel.(Grid.Column)" Value="0" />
+            <Setter Target="DetailsPanel.(Grid.Row)" Value="3" />
+            <Setter Target="DetailsPanel.(Grid.ColumnSpan)" Value="2" />
+          </VisualState.Setters>
+        </VisualState>
+      </VisualStateGroup>
+    </VisualStateManager.VisualStateGroups>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition x:Name="ListRow" Height="*" />
+      <RowDefinition x:Name="DetailsRow" Height="0" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*" />
+      <ColumnDefinition x:Name="DetailsColumn" Width="400" />
+    </Grid.ColumnDefinitions>
 
-    <Grid Padding="32,16,32,4" RowSpacing="12" ColumnSpacing="16">
-        <VisualStateManager.VisualStateGroups>
-            <VisualStateGroup>
-                <VisualState x:Name="Wide">
-                    <VisualState.StateTriggers>
-                        <AdaptiveTrigger MinWindowWidth="900" />
-                    </VisualState.StateTriggers>
-                </VisualState>
-                <VisualState x:Name="Narrow">
-                    <VisualState.StateTriggers>
-                        <AdaptiveTrigger MinWindowWidth="0" />
-                    </VisualState.StateTriggers>
-                    <VisualState.Setters>
-                        <Setter Target="DetailsColumn.Width" Value="0" />
-                        <Setter Target="StatusBar.Margin" Value="0,-8,2,0" />
-                        <Setter Target="SearchBox.Width" Value="180" />
-                        <Setter Target="ListRow.Height" Value="1.3*" />
-                        <Setter Target="DetailsRow.Height" Value="*" />
-                        <Setter Target="DetailsPanel.(Grid.Column)" Value="0" />
-                        <Setter Target="DetailsPanel.(Grid.Row)" Value="3" />
-                        <Setter Target="DetailsPanel.(Grid.ColumnSpan)" Value="2" />
-                    </VisualState.Setters>
-                </VisualState>
-            </VisualStateGroup>
-        </VisualStateManager.VisualStateGroups>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition x:Name="ListRow" Height="*" />
-            <RowDefinition x:Name="DetailsRow" Height="0" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition x:Name="DetailsColumn" Width="390" />
-        </Grid.ColumnDefinitions>
+    <TextBlock Text="Torrents" Style="{StaticResource PageTitleStyle}" Margin="0" Grid.ColumnSpan="2" />
 
-        <TextBlock Text="Torrents" Style="{StaticResource PageTitleStyle}" Margin="0" Grid.ColumnSpan="2" />
-
-        <AutoSuggestBox
+    <AutoSuggestBox
             x:Name="SearchBox"
             Grid.Row="1"
             Grid.ColumnSpan="2"
@@ -91,159 +101,237 @@
             AutomationProperties.Name="Search torrents"
             Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
-        <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="6">
-            <Button Padding="10,5" AutomationProperties.Name="Add torrents" Command="{x:Bind ViewModel.AddTorrentsCommand}" Style="{StaticResource AccentButtonStyle}" ToolTipService.ToolTip="Add torrents (Ctrl+O)" KeyboardAcceleratorPlacementMode="Hidden">
-                <Button.KeyboardAccelerators>
-                    <KeyboardAccelerator Key="O" Modifiers="Control" />
-                </Button.KeyboardAccelerators>
-                <FontIcon Glyph="&#xE710;" FontSize="14" />
-            </Button>
-            <SplitButton Padding="10,5" AutomationProperties.Name="Start" ToolTipService.ToolTip="Start" Command="{x:Bind ViewModel.StartSelectedCommand}">
+    <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="6">
+      <Button Padding="10,5" AutomationProperties.Name="Add torrents" Command="{x:Bind ViewModel.AddTorrentsCommand}" Style="{StaticResource AccentButtonStyle}" ToolTipService.ToolTip="Add torrents (Ctrl+O)" KeyboardAcceleratorPlacementMode="Hidden">
+        <Button.KeyboardAccelerators>
+          <KeyboardAccelerator Key="O" Modifiers="Control" />
+        </Button.KeyboardAccelerators>
+        <FontIcon Glyph="&#xE710;" FontSize="14" />
+      </Button>
+      <SplitButton Padding="10,5" AutomationProperties.Name="Start" ToolTipService.ToolTip="Start" Command="{x:Bind ViewModel.StartSelectedCommand}">
+        <FontIcon Glyph="&#xE768;" FontSize="14" />
+        <SplitButton.Flyout>
+          <MenuFlyout Placement="BottomEdgeAlignedLeft" MenuFlyoutPresenterStyle="{StaticResource CompactMenuStyle}">
+            <MenuFlyoutItem Text="Start all" Style="{StaticResource CompactMenuItemStyle}" Command="{x:Bind ViewModel.StartAllTorrentsCommand}">
+              <MenuFlyoutItem.Icon>
                 <FontIcon Glyph="&#xE768;" FontSize="14" />
-                <SplitButton.Flyout>
-                    <MenuFlyout Placement="BottomEdgeAlignedLeft" MenuFlyoutPresenterStyle="{StaticResource CompactMenuStyle}">
-                        <MenuFlyoutItem Text="Start all" Style="{StaticResource CompactMenuItemStyle}" Command="{x:Bind ViewModel.StartAllTorrentsCommand}">
-                            <MenuFlyoutItem.Icon>
-                                <FontIcon Glyph="&#xE768;" FontSize="14" />
-                            </MenuFlyoutItem.Icon>
-                        </MenuFlyoutItem>
-                    </MenuFlyout>
-                </SplitButton.Flyout>
-            </SplitButton>
-            <SplitButton Padding="10,5" AutomationProperties.Name="Stop" ToolTipService.ToolTip="Stop" Command="{x:Bind ViewModel.StopSelectedCommand}">
+              </MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+          </MenuFlyout>
+        </SplitButton.Flyout>
+      </SplitButton>
+      <SplitButton Padding="10,5" AutomationProperties.Name="Stop" ToolTipService.ToolTip="Stop" Command="{x:Bind ViewModel.StopSelectedCommand}">
+        <FontIcon Glyph="&#xE71A;" FontSize="14" />
+        <SplitButton.Flyout>
+          <MenuFlyout Placement="BottomEdgeAlignedLeft" MenuFlyoutPresenterStyle="{StaticResource CompactMenuStyle}">
+            <MenuFlyoutItem Text="Stop all" Style="{StaticResource CompactMenuItemStyle}" Command="{x:Bind ViewModel.StopAllTorrentsCommand}">
+              <MenuFlyoutItem.Icon>
                 <FontIcon Glyph="&#xE71A;" FontSize="14" />
-                <SplitButton.Flyout>
-                    <MenuFlyout Placement="BottomEdgeAlignedLeft" MenuFlyoutPresenterStyle="{StaticResource CompactMenuStyle}">
-                        <MenuFlyoutItem Text="Stop all" Style="{StaticResource CompactMenuItemStyle}" Command="{x:Bind ViewModel.StopAllTorrentsCommand}">
-                            <MenuFlyoutItem.Icon>
-                                <FontIcon Glyph="&#xE71A;" FontSize="14" />
-                            </MenuFlyoutItem.Icon>
-                        </MenuFlyoutItem>
-                    </MenuFlyout>
-                </SplitButton.Flyout>
-            </SplitButton>
-            <SplitButton Padding="10,5" AutomationProperties.Name="Announce now" ToolTipService.ToolTip="{x:Bind ViewModel.AnnounceLabel, Mode=OneWay}" Command="{x:Bind ViewModel.AnnounceSelectedCommand}">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                    <FontIcon Glyph="&#xE72C;" FontSize="14" />
-                    <TextBlock Text="{x:Bind ViewModel.AnnounceCountdown, Mode=OneWay}" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
-                </StackPanel>
-                <SplitButton.Flyout>
-                    <MenuFlyout Placement="BottomEdgeAlignedLeft" MenuFlyoutPresenterStyle="{StaticResource CompactMenuStyle}">
-                        <MenuFlyoutItem Text="Announce all" Style="{StaticResource CompactMenuItemStyle}" Command="{x:Bind ViewModel.AnnounceAllTorrentsCommand}">
-                            <MenuFlyoutItem.Icon>
-                                <FontIcon Glyph="&#xE72C;" FontSize="14" />
-                            </MenuFlyoutItem.Icon>
-                        </MenuFlyoutItem>
-                    </MenuFlyout>
-                </SplitButton.Flyout>
-            </SplitButton>
-            <SplitButton Padding="10,5" AutomationProperties.Name="Remove" ToolTipService.ToolTip="Remove (Del)" Command="{x:Bind ViewModel.RemoveSelectedCommand}">
-                <FontIcon Glyph="&#xE74D;" FontSize="14" />
-                <SplitButton.Flyout>
-                    <MenuFlyout Placement="BottomEdgeAlignedLeft" MenuFlyoutPresenterStyle="{StaticResource CompactMenuStyle}">
-                        <MenuFlyoutItem Text="Remove all" Style="{StaticResource CompactMenuItemStyle}" Command="{x:Bind ViewModel.RemoveAllTorrentsCommand}">
-                            <MenuFlyoutItem.Icon>
-                                <FontIcon Glyph="&#xE74D;" FontSize="14" />
-                            </MenuFlyoutItem.Icon>
-                        </MenuFlyoutItem>
-                    </MenuFlyout>
-                </SplitButton.Flyout>
-            </SplitButton>
+              </MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+          </MenuFlyout>
+        </SplitButton.Flyout>
+      </SplitButton>
+      <SplitButton Padding="10,5" AutomationProperties.Name="Announce now" ToolTipService.ToolTip="{x:Bind ViewModel.AnnounceLabel, Mode=OneWay}" Command="{x:Bind ViewModel.AnnounceSelectedCommand}">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <FontIcon Glyph="&#xE72C;" FontSize="14" />
+          <TextBlock Text="{x:Bind ViewModel.AnnounceCountdown, Mode=OneWay}" Style="{StaticResource CaptionTextStyle}" VerticalAlignment="Center" />
         </StackPanel>
+        <SplitButton.Flyout>
+          <MenuFlyout Placement="BottomEdgeAlignedLeft" MenuFlyoutPresenterStyle="{StaticResource CompactMenuStyle}">
+            <MenuFlyoutItem Text="Announce all" Style="{StaticResource CompactMenuItemStyle}" Command="{x:Bind ViewModel.AnnounceAllTorrentsCommand}">
+              <MenuFlyoutItem.Icon>
+                <FontIcon Glyph="&#xE72C;" FontSize="14" />
+              </MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+          </MenuFlyout>
+        </SplitButton.Flyout>
+      </SplitButton>
+      <SplitButton Padding="10,5" AutomationProperties.Name="Remove" ToolTipService.ToolTip="Remove (Del)" Command="{x:Bind ViewModel.RemoveSelectedCommand}">
+        <FontIcon Glyph="&#xE74D;" FontSize="14" />
+        <SplitButton.Flyout>
+          <MenuFlyout Placement="BottomEdgeAlignedLeft" MenuFlyoutPresenterStyle="{StaticResource CompactMenuStyle}">
+            <MenuFlyoutItem Text="Remove all" Style="{StaticResource CompactMenuItemStyle}" Command="{x:Bind ViewModel.RemoveAllTorrentsCommand}">
+              <MenuFlyoutItem.Icon>
+                <FontIcon Glyph="&#xE74D;" FontSize="14" />
+              </MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+          </MenuFlyout>
+        </SplitButton.Flyout>
+      </SplitButton>
+    </StackPanel>
 
-        <ListView
+    <ListView
             Grid.Row="2"
             AutomationProperties.Name="Torrents"
             ItemsSource="{x:Bind ViewModel.VisibleTorrents}"
             SelectedItem="{x:Bind ViewModel.Selected, Mode=TwoWay}"
             RightTapped="OnListRightTapped"
-            Visibility="{x:Bind ViewModel.HasTorrents, Mode=OneWay}">
-            <ListView.Resources>
-                <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="{ThemeResource SystemAccentColor}" Opacity="0.24" />
-                <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="{ThemeResource SystemAccentColor}" Opacity="0.30" />
-                <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPressed" Color="{ThemeResource SystemAccentColor}" Opacity="0.18" />
-            </ListView.Resources>
-            <ListView.ContextFlyout>
-                <MenuFlyout>
-                    <MenuFlyoutItem Text="Start" Icon="Play" Command="{x:Bind ViewModel.StartSelectedCommand}" />
-                    <MenuFlyoutItem Text="Stop" Icon="Stop" Command="{x:Bind ViewModel.StopSelectedCommand}" />
-                    <MenuFlyoutItem Text="Announce now" Icon="Refresh" Command="{x:Bind ViewModel.AnnounceSelectedCommand}">
-                        <MenuFlyoutItem.KeyboardAccelerators>
-                            <KeyboardAccelerator Key="F5" />
-                        </MenuFlyoutItem.KeyboardAccelerators>
-                    </MenuFlyoutItem>
-                    <MenuFlyoutSeparator />
-                    <MenuFlyoutSubItem Text="Copy" Icon="Copy">
-                        <MenuFlyoutItem Text="Name" Command="{x:Bind ViewModel.CopySelectedCommand}" CommandParameter="name" />
-                        <MenuFlyoutItem Text="Info hash" Command="{x:Bind ViewModel.CopySelectedCommand}" CommandParameter="hash" />
-                        <MenuFlyoutItem Text="Tracker address" Command="{x:Bind ViewModel.CopySelectedCommand}" CommandParameter="tracker" />
-                    </MenuFlyoutSubItem>
-                    <MenuFlyoutSeparator />
-                    <MenuFlyoutItem Text="Remove" Icon="Delete" Command="{x:Bind ViewModel.RemoveSelectedCommand}">
-                        <MenuFlyoutItem.KeyboardAccelerators>
-                            <KeyboardAccelerator Key="Delete" />
-                        </MenuFlyoutItem.KeyboardAccelerators>
-                    </MenuFlyoutItem>
-                </MenuFlyout>
-            </ListView.ContextFlyout>
-            <ListView.ItemTemplate>
-                <DataTemplate x:DataType="vm:TorrentItemViewModel">
-                    <Grid Height="56" Padding="2,0,2,4" ColumnSpacing="10" AutomationProperties.Name="{x:Bind Name}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="86" />
-                            <ColumnDefinition Width="80" />
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="*" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="6" />
-                        </Grid.RowDefinitions>
-                        <Grid VerticalAlignment="Bottom" Margin="0,0,0,5" ToolTipService.ToolTip="{x:Bind StatusTooltip, Mode=OneWay}">
-                            <Ellipse Width="9" Height="9" Fill="{ThemeResource SystemFillColorSuccessBrush}" Visibility="{x:Bind IsStatusActive, Mode=OneWay}" />
-                            <Ellipse Width="9" Height="9" Fill="{ThemeResource SystemFillColorCautionBrush}" Visibility="{x:Bind IsStatusRetrying, Mode=OneWay}" />
-                            <Ellipse Width="9" Height="9" Fill="{ThemeResource SystemFillColorCriticalBrush}" Visibility="{x:Bind IsStatusRefused, Mode=OneWay}" />
-                            <Ellipse Width="9" Height="9" Fill="{ThemeResource SystemFillColorNeutralBrush}" Visibility="{x:Bind IsStatusStopped, Mode=OneWay}" />
-                            <Ellipse Width="9" Height="9" StrokeThickness="1.5" Stroke="{ThemeResource SystemFillColorNeutralBrush}" Visibility="{x:Bind IsStatusNotStarted, Mode=OneWay}" />
-                        </Grid>
-                        <TextBlock Grid.Column="1" Grid.ColumnSpan="2" Text="{x:Bind Name}" VerticalAlignment="Bottom" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind Name}" />
-                        <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="4" Text="{x:Bind SubLine, Mode=OneWay}" Style="{StaticResource CaptionTextStyle}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Grid.Column="3" Text="{x:Bind UploadRateText, Mode=OneWay}" VerticalAlignment="Bottom" HorizontalAlignment="Right" />
-                        <TextBlock Grid.Column="4" Text="{x:Bind DownloadRateText, Mode=OneWay}" VerticalAlignment="Bottom" HorizontalAlignment="Right" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        <Grid Grid.Column="3" Grid.ColumnSpan="2" VerticalAlignment="Bottom" HorizontalAlignment="Right" ToolTipService.ToolTip="{x:Bind StatusTooltip, Mode=OneWay}">
-                            <TextBlock Text="Retrying" Foreground="{ThemeResource SystemFillColorCautionBrush}" Visibility="{x:Bind IsStatusRetrying, Mode=OneWay}" />
-                            <TextBlock Text="Refused" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Visibility="{x:Bind IsStatusRefused, Mode=OneWay}" />
-                            <TextBlock Text="Stopped" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind IsStatusStopped, Mode=OneWay}" />
-                        </Grid>
-                        <ProgressBar
-                            Grid.Row="2"
-                            Grid.Column="1"
-                            Grid.ColumnSpan="4"
-                            VerticalAlignment="Bottom"
-                            Minimum="0"
-                            Maximum="100"
-                            Value="{x:Bind ProgressPercent, Mode=OneWay}"
-                            Visibility="{x:Bind IsIncomplete, Mode=OneWay}" />
-                    </Grid>
-                </DataTemplate>
-            </ListView.ItemTemplate>
-        </ListView>
+            Visibility="{x:Bind ViewModel.HasTorrents, Mode=OneWay}"
+            Background="Transparent"
+            BorderThickness="0"
+            Padding="0">
 
-        <StackPanel
+      <ListView.Resources>
+        <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="{ThemeResource SystemAccentColor}" Opacity="0.24" />
+        <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="{ThemeResource SystemAccentColor}" Opacity="0.30" />
+        <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPressed" Color="{ThemeResource SystemAccentColor}" Opacity="0.18" />
+      </ListView.Resources>
+
+      <!-- Stacked Windows 11 card style aligned vertically with DetailsPanel -->
+      <ListView.ItemContainerStyle>
+        <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+          <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+          <Setter Property="MinHeight" Value="0" />
+          <Setter Property="Margin" Value="0,0,0,6" />
+          <Setter Property="Padding" Value="12,8" />
+          <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+          <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+          <Setter Property="BorderThickness" Value="1" />
+          <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}" />
+        </Style>
+      </ListView.ItemContainerStyle>
+
+      <ListView.ContextFlyout>
+        <MenuFlyout>
+          <MenuFlyoutItem Text="Start" Icon="Play" Command="{x:Bind ViewModel.StartSelectedCommand}" />
+          <MenuFlyoutItem Text="Stop" Icon="Stop" Command="{x:Bind ViewModel.StopSelectedCommand}" />
+          <MenuFlyoutItem Text="Announce now" Icon="Refresh" Command="{x:Bind ViewModel.AnnounceSelectedCommand}">
+            <MenuFlyoutItem.KeyboardAccelerators>
+              <KeyboardAccelerator Key="F5" />
+            </MenuFlyoutItem.KeyboardAccelerators>
+          </MenuFlyoutItem>
+          <MenuFlyoutSeparator />
+          <MenuFlyoutSubItem Text="Copy" Icon="Copy">
+            <MenuFlyoutItem Text="Name" Command="{x:Bind ViewModel.CopySelectedCommand}" CommandParameter="name" />
+            <MenuFlyoutItem Text="Info hash" Command="{x:Bind ViewModel.CopySelectedCommand}" CommandParameter="hash" />
+            <MenuFlyoutItem Text="Tracker address" Command="{x:Bind ViewModel.CopySelectedCommand}" CommandParameter="tracker" />
+          </MenuFlyoutSubItem>
+          <MenuFlyoutSeparator />
+          <MenuFlyoutItem Text="Remove" Icon="Delete" Command="{x:Bind ViewModel.RemoveSelectedCommand}">
+            <MenuFlyoutItem.KeyboardAccelerators>
+              <KeyboardAccelerator Key="Delete" />
+            </MenuFlyoutItem.KeyboardAccelerators>
+          </MenuFlyoutItem>
+        </MenuFlyout>
+      </ListView.ContextFlyout>
+
+      <ListView.ItemTemplate>
+        <DataTemplate x:DataType="vm:TorrentItemViewModel">
+          <Grid ColumnSpacing="12" RowSpacing="4" AutomationProperties.Name="{x:Bind Name}">
+            <Grid.ColumnDefinitions>
+              <!-- Status indicator column -->
+              <ColumnDefinition Width="Auto" />
+              <!-- Main info column (Name + SubLine) -->
+              <ColumnDefinition Width="*" />
+              <!-- Right metrics/status column -->
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <!-- Row 0: Torrent title -->
+              <RowDefinition Height="Auto" />
+              <!-- Row 1: SubLine + Upload/Download speeds or status text -->
+              <RowDefinition Height="Auto" />
+              <!-- Row 2: Progress bar -->
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- 1. Status indicator vertically centered across the entire card -->
+            <Grid Grid.Row="0"
+                  Grid.RowSpan="3"
+                  Grid.Column="0"
+                  VerticalAlignment="Center"
+                  ToolTipService.ToolTip="{x:Bind StatusTooltip, Mode=OneWay}">
+              <Ellipse Width="9" Height="9" Fill="{ThemeResource SystemFillColorSuccessBrush}" Visibility="{x:Bind IsStatusActive, Mode=OneWay}" />
+              <Ellipse Width="9" Height="9" Fill="{ThemeResource SystemFillColorCautionBrush}" Visibility="{x:Bind IsStatusRetrying, Mode=OneWay}" />
+              <Ellipse Width="9" Height="9" Fill="{ThemeResource SystemFillColorCriticalBrush}" Visibility="{x:Bind IsStatusRefused, Mode=OneWay}" />
+              <Ellipse Width="9" Height="9" Fill="{ThemeResource SystemFillColorNeutralBrush}" Visibility="{x:Bind IsStatusStopped, Mode=OneWay}" />
+              <Ellipse Width="9" Height="9" StrokeThickness="1.5" Stroke="{ThemeResource SystemFillColorNeutralBrush}" Visibility="{x:Bind IsStatusNotStarted, Mode=OneWay}" />
+            </Grid>
+
+            <!-- 2. Torrent name -->
+            <TextBlock Grid.Row="0"
+                       Grid.Column="1"
+                       Grid.ColumnSpan="2"
+                       Text="{x:Bind Name}"
+                       TextWrapping="Wrap"
+                       MaxLines="2"
+                       TextTrimming="CharacterEllipsis"
+                       FontWeight="SemiBold"
+                       ToolTipService.ToolTip="{x:Bind Name}" />
+
+            <!-- 3. SubLine truncated with ellipsis when window narrows -->
+            <TextBlock Grid.Row="1"
+                       Grid.Column="1"
+                       Text="{x:Bind SubLine, Mode=OneWay}"
+                       Style="{StaticResource CaptionTextStyle}"
+                       Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                       TextWrapping="NoWrap"
+                       MaxLines="1"
+                       TextTrimming="CharacterEllipsis"
+                       VerticalAlignment="Center"
+                       ToolTipService.ToolTip="{x:Bind SubLine, Mode=OneWay}" />
+
+            <!-- 4. Upload / Download speeds (shown only when active, tabular numerals for vertical alignment) -->
+            <StackPanel Grid.Row="1"
+                        Grid.Column="2"
+                        Orientation="Horizontal"
+                        Spacing="12"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Visibility="{x:Bind IsStatusActive, Mode=OneWay}">
+              <TextBlock Text="{x:Bind UploadRateText, Mode=OneWay}"
+                         MinWidth="68"
+                         TextAlignment="Right"
+                         Style="{StaticResource CaptionTextStyle}"
+                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                         Typography.NumeralAlignment="Tabular" />
+              <TextBlock Text="{x:Bind DownloadRateText, Mode=OneWay}"
+                         MinWidth="68"
+                         TextAlignment="Right"
+                         Style="{StaticResource CaptionTextStyle}"
+                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                         Typography.NumeralAlignment="Tabular" />
+            </StackPanel>
+
+            <!-- 5. Status badge text when not actively transferring -->
+            <Grid Grid.Row="1"
+                  Grid.Column="2"
+                  VerticalAlignment="Center"
+                  HorizontalAlignment="Right"
+                  ToolTipService.ToolTip="{x:Bind StatusTooltip, Mode=OneWay}">
+              <TextBlock Text="Retrying" Style="{StaticResource CaptionTextStyle}" Foreground="{ThemeResource SystemFillColorCautionBrush}" Visibility="{x:Bind IsStatusRetrying, Mode=OneWay}" />
+              <TextBlock Text="Refused" Style="{StaticResource CaptionTextStyle}" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Visibility="{x:Bind IsStatusRefused, Mode=OneWay}" />
+              <TextBlock Text="Stopped" Style="{StaticResource CaptionTextStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind IsStatusStopped, Mode=OneWay}" />
+            </Grid>
+
+            <!-- 6. Progress bar (visible while incomplete) -->
+            <ProgressBar Grid.Row="2"
+                         Grid.Column="1"
+                         Grid.ColumnSpan="2"
+                         Margin="0,4,0,0"
+                         Minimum="0"
+                         Maximum="100"
+                         Value="{x:Bind ProgressPercent, Mode=OneWay}"
+                         Visibility="{x:Bind IsIncomplete, Mode=OneWay}" />
+          </Grid>
+        </DataTemplate>
+      </ListView.ItemTemplate>
+    </ListView>
+
+    <StackPanel
             Grid.Row="2"
             Grid.ColumnSpan="2"
             HorizontalAlignment="Center"
             VerticalAlignment="Center"
             Spacing="8"
             Visibility="{x:Bind EmptyVisibility(ViewModel.HasTorrents), Mode=OneWay}">
-            <FontIcon Glyph="&#xE896;" FontSize="48" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-            <TextBlock Text="No torrents yet" Style="{StaticResource SubtitleTextBlockStyle}" HorizontalAlignment="Center" />
-            <TextBlock Text="Add a .torrent file, or drop it onto this window." Style="{StaticResource CaptionTextStyle}" HorizontalAlignment="Center" />
-        </StackPanel>
+      <FontIcon Glyph="&#xE896;" FontSize="48" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+      <TextBlock Text="No torrents yet" Style="{StaticResource SubtitleTextBlockStyle}" HorizontalAlignment="Center" />
+      <TextBlock Text="Add a .torrent file, or drop it onto this window." Style="{StaticResource CaptionTextStyle}" HorizontalAlignment="Center" />
+    </StackPanel>
 
-        <TextBlock
+    <TextBlock
             Grid.Row="2"
             HorizontalAlignment="Center"
             VerticalAlignment="Center"
@@ -251,186 +339,266 @@
             Text="{x:Bind ViewModel.EmptyViewText, Mode=OneWay}"
             Visibility="{x:Bind NoMatchVisibility(ViewModel.HasTorrents, ViewModel.HasVisibleTorrents), Mode=OneWay}" />
 
-        <StackPanel
-            x:Name="StatusBar"
-            Grid.Row="4"
-            Grid.ColumnSpan="2"
-            Margin="0,-20,2,0"
-            HorizontalAlignment="Right"
-            Orientation="Horizontal"
-            Spacing="20"
-            Visibility="{x:Bind ViewModel.HasTorrents, Mode=OneWay}"
-            AutomationProperties.Name="Totals">
-            <TextBlock Text="{x:Bind ViewModel.TotalUploadText, Mode=OneWay}" Style="{StaticResource CaptionTextStyle}" />
-            <TextBlock Text="{x:Bind ViewModel.TotalDownloadText, Mode=OneWay}" Style="{StaticResource CaptionTextStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-            <TextBlock Text="{x:Bind ViewModel.TotalUploadedText, Mode=OneWay}" Style="{StaticResource CaptionTextStyle}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-        </StackPanel>
-
-        <Border x:Name="DetailsPanel" Grid.Row="2" Grid.Column="1" Style="{StaticResource SettingsCardStyle}" Padding="0" Margin="0"
-                Visibility="{x:Bind ViewModel.HasTorrents, Mode=OneWay}">
-            <Grid>
-                <TextBlock
-                    Text="Select a torrent to see its details."
-                    Style="{StaticResource CaptionTextStyle}"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    Visibility="{x:Bind EmptyVisibility(ViewModel.HasSelection), Mode=OneWay}" />
-
-                <ScrollViewer Visibility="{x:Bind ViewModel.HasSelection, Mode=OneWay}">
-                    <StackPanel Padding="16" Spacing="14">
-                        <StackPanel Spacing="4">
-                            <TextBlock Text="{x:Bind ViewModel.Selected.Name, Mode=OneWay}" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Text="{x:Bind ViewModel.Selected.Details, Mode=OneWay}" Style="{StaticResource CaptionTextStyle}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind ViewModel.Selected.DetailsTooltip, Mode=OneWay}" />
-                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,2,0,0">
-                                <Grid VerticalAlignment="Center">
-                                    <Ellipse Width="9" Height="9" Fill="{ThemeResource SystemFillColorSuccessBrush}" Visibility="{x:Bind ViewModel.Selected.IsStatusActive, Mode=OneWay}" />
-                                    <Ellipse Width="9" Height="9" Fill="{ThemeResource SystemFillColorCautionBrush}" Visibility="{x:Bind ViewModel.Selected.IsStatusRetrying, Mode=OneWay}" />
-                                    <Ellipse Width="9" Height="9" Fill="{ThemeResource SystemFillColorCriticalBrush}" Visibility="{x:Bind ViewModel.Selected.IsStatusRefused, Mode=OneWay}" />
-                                    <Ellipse Width="9" Height="9" Fill="{ThemeResource SystemFillColorNeutralBrush}" Visibility="{x:Bind ViewModel.Selected.IsStatusStopped, Mode=OneWay}" />
-                                    <Ellipse Width="9" Height="9" StrokeThickness="1.5" Stroke="{ThemeResource SystemFillColorNeutralBrush}" Visibility="{x:Bind ViewModel.Selected.IsStatusNotStarted, Mode=OneWay}" />
-                                </Grid>
-                                <TextBlock Text="{x:Bind ViewModel.Selected.StatusLine, Mode=OneWay}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                            </StackPanel>
-                        </StackPanel>
-
-                        <InfoBar
-                            IsClosable="False"
-                            IsOpen="{x:Bind ViewModel.Selected.HasError, Mode=OneWay}"
-                            Severity="{x:Bind ViewModel.Selected.ErrorSeverity, Mode=OneWay}"
-                            Title="{x:Bind ViewModel.Selected.ErrorTitle, Mode=OneWay}"
-                            Message="{x:Bind ViewModel.Selected.ErrorText, Mode=OneWay}" />
-
-                        <Grid ColumnSpacing="8">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Border Style="{StaticResource FigureCardStyle}">
-                                <StackPanel Spacing="2">
-                                    <TextBlock Text="Uploaded" Style="{StaticResource StatLabelStyle}" />
-                                    <TextBlock Text="{x:Bind ViewModel.Selected.UploadedText, Mode=OneWay}" Style="{StaticResource FigureValueStyle}" />
-                                    <TextBlock Text="{x:Bind ViewModel.Selected.UploadRateLine, Mode=OneWay}" Style="{StaticResource StatLabelStyle}" />
-                                </StackPanel>
-                            </Border>
-                            <Border Grid.Column="1" Style="{StaticResource FigureCardStyle}">
-                                <StackPanel Spacing="2">
-                                    <TextBlock Text="Downloaded" Style="{StaticResource StatLabelStyle}" />
-                                    <TextBlock Text="{x:Bind ViewModel.Selected.DownloadedText, Mode=OneWay}" Style="{StaticResource FigureValueStyle}" />
-                                    <TextBlock Text="{x:Bind ViewModel.Selected.DownloadRateLine, Mode=OneWay}" Style="{StaticResource StatLabelStyle}" />
-                                </StackPanel>
-                            </Border>
-                            <Border Grid.Column="2" Style="{StaticResource FigureCardStyle}">
-                                <StackPanel Spacing="2">
-                                    <TextBlock Text="Ratio" Style="{StaticResource StatLabelStyle}" />
-                                    <TextBlock Text="{x:Bind ViewModel.Selected.RatioText, Mode=OneWay}" Style="{StaticResource FigureValueStyle}" />
-                                    <TextBlock Text="{x:Bind ViewModel.Selected.ProgressLine, Mode=OneWay}" Style="{StaticResource StatLabelStyle}" />
-                                </StackPanel>
-                            </Border>
-                        </Grid>
-
-                        <TextBlock Text="{x:Bind ViewModel.Selected.AllTimeText, Mode=OneWay}" Style="{StaticResource StatLabelStyle}" Padding="4,0"
-                                   ToolTipService.ToolTip="What every run of this torrent sent and received, and the ratio over all of them" />
-
-                        <Grid ColumnSpacing="8">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Padding="4,0">
-                                <TextBlock Text="Seeders / Leechers" Style="{StaticResource StatLabelStyle}" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="Seeders / Leechers" />
-                                <TextBlock Text="{x:Bind ViewModel.Selected.SwarmText, Mode=OneWay}" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="1" Padding="4,0">
-                                <TextBlock Text="Running time" Style="{StaticResource StatLabelStyle}" />
-                                <TextBlock Text="{x:Bind ViewModel.Selected.ElapsedText, Mode=OneWay}" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="2" Padding="4,0">
-                                <TextBlock Text="Next announce" Style="{StaticResource StatLabelStyle}" />
-                                <TextBlock Text="{x:Bind ViewModel.Selected.NextAnnounceText, Mode=OneWay}" />
-                            </StackPanel>
-                        </Grid>
-
-                        <Rectangle Height="1" Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
-
-                        <StackPanel Spacing="8">
-                            <StackPanel Spacing="1">
-                                <TextBlock Text="Speed" Style="{StaticResource BodyStrongTextBlockStyle}" />
-                                <TextBlock Text="Applied right away, even while the torrent runs." Style="{StaticResource StatLabelStyle}" />
-                            </StackPanel>
-                            <Grid ColumnSpacing="10">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <NumberBox Header="Upload (KiB/s)" Minimum="0" SpinButtonPlacementMode="Compact" Value="{x:Bind ViewModel.Selected.UploadRateKiB, Mode=TwoWay}" />
-                                <NumberBox Grid.Column="1" Header="Download (KiB/s)" Minimum="0" SpinButtonPlacementMode="Compact" Value="{x:Bind ViewModel.Selected.DownloadRateKiB, Mode=TwoWay}" />
-                            </Grid>
-                        </StackPanel>
-
-                        <StackPanel Spacing="8">
-                            <StackPanel Spacing="1">
-                                <TextBlock Text="Torrent options" Style="{StaticResource BodyStrongTextBlockStyle}" />
-                                <TextBlock Text="Stop the torrent to change these options." Style="{StaticResource StatLabelStyle}" Visibility="{x:Bind ViewModel.Selected.IsRunning, Mode=OneWay}" />
-                            </StackPanel>
-                            <views:ClientPicker
-                                Header="Emulated client"
-                                ClientName="{x:Bind ViewModel.Selected.ClientName, Mode=TwoWay}"
-                                IsEnabled="{x:Bind ViewModel.Selected.CanEdit, Mode=OneWay}" />
-                            <NumberBox
-                                Header="Already done (%)"
-                                Minimum="0"
-                                Maximum="100"
-                                SpinButtonPlacementMode="Compact"
-                                ToolTipService.ToolTip="Share of the torrent considered already downloaded when the session starts"
-                                Value="{x:Bind ViewModel.Selected.InitialPercent, Mode=TwoWay}"
-                                IsEnabled="{x:Bind ViewModel.Selected.CanEdit, Mode=OneWay}" />
-                            <Grid ColumnSpacing="10">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="110" />
-                                </Grid.ColumnDefinitions>
-                                <ComboBox
-                                    Header="Stop automatically"
-                                    HorizontalAlignment="Stretch"
-                                    ItemsSource="{x:Bind ViewModel.StopOptions}"
-                                    SelectedIndex="{x:Bind ViewModel.Selected.StopKindIndex, Mode=TwoWay}"
-                                    IsEnabled="{x:Bind ViewModel.Selected.CanEdit, Mode=OneWay}" />
-                                <NumberBox
-                                    Grid.Column="1"
-                                    Header="Value"
-                                    Minimum="0"
-                                    Value="{x:Bind ViewModel.Selected.StopValue, Mode=TwoWay}"
-                                    IsEnabled="{x:Bind ViewModel.Selected.StopValueEnabled, Mode=OneWay}" />
-                            </Grid>
-                        </StackPanel>
-
-                        <Expander Header="Identity (advanced)" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" IsEnabled="{x:Bind ViewModel.Selected.CanEdit, Mode=OneWay}">
-                            <StackPanel Spacing="10">
-                                <TextBlock Text="Leave a field empty to generate it at every start." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
-                                <TextBox Header="Peer ID" PlaceholderText="Generated" Text="{x:Bind ViewModel.Selected.CustomPeerId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                                <TextBlock Text="{x:Bind ViewModel.Selected.PeerIdProblem, Mode=OneWay}" Visibility="{x:Bind ViewModel.Selected.HasPeerIdProblem, Mode=OneWay}"
-                                           Foreground="{ThemeResource SystemFillColorCriticalBrush}" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
-                                <TextBox Header="Key" PlaceholderText="Generated" Text="{x:Bind ViewModel.Selected.CustomKey, Mode=TwoWay}" />
-                                <Grid ColumnSpacing="10">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <NumberBox Header="Port (0 = client's port)" Minimum="0" Maximum="65535" Value="{x:Bind ViewModel.Selected.CustomPort, Mode=TwoWay}" />
-                                    <NumberBox Grid.Column="1" Header="Peers wanted (0 = default)" Minimum="0" Maximum="1000" Value="{x:Bind ViewModel.Selected.CustomNumWant, Mode=TwoWay}" />
-                                </Grid>
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Button AutomationProperties.Name="Read from running client" Content="Read from running client" Command="{x:Bind ViewModel.Selected.ReadFromClientCommand, Mode=OneWay}" />
-                                    <Button AutomationProperties.Name="Generate new" Content="Generate new" Command="{x:Bind ViewModel.Selected.ClearIdentityCommand, Mode=OneWay}" />
-                                </StackPanel>
-                                <TextBlock Text="{x:Bind ViewModel.Selected.IdentityStatus, Mode=OneWay}" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
-                            </StackPanel>
-                        </Expander>
-                    </StackPanel>
-                </ScrollViewer>
-            </Grid>
+    <!-- Modernized right-hand DetailsPanel with Windows 11 cards, quick actions, and aligned stats -->
+    <Border x:Name="DetailsPanel"
+            Grid.Row="2"
+            Grid.Column="1"
+            Background="Transparent"
+            BorderThickness="0"
+            Padding="0"
+            Margin="0"
+            Visibility="{x:Bind ViewModel.HasTorrents, Mode=OneWay}">
+      <Grid>
+        <!-- Empty selection placeholder card -->
+        <Border Style="{StaticResource DetailsSectionCardStyle}"
+                Visibility="{x:Bind EmptyVisibility(ViewModel.HasSelection), Mode=OneWay}">
+          <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+            <FontIcon Glyph="&#xE946;" FontSize="24" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+            <TextBlock Text="Select a torrent to see its details."
+                       Style="{StaticResource CaptionTextStyle}"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+          </StackPanel>
         </Border>
-    </Grid>
+
+        <ScrollViewer Visibility="{x:Bind ViewModel.HasSelection, Mode=OneWay}" VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="10" Padding="0,0,2,0">
+
+            <!-- Card 1: Header + Quick Action Bar -->
+            <Border Style="{StaticResource DetailsSectionCardStyle}">
+              <StackPanel Spacing="10">
+                <Grid ColumnSpacing="8">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+
+                  <StackPanel Spacing="3" VerticalAlignment="Center">
+                    <TextBlock Text="{x:Bind ViewModel.Selected.Name, Mode=OneWay}"
+                               Style="{StaticResource SubtitleTextBlockStyle}"
+                               FontSize="16"
+                               TextWrapping="NoWrap"
+                               MaxLines="1"
+                               TextTrimming="CharacterEllipsis"
+                               ToolTipService.ToolTip="{x:Bind ViewModel.Selected.Name, Mode=OneWay}" />
+                    <TextBlock Text="{x:Bind ViewModel.Selected.Details, Mode=OneWay}"
+                               Style="{StaticResource CaptionTextStyle}"
+                               Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                               TextTrimming="CharacterEllipsis"
+                               ToolTipService.ToolTip="{x:Bind ViewModel.Selected.DetailsTooltip, Mode=OneWay}" />
+                  </StackPanel>
+                </Grid>
+
+                <!-- Status line -->
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Grid VerticalAlignment="Center">
+                    <Ellipse Width="9" Height="9" Fill="{ThemeResource SystemFillColorSuccessBrush}" Visibility="{x:Bind ViewModel.Selected.IsStatusActive, Mode=OneWay}" />
+                    <Ellipse Width="9" Height="9" Fill="{ThemeResource SystemFillColorCautionBrush}" Visibility="{x:Bind ViewModel.Selected.IsStatusRetrying, Mode=OneWay}" />
+                    <Ellipse Width="9" Height="9" Fill="{ThemeResource SystemFillColorCriticalBrush}" Visibility="{x:Bind ViewModel.Selected.IsStatusRefused, Mode=OneWay}" />
+                    <Ellipse Width="9" Height="9" Fill="{ThemeResource SystemFillColorNeutralBrush}" Visibility="{x:Bind ViewModel.Selected.IsStatusStopped, Mode=OneWay}" />
+                    <Ellipse Width="9" Height="9" StrokeThickness="1.5" Stroke="{ThemeResource SystemFillColorNeutralBrush}" Visibility="{x:Bind ViewModel.Selected.IsStatusNotStarted, Mode=OneWay}" />
+                  </Grid>
+                  <TextBlock Text="{x:Bind ViewModel.Selected.StatusLine, Mode=OneWay}"
+                             Style="{StaticResource CaptionTextStyle}"
+                             Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+
+                <InfoBar
+                    IsClosable="False"
+                    IsOpen="{x:Bind ViewModel.Selected.HasError, Mode=OneWay}"
+                    Severity="{x:Bind ViewModel.Selected.ErrorSeverity, Mode=OneWay}"
+                    Title="{x:Bind ViewModel.Selected.ErrorTitle, Mode=OneWay}"
+                    Message="{x:Bind ViewModel.Selected.ErrorText, Mode=OneWay}" />
+              </StackPanel>
+            </Border>
+
+            <!-- Card 2: Statistics (2-tier vertically aligned 3-column grid + subtle All-Time footer) -->
+            <Border Style="{StaticResource DetailsSectionCardStyle}">
+              <StackPanel Spacing="10">
+                <Grid ColumnSpacing="8" RowSpacing="10">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                  </Grid.RowDefinitions>
+
+                  <!-- Tier 1: KPI Cards -->
+                  <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource FigureCardStyle}">
+                    <StackPanel Spacing="2">
+                      <TextBlock Text="Uploaded" Style="{StaticResource StatLabelStyle}" />
+                      <TextBlock Text="{x:Bind ViewModel.Selected.UploadedText, Mode=OneWay}" Style="{StaticResource FigureValueStyle}" Typography.NumeralAlignment="Tabular" />
+                      <TextBlock Text="{x:Bind ViewModel.Selected.UploadRateLine, Mode=OneWay}" Style="{StaticResource StatLabelStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+                  </Border>
+                  <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource FigureCardStyle}">
+                    <StackPanel Spacing="2">
+                      <TextBlock Text="Downloaded" Style="{StaticResource StatLabelStyle}" />
+                      <TextBlock Text="{x:Bind ViewModel.Selected.DownloadedText, Mode=OneWay}" Style="{StaticResource FigureValueStyle}" Typography.NumeralAlignment="Tabular" />
+                      <TextBlock Text="{x:Bind ViewModel.Selected.DownloadRateLine, Mode=OneWay}" Style="{StaticResource StatLabelStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+                  </Border>
+                  <Border Grid.Row="0" Grid.Column="2" Style="{StaticResource FigureCardStyle}">
+                    <StackPanel Spacing="2">
+                      <TextBlock Text="Ratio" Style="{StaticResource StatLabelStyle}" />
+                      <TextBlock Text="{x:Bind ViewModel.Selected.RatioText, Mode=OneWay}" Style="{StaticResource FigureValueStyle}" Typography.NumeralAlignment="Tabular" />
+                      <TextBlock Text="{x:Bind ViewModel.Selected.ProgressLine, Mode=OneWay}" Style="{StaticResource StatLabelStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+                  </Border>
+
+                  <!-- Tier 2: Secondary Metrics aligned directly under KPI columns -->
+                  <StackPanel Grid.Row="1" Grid.Column="0" Padding="4,0" Spacing="2">
+                    <TextBlock Text="Seeders / Leechers" Style="{StaticResource StatLabelStyle}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="Seeders / Leechers" />
+                    <TextBlock Text="{x:Bind ViewModel.Selected.SwarmText, Mode=OneWay}" Typography.NumeralAlignment="Tabular" />
+                  </StackPanel>
+                  <StackPanel Grid.Row="1" Grid.Column="1" Padding="4,0" Spacing="2">
+                    <TextBlock Text="Running time" Style="{StaticResource StatLabelStyle}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                    <TextBlock Text="{x:Bind ViewModel.Selected.ElapsedText, Mode=OneWay}" Typography.NumeralAlignment="Tabular" />
+                  </StackPanel>
+                  <StackPanel Grid.Row="1" Grid.Column="2" Padding="4,0" Spacing="2">
+                    <TextBlock Text="Next announce" Style="{StaticResource StatLabelStyle}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                    <TextBlock Text="{x:Bind ViewModel.Selected.NextAnnounceText, Mode=OneWay}" Typography.NumeralAlignment="Tabular" />
+                  </StackPanel>
+                </Grid>
+
+                <Rectangle Height="1" Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
+
+                <!-- Subtle All-Time summary at bottom of stats card -->
+                <TextBlock Text="{x:Bind ViewModel.Selected.AllTimeText, Mode=OneWay}"
+                           Style="{StaticResource CaptionTextStyle}"
+                           Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                           Opacity="0.85"
+                           Padding="2,0"
+                           ToolTipService.ToolTip="What every run of this torrent sent and received, and the ratio over all of them" />
+              </StackPanel>
+            </Border>
+
+            <!-- Card 3: Speed Controls -->
+            <Border Style="{StaticResource DetailsSectionCardStyle}">
+              <StackPanel Spacing="10">
+                <StackPanel Spacing="2">
+                  <TextBlock Text="Speed" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                  <TextBlock Text="Applied right away, even while the torrent runs." Style="{StaticResource StatLabelStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+                <Grid ColumnSpacing="10">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <StackPanel Spacing="4">
+                    <NumberBox Header="Upload (KiB/s)" Minimum="0" SpinButtonPlacementMode="Compact" Value="{x:Bind ViewModel.Selected.UploadRateKiB, Mode=TwoWay}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Spacing="4">
+                    <NumberBox Header="Download (KiB/s)" Minimum="0" SpinButtonPlacementMode="Compact" Value="{x:Bind ViewModel.Selected.DownloadRateKiB, Mode=TwoWay}" />
+                  </StackPanel>
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <!-- Card 4: Torrent Options with Lock Indicator -->
+            <Border Style="{StaticResource DetailsSectionCardStyle}">
+              <StackPanel Spacing="10">
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                  <TextBlock Text="Torrent options" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
+                  <Border Background="{ThemeResource SystemFillColorCautionBackgroundBrush}"
+                          CornerRadius="4"
+                          Padding="6,2"
+                          Visibility="{x:Bind ViewModel.Selected.IsRunning, Mode=OneWay}"
+                          ToolTipService.ToolTip="Stop the torrent to modify these options">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                      <FontIcon Glyph="&#xE72E;" FontSize="11" Foreground="{ThemeResource SystemFillColorCautionBrush}" />
+                      <TextBlock Text="Locked while running" Style="{StaticResource CaptionTextStyle}" Foreground="{ThemeResource SystemFillColorCautionBrush}" />
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+
+                <views:ClientPicker
+                    Header="Emulated client"
+                    ClientName="{x:Bind ViewModel.Selected.ClientName, Mode=TwoWay}"
+                    IsEnabled="{x:Bind ViewModel.Selected.CanEdit, Mode=OneWay}" />
+                <NumberBox
+                    Header="Already done (%)"
+                    Minimum="0"
+                    Maximum="100"
+                    SpinButtonPlacementMode="Compact"
+                    ToolTipService.ToolTip="Share of the torrent considered already downloaded when the session starts"
+                    Value="{x:Bind ViewModel.Selected.InitialPercent, Mode=TwoWay}"
+                    IsEnabled="{x:Bind ViewModel.Selected.CanEdit, Mode=OneWay}" />
+                <Grid ColumnSpacing="10">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="110" />
+                  </Grid.ColumnDefinitions>
+                  <ComboBox
+                      Header="Stop automatically"
+                      HorizontalAlignment="Stretch"
+                      ItemsSource="{x:Bind ViewModel.StopOptions}"
+                      SelectedIndex="{x:Bind ViewModel.Selected.StopKindIndex, Mode=TwoWay}"
+                      IsEnabled="{x:Bind ViewModel.Selected.CanEdit, Mode=OneWay}" />
+                  <NumberBox
+                      Grid.Column="1"
+                      Header="Value"
+                      Minimum="0"
+                      Value="{x:Bind ViewModel.Selected.StopValue, Mode=TwoWay}"
+                      IsEnabled="{x:Bind ViewModel.Selected.StopValueEnabled, Mode=OneWay}" />
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <!-- Card 5: Identity (Advanced) -->
+            <Expander Header="Identity (advanced)"
+                      HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Stretch"
+                      CornerRadius="8"
+                      IsEnabled="{x:Bind ViewModel.Selected.CanEdit, Mode=OneWay}">
+              <StackPanel Spacing="10">
+                <TextBlock Text="Leave a field empty to generate it at every start." Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                <TextBox Header="Peer ID" PlaceholderText="Generated" Text="{x:Bind ViewModel.Selected.CustomPeerId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Text="{x:Bind ViewModel.Selected.PeerIdProblem, Mode=OneWay}" Visibility="{x:Bind ViewModel.Selected.HasPeerIdProblem, Mode=OneWay}"
+                           Foreground="{ThemeResource SystemFillColorCriticalBrush}" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+                <TextBox Header="Key" PlaceholderText="Generated" Text="{x:Bind ViewModel.Selected.CustomKey, Mode=TwoWay}" />
+                <Grid ColumnSpacing="10">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <NumberBox Header="Port (0 = client's port)" Minimum="0" Maximum="65535" Value="{x:Bind ViewModel.Selected.CustomPort, Mode=TwoWay}" />
+                  <NumberBox Grid.Column="1" Header="Peers wanted (0 = default)" Minimum="0" Maximum="1000" Value="{x:Bind ViewModel.Selected.CustomNumWant, Mode=TwoWay}" />
+                </Grid>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button AutomationProperties.Name="Read from running client" Content="Read from running client" Command="{x:Bind ViewModel.Selected.ReadFromClientCommand, Mode=OneWay}" />
+                  <Button AutomationProperties.Name="Generate new" Content="Generate new" Command="{x:Bind ViewModel.Selected.ClearIdentityCommand, Mode=OneWay}" />
+                </StackPanel>
+                <TextBlock Text="{x:Bind ViewModel.Selected.IdentityStatus, Mode=OneWay}" Style="{StaticResource CaptionTextStyle}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Expander>
+
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+
+    <!-- Full-width Footer Status Bar with top separator -->
+    <Border x:Name="StatusBar"
+        Grid.Row="4"
+        Grid.ColumnSpan="2"
+        BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+        BorderThickness="0,1,0,0"
+        Padding="0,6,2,0"
+        Margin="0,-16,0,0"
+        Visibility="{x:Bind ViewModel.HasTorrents, Mode=OneWay}"
+        AutomationProperties.Name="Totals">
+      <Grid>
+        <StackPanel HorizontalAlignment="Right"
+                    Orientation="Horizontal"
+                    Spacing="20">
+          <TextBlock Text="{x:Bind ViewModel.TotalUploadText, Mode=OneWay}" Style="{StaticResource CaptionTextStyle}" Typography.NumeralAlignment="Tabular" />
+          <TextBlock Text="{x:Bind ViewModel.TotalDownloadText, Mode=OneWay}" Style="{StaticResource CaptionTextStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Typography.NumeralAlignment="Tabular" />
+          <TextBlock Text="{x:Bind ViewModel.TotalUploadedText, Mode=OneWay}" Style="{StaticResource CaptionTextStyle}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" Typography.NumeralAlignment="Tabular" />
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
 </Page>
