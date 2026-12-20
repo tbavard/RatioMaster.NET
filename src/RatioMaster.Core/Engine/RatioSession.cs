@@ -462,7 +462,7 @@ public sealed class RatioSession : IAsyncDisposable
             ? string.Empty
             : $" · next in {TimeSpan.FromSeconds(_interval):mm\\:ss}";
 
-        SessionLog.AnnounceOk(_logger, label, _transfer.Uploaded, _transfer.Downloaded, swarm, next);
+        SessionLog.AnnounceOk(_logger, label, new(_transfer.Uploaded), new(_transfer.Downloaded), swarm, next);
     }
 
     /// <summary>
@@ -477,7 +477,7 @@ public sealed class RatioSession : IAsyncDisposable
             ? (wanted > TimeSpan.FromSeconds(MaxTrackerInterval) ? TimeSpan.FromSeconds(MaxTrackerInterval) : wanted)
             : backoff > MaxRetryDelay ? MaxRetryDelay : backoff;
         _sinceAnnounce = TimeSpan.FromSeconds(_interval) - delay;
-        SessionLog.NextAttempt(_logger, delay);
+        SessionLog.NextAttempt(_logger, new(delay));
     }
 
     private async Task ScrapeAsync(CancellationToken cancellationToken)

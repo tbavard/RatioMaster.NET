@@ -79,7 +79,7 @@ public static class ProxyConnector
             answer.Add(one[0]);
         }
 
-        var statusLine = Encoding.Latin1.GetString(answer.ToArray()).Split('\n')[0].Trim();
+        var statusLine = Encoding.Latin1.GetString([.. answer]).Split('\n')[0].Trim();
         var parts = statusLine.Split(' ', 3);
         if (parts.Length < 2 || parts[1] != "200")
         {

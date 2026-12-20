@@ -11,7 +11,7 @@ public class TorrentMetadataTests
 
     private static byte[] Latin1(string text) => Encoding.Latin1.GetBytes(text);
 
-    private static byte[] Join(params byte[][] parts) => parts.SelectMany(part => part).ToArray();
+    private static byte[] Join(params byte[][] parts) => [.. parts.SelectMany(part => part)];
 
     private static byte[] SingleFileInfo(string name = "movie.mkv", long length = 1000) =>
         Join(Latin1($"d6:lengthi{length}e4:name{name.Length}:{name}12:piece lengthi16384e6:pieces40:"), Pieces, Latin1("e"));

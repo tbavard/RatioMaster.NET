@@ -29,25 +29,21 @@ internal static partial class SessionLog
     [LoggerMessage(Level = LogLevel.Information, Message = "Leechers are back: upload resumed.")]
     public static partial void UploadResumed(ILogger logger);
 
-    public static void AnnounceOk(ILogger logger, string label, long uploaded, long downloaded, string swarm, string next)
-    {
-        if (logger.IsEnabled(LogLevel.Information))
-        {
-            AnnounceOkMessage(logger, label, ByteSize.Format(uploaded), ByteSize.Format(downloaded), swarm, next);
-        }
-    }
-
-    public static void NextAttempt(ILogger logger, TimeSpan delay)
-    {
-        if (logger.IsEnabled(LogLevel.Information))
-        {
-            NextAttemptMessage(logger, delay.ToString(delay.TotalHours >= 1 ? @"h\:mm\:ss" : @"mm\:ss"));
-        }
-    }
-
     [LoggerMessage(Level = LogLevel.Information, Message = "Announce ({Event}) ok · uploaded {Uploaded} · downloaded {Downloaded}{Swarm}{Next}")]
-    private static partial void AnnounceOkMessage(ILogger logger, string @event, string uploaded, string downloaded, string swarm, string next);
+    public static partial void AnnounceOk(ILogger logger, string @event, LoggedBytes uploaded, LoggedBytes downloaded, string swarm, string next);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Next attempt in {Delay}")]
-    private static partial void NextAttemptMessage(ILogger logger, string delay);
+    public static partial void NextAttempt(ILogger logger, LoggedDelay delay);
+}
+
+/// <summary>A byte count that is only formatted when the message is written.</summary>
+internal readonly struct LoggedBytes(long value)
+{
+    public override string ToString() => ByteSize.Format(value);
+}
+
+/// <summary>A delay that is only formatted when the message is written.</summary>
+internal readonly struct LoggedDelay(TimeSpan value)
+{
+    public override string ToString() => value.ToString(value.TotalHours >= 1 ? @"h\:mm\:ss" : @"mm\:ss");
 }

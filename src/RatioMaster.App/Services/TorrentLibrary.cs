@@ -69,18 +69,12 @@ public sealed class TorrentEntry
 public sealed record LoadedTorrent(TorrentMetadata Torrent, TorrentEntry Entry);
 
 /// <summary>Keeps a private copy of every added .torrent file plus an index of per-torrent options.</summary>
-public sealed class TorrentLibrary
+public sealed class TorrentLibrary(ILogger<TorrentLibrary> logger, string? root = null)
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
-    private readonly string _root;
-    private readonly ILogger<TorrentLibrary> _logger;
-
-    public TorrentLibrary(ILogger<TorrentLibrary> logger, string? root = null)
-    {
-        _logger = logger;
-        _root = root ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "RatioMaster");
-    }
+    private readonly string _root = root ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "RatioMaster");
+    private readonly ILogger<TorrentLibrary> _logger = logger;
 
     private string IndexPath => Path.Combine(_root, "torrents.json");
 

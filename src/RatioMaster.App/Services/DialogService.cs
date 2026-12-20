@@ -27,7 +27,8 @@ public sealed class DialogService : IDialogService
         picker.FileTypeFilter.Add(".torrent");
 
         var files = await picker.PickMultipleFilesAsync();
-        return files.Select(file => file.Path).ToList();
+        List<string> paths = [.. files.Select(file => file.Path)];
+        return paths;
     }
 
     public async Task<string?> PickTextFileToSaveAsync(string suggestedName)

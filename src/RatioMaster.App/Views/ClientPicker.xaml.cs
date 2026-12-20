@@ -66,7 +66,7 @@ public sealed partial class ClientPicker : UserControl
         }
     }
 
-    private void OnFamilyChanged(object sender, SelectionChangedEventArgs e)
+    private void OnFamilyChanged(object _, SelectionChangedEventArgs _1)
     {
         if (_updating || SelectedFamily is not { Versions.Count: > 0 } family)
         {

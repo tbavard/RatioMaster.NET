@@ -19,7 +19,7 @@ public sealed class PeerListener : IDisposable
     private static readonly TimeSpan ReadTimeout = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan DrainTimeout = TimeSpan.FromSeconds(2);
     private static readonly ConcurrentDictionary<int, PeerListener> Shared = new();
-    private static readonly object SharedGate = new();
+    private static readonly Lock SharedGate = new();
 
     private readonly TcpListener _listener;
     private readonly CancellationTokenSource _cts = new();

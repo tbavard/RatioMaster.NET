@@ -1,7 +1,7 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using Microsoft.UI.Dispatching;
 using Microsoft.Extensions.Logging;
+using Microsoft.UI.Dispatching;
 using RatioMaster.Core.Clients;
 using RatioMaster.Core.Engine;
 using RatioMaster.Core.Torrents;

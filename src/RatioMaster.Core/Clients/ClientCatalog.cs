@@ -18,7 +18,7 @@ public sealed class ClientCatalog
 
     public ClientCatalog(IEnumerable<ClientProfile> profiles)
     {
-        Profiles = profiles.ToList();
+        Profiles = [.. profiles];
         if (Profiles.Count == 0)
         {
             throw new ArgumentException("The catalog needs at least one client.", nameof(profiles));
@@ -30,10 +30,9 @@ public sealed class ClientCatalog
             _byName[profile.Name] = profile;
         }
 
-        Families = Profiles
+        Families = [.. Profiles
             .GroupBy(profile => profile.Family ?? profile.Name, StringComparer.OrdinalIgnoreCase)
-            .Select(group => new ClientFamily(group.Key, group.ToList()))
-            .ToList();
+            .Select(group => new ClientFamily(group.Key, [.. group]))];
     }
 
     public IReadOnlyList<ClientProfile> Profiles { get; }

@@ -67,7 +67,7 @@ public static class BencodeParser
             }
 
             Position++;
-            return new BDictionary(entries, data.Slice(start, Position - start));
+            return new BDictionary(entries, data[start..Position]);
         }
 
         private BList ReadList(int depth)

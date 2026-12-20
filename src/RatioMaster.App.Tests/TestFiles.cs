@@ -35,10 +35,8 @@ internal static class TestTorrent
             .Concat("e"u8.ToArray())
             .ToArray();
 
-        return Encoding.Latin1.GetBytes($"d8:announce{announce.Length}:{announce}4:info")
-            .Concat(info)
-            .Concat("e"u8.ToArray())
-            .ToArray();
+        return [.. Encoding.Latin1.GetBytes($"d8:announce{announce.Length}:{announce}4:info")
+, .. info, .. "e"u8.ToArray()];
     }
 
     public static string Write(TempDirectory directory, string fileName = "sample.torrent", string name = "Sample.iso")

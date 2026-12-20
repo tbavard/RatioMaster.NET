@@ -4,16 +4,11 @@ using Microsoft.UI.Dispatching;
 
 namespace RatioMaster.Services;
 
-public sealed class InMemoryLogStore
+public sealed class InMemoryLogStore(DispatcherQueue dispatcher)
 {
     private const int Capacity = 2000;
-    private readonly DispatcherQueue _dispatcher;
+    private readonly DispatcherQueue _dispatcher = dispatcher;
     private readonly LogSourceColors _colors = new();
-
-    public InMemoryLogStore(DispatcherQueue dispatcher)
-    {
-        _dispatcher = dispatcher;
-    }
 
     public ObservableCollection<LogEntry> Entries { get; } = [];
 

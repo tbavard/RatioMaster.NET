@@ -26,15 +26,15 @@ public sealed partial class TorrentsPage : Page
         args.Handled = true;
     }
 
-    private void OnListRightTapped(object sender, RightTappedRoutedEventArgs e)
+    private void OnListRightTapped(object _, RightTappedRoutedEventArgs e)
     {
-        if ((e.OriginalSource as FrameworkElement)?.DataContext is TorrentItemViewModel item)
+        if (e.OriginalSource is FrameworkElement { DataContext: TorrentItemViewModel item })
         {
             ViewModel.Selected = item;
         }
     }
 
-    private void OnDragOver(object sender, DragEventArgs e)
+    private void OnDragOver(object _, DragEventArgs e)
     {
         if (!e.DataView.Contains(StandardDataFormats.StorageItems))
         {
@@ -47,7 +47,7 @@ public sealed partial class TorrentsPage : Page
         e.DragUIOverride.IsCaptionVisible = true;
     }
 
-    private async void OnDrop(object sender, DragEventArgs e)
+    private async void OnDrop(object _, DragEventArgs e)
     {
         if (!e.DataView.Contains(StandardDataFormats.StorageItems))
         {

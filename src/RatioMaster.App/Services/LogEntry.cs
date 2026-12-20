@@ -68,7 +68,7 @@ public static class LogFilter
 /// <summary>Gives every torrent its own color, in order of first appearance.</summary>
 public sealed class LogSourceColors
 {
-    private readonly object _gate = new();
+    private readonly Lock _gate = new();
     private readonly Dictionary<string, int> _indexes = new(StringComparer.Ordinal);
 
     public int IndexFor(string source)

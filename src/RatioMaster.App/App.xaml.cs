@@ -1,6 +1,6 @@
+using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using System.Reflection;
 using Microsoft.UI.Dispatching;
 using RatioMaster.Core.Clients;
 using RatioMaster.Core.Updates;
@@ -68,7 +68,9 @@ public partial class App : Application
         _ = Task.Run(UpdateApplier.CleanUpAsync);
         _ = GetService<UpdateViewModel>().CheckOnStartupAsync();
 
-        AppLog.Started(GetService<ILogger<App>>(), GetService<ClientCatalog>().Profiles.Count);
+        var logger = GetService<ILogger<App>>();
+        var clients = GetService<ClientCatalog>().Profiles.Count;
+        AppLog.Started(logger, clients);
     }
 
     private static readonly HttpClient UpdateHttpClient = new() { Timeout = Timeout.InfiniteTimeSpan };

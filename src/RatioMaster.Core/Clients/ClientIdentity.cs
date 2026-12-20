@@ -70,8 +70,8 @@ public static class IdentityTemplate
         "numeric" => Pick(Digits, length, random),
         "hex" => Pick(HexDigits, length, random),
         "urlsafe" => Pick(UrlSafe, length, random),
-        "random" => new string(RandomBytes(length, random).Select(value => (char)value).ToArray()),
-        "anybyte" => new string(Enumerable.Range(0, length).Select(_ => (char)random.Next(256)).ToArray()),
+        "random" => new string([.. RandomBytes(length, random).Select(value => (char)value)]),
+        "anybyte" => new string([.. Enumerable.Range(0, length).Select(_ => (char)random.Next(256))]),
         "transmission" => Transmission(length, random),
         "utorrent" => UTorrent(length, random, prefix),
         "uint16" => random.Next(65536).ToString(CultureInfo.InvariantCulture),
@@ -81,7 +81,7 @@ public static class IdentityTemplate
 
     /// <summary>Random bytes from 1 to 255, as real clients never put a NUL in their peer id.</summary>
     private static byte[] RandomBytes(int length, Random random) =>
-        Enumerable.Range(0, length).Select(_ => (byte)random.Next(1, 256)).ToArray();
+        [.. Enumerable.Range(0, length).Select(_ => (byte)random.Next(1, 256))];
 
     /// <summary>Base-36 characters whose values add up to a multiple of 36, like Transmission's tr_peerIdInit.</summary>
     private static string Transmission(int length, Random random)
@@ -108,5 +108,5 @@ public static class IdentityTemplate
     }
 
     private static string Pick(string alphabet, int length, Random random) =>
-        new(Enumerable.Range(0, length).Select(_ => alphabet[random.Next(alphabet.Length)]).ToArray());
+        new([.. Enumerable.Range(0, length).Select(_ => alphabet[random.Next(alphabet.Length)])]);
 }

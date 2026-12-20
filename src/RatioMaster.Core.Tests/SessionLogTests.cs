@@ -11,7 +11,7 @@ namespace RatioMaster.Core.Tests;
 
 internal sealed class ListLogger : ILogger
 {
-    private readonly object _gate = new();
+    private readonly Lock _gate = new();
     private readonly List<(LogLevel Level, string Message)> _lines = [];
 
     public IReadOnlyList<(LogLevel Level, string Message)> Lines
@@ -20,7 +20,7 @@ internal sealed class ListLogger : ILogger
         {
             lock (_gate)
             {
-                return _lines.ToList();
+                return [.. _lines];
             }
         }
     }
@@ -120,8 +120,8 @@ public class SessionLogTests
 
         await StartAndWaitRunningAsync(session);
 
-        var warning = Assert.Single(_log.Lines, line => line.Level == LogLevel.Warning);
-        Assert.Equal("Announce (started) failed: unreachable", warning.Message);
+        var (_, message) = Assert.Single(_log.Lines, line => line.Level == LogLevel.Warning);
+        Assert.Equal("Announce (started) failed: unreachable", message);
         Assert.DoesNotContain(Messages, message => message.Contains(" ok ", StringComparison.Ordinal));
     }
 
@@ -133,7 +133,7 @@ public class SessionLogTests
 
         await StartAndWaitRunningAsync(session);
 
-        var warning = Assert.Single(_log.Lines, line => line.Level == LogLevel.Warning);
-        Assert.Equal("Announce (started) refused by the tracker: Torrent is not registered", warning.Message);
+        var (_, message) = Assert.Single(_log.Lines, line => line.Level == LogLevel.Warning);
+        Assert.Equal("Announce (started) refused by the tracker: Torrent is not registered", message);
     }
 }

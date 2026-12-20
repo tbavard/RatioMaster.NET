@@ -70,7 +70,7 @@ internal sealed class RawHttpServer : IDisposable
     {
         var data = new List<byte>();
         var buffer = new byte[4096];
-        while (!Encoding.Latin1.GetString(data.ToArray()).Contains("\r\n\r\n", StringComparison.Ordinal))
+        while (!Encoding.Latin1.GetString([.. data]).Contains("\r\n\r\n", StringComparison.Ordinal))
         {
             var read = await stream.ReadAsync(buffer, _stop.Token);
             if (read == 0)
@@ -81,6 +81,6 @@ internal sealed class RawHttpServer : IDisposable
             data.AddRange(buffer.AsSpan(0, read).ToArray());
         }
 
-        return Encoding.Latin1.GetString(data.ToArray());
+        return Encoding.Latin1.GetString([.. data]);
     }
 }

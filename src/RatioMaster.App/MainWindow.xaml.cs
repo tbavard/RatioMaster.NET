@@ -368,7 +368,7 @@ public sealed partial class MainWindow : Window
     /// Right after the click, the scroll viewer of the page hands the focus to its first control (the Theme box in
     /// Settings, for example). Refuse that move, unless it goes to what the pointer is on.
     /// </summary>
-    private void OnFocusSinkLosingFocus(UIElement sender, LosingFocusEventArgs args)
+    private void OnFocusSinkLosingFocus(UIElement _, LosingFocusEventArgs args)
     {
         var justTaken = Environment.TickCount64 - _focusSinkTakenAt < FocusSinkGrace.TotalMilliseconds;
         if (justTaken && args.FocusState == FocusState.Pointer && !IsUnderPointer(args.NewFocusedElement))

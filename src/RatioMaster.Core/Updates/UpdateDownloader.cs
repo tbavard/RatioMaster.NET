@@ -4,29 +4,21 @@ using System.Security.Cryptography;
 namespace RatioMaster.Core.Updates;
 
 /// <summary>Downloads a release archive, checks it and extracts it into a work folder.</summary>
-public sealed class UpdateDownloader
+/// <param name="stallTimeout">The download fails when nothing arrives for this long (30 seconds by default).</param>
+public sealed class UpdateDownloader(
+    HttpClient http,
+    Func<Uri, bool>? isAllowed = null,
+    long maxExtractedBytes = UpdateDownloader.DefaultMaxExtractedBytes,
+    TimeSpan? stallTimeout = null)
 {
     private const long DefaultMaxExtractedBytes = 2L * 1024 * 1024 * 1024;
     private const string ExecutableName = "RatioMaster.exe";
     private static readonly TimeSpan DefaultStallTimeout = TimeSpan.FromSeconds(30);
 
-    private readonly HttpClient _http;
-    private readonly Func<Uri, bool> _isAllowed;
-    private readonly long _maxExtractedBytes;
-    private readonly TimeSpan _stallTimeout;
-
-    /// <param name="stallTimeout">The download fails when nothing arrives for this long (30 seconds by default).</param>
-    public UpdateDownloader(
-        HttpClient http,
-        Func<Uri, bool>? isAllowed = null,
-        long maxExtractedBytes = DefaultMaxExtractedBytes,
-        TimeSpan? stallTimeout = null)
-    {
-        _http = http;
-        _isAllowed = isAllowed ?? IsGitHubUrl;
-        _maxExtractedBytes = maxExtractedBytes;
-        _stallTimeout = stallTimeout ?? DefaultStallTimeout;
-    }
+    private readonly HttpClient _http = http;
+    private readonly Func<Uri, bool> _isAllowed = isAllowed ?? IsGitHubUrl;
+    private readonly long _maxExtractedBytes = maxExtractedBytes;
+    private readonly TimeSpan _stallTimeout = stallTimeout ?? DefaultStallTimeout;
 
     /// <summary>Only HTTPS addresses served by GitHub are trusted as download sources.</summary>
     public static bool IsGitHubUrl(Uri uri) =>

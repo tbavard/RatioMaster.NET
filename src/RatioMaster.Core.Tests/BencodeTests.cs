@@ -121,6 +121,6 @@ public class BencodeTests
     {
         Assert.False(BencodeParser.TryParse(Bytes("garbage"), out var value));
         Assert.Null(value);
-        Assert.True(BencodeParser.TryParse(Bytes("i1e"), out value));
+        Assert.True(BencodeParser.TryParse(Bytes("i1e"), out _));
     }
 }

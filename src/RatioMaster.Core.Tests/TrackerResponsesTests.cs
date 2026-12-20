@@ -7,7 +7,7 @@ namespace RatioMaster.Core.Tests;
 
 public class TrackerResponsesTests
 {
-    private static byte[] Join(params byte[][] parts) => parts.SelectMany(part => part).ToArray();
+    private static byte[] Join(params byte[][] parts) => [.. parts.SelectMany(part => part)];
 
     private static byte[] Latin1(string text) => Encoding.Latin1.GetBytes(text);
 

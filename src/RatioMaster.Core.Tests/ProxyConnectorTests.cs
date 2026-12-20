@@ -31,13 +31,13 @@ public sealed class ProxyConnectorTests : IDisposable
 
         var request = new List<byte>();
         var one = new byte[1];
-        while (!Encoding.Latin1.GetString(request.ToArray()).EndsWith("\r\n\r\n", StringComparison.Ordinal)
+        while (!Encoding.Latin1.GetString([.. request]).EndsWith("\r\n\r\n", StringComparison.Ordinal)
             && await stream.ReadAsync(one) > 0)
         {
             request.Add(one[0]);
         }
 
-        _request = Encoding.Latin1.GetString(request.ToArray());
+        _request = Encoding.Latin1.GetString([.. request]);
         await stream.WriteAsync(Reply);
     });
 
@@ -145,7 +145,7 @@ public sealed class ProxyConnectorTests : IDisposable
         var server = Serve(async (stream, log) =>
         {
             var one = new byte[1];
-            while (!Encoding.Latin1.GetString(log.ToArray()).EndsWith("\r\n\r\n", StringComparison.Ordinal))
+            while (!Encoding.Latin1.GetString([.. log]).EndsWith("\r\n\r\n", StringComparison.Ordinal))
             {
                 await stream.ReadExactlyAsync(one);
                 log.Add(one[0]);
@@ -159,7 +159,7 @@ public sealed class ProxyConnectorTests : IDisposable
 
         Assert.Equal(
             "CONNECT tracker.example:6969 HTTP/1.1\r\nHost: tracker.example:6969\r\nProxy-Authorization: Basic dTpwdw==\r\n\r\n",
-            Encoding.Latin1.GetString(_handshake.ToArray()));
+            Encoding.Latin1.GetString([.. _handshake]));
         Assert.StartsWith("GET /announce?a=%2D HTTP/1.1\r\n", _request);
     }
 
@@ -170,7 +170,7 @@ public sealed class ProxyConnectorTests : IDisposable
         {
             var one = new byte[1];
             var seen = new List<byte>();
-            while (!Encoding.Latin1.GetString(seen.ToArray()).EndsWith("\r\n\r\n", StringComparison.Ordinal))
+            while (!Encoding.Latin1.GetString([.. seen]).EndsWith("\r\n\r\n", StringComparison.Ordinal))
             {
                 await stream.ReadExactlyAsync(one);
                 seen.Add(one[0]);

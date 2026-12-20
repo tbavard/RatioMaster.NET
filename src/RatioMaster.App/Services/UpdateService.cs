@@ -26,24 +26,15 @@ public sealed record UpdateOptions(
     Func<Uri, bool>? IsAllowedDownload = null);
 
 /// <summary>Looks for a newer release on GitHub, downloads it and starts the process that installs it.</summary>
-public sealed class UpdateService
+public sealed class UpdateService(ISettingsService settings, HttpClient http, UpdateOptions options, ILogger<UpdateService> logger)
 {
     private static readonly TimeSpan CheckTimeout = TimeSpan.FromSeconds(30);
 
-    private readonly ISettingsService _settings;
-    private readonly UpdateOptions _options;
-    private readonly ILogger<UpdateService> _logger;
-    private readonly UpdateChecker _checker;
-    private readonly UpdateDownloader _downloader;
-
-    public UpdateService(ISettingsService settings, HttpClient http, UpdateOptions options, ILogger<UpdateService> logger)
-    {
-        _settings = settings;
-        _options = options;
-        _logger = logger;
-        _checker = new UpdateChecker(new GitHubReleaseClient(http, options.Owner, options.Repository, options.ApiBase));
-        _downloader = new UpdateDownloader(http, options.IsAllowedDownload);
-    }
+    private readonly ISettingsService _settings = settings;
+    private readonly UpdateOptions _options = options;
+    private readonly ILogger<UpdateService> _logger = logger;
+    private readonly UpdateChecker _checker = new(new GitHubReleaseClient(http, options.Owner, options.Repository, options.ApiBase));
+    private readonly UpdateDownloader _downloader = new(http, options.IsAllowedDownload);
 
     public SemanticVersion CurrentVersion => _options.CurrentVersion;
 

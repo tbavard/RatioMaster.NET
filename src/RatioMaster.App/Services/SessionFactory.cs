@@ -28,7 +28,7 @@ public sealed class SessionFactory(
     ILoggerFactory loggerFactory) : ISessionFactory
 {
     private static readonly Lazy<string> LocalIp = new(DetectLocalIp);
-    private static readonly object PortsGate = new();
+    private static readonly Lock PortsGate = new();
 
     public SessionHandle Create(TorrentMetadata torrent, TorrentEntry options)
     {

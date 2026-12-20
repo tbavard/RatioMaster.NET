@@ -20,23 +20,16 @@ public interface ITrackerClient
 /// the request target keeps the escaping chosen by the profile, and the header lines are sent in the
 /// profile's order with nothing added. HttpClient cannot do either.
 /// </summary>
-public sealed class HttpTrackerClient : ITrackerClient
+public sealed class HttpTrackerClient(ProxySettings? proxy = null, bool acceptInvalidCertificates = false, TimeSpan? timeout = null) : ITrackerClient
 {
     private const int MaxHeaderBytes = 64 * 1024;
     private const int MaxBodyBytes = 4 * 1024 * 1024;
     private const int MaxDecodedBytes = 8 * 1024 * 1024;
     private const int MaxRedirects = 5;
 
-    private readonly ProxySettings _proxy;
-    private readonly bool _acceptInvalidCertificates;
-    private readonly TimeSpan _timeout;
-
-    public HttpTrackerClient(ProxySettings? proxy = null, bool acceptInvalidCertificates = false, TimeSpan? timeout = null)
-    {
-        _proxy = proxy ?? ProxySettings.None;
-        _acceptInvalidCertificates = acceptInvalidCertificates;
-        _timeout = timeout ?? TimeSpan.FromSeconds(60);
-    }
+    private readonly ProxySettings _proxy = proxy ?? ProxySettings.None;
+    private readonly bool _acceptInvalidCertificates = acceptInvalidCertificates;
+    private readonly TimeSpan _timeout = timeout ?? TimeSpan.FromSeconds(60);
 
     public async Task<BDictionary> RequestAsync(Uri url, ClientProfile profile, CancellationToken cancellationToken)
     {
@@ -384,7 +377,7 @@ public sealed class HttpTrackerClient : ITrackerClient
             {
                 if (_start == _end && !await FillAsync(cancellationToken).ConfigureAwait(false))
                 {
-                    return line.Count == 0 ? null : Encoding.Latin1.GetString(line.ToArray());
+                    return line.Count == 0 ? null : Encoding.Latin1.GetString([.. line]);
                 }
 
                 var newline = Array.IndexOf(_buffer, (byte)'\n', _start, _end - _start);
@@ -403,7 +396,7 @@ public sealed class HttpTrackerClient : ITrackerClient
                         line.RemoveAt(line.Count - 1);
                     }
 
-                    return Encoding.Latin1.GetString(line.ToArray());
+                    return Encoding.Latin1.GetString([.. line]);
                 }
             }
         }

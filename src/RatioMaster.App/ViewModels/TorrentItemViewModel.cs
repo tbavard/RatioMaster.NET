@@ -17,7 +17,13 @@ public enum TorrentStatus
     Stopped,
 }
 
-public sealed partial class TorrentItemViewModel : ObservableObject
+public sealed partial class TorrentItemViewModel(
+    TorrentMetadata torrent,
+    TorrentEntry entry,
+    ISessionFactory factory,
+    IClientMemoryReader memoryReader,
+    ClientCatalog catalog,
+    ILogger logger) : ObservableObject
 {
     public static readonly string[] StopOptions =
     [
@@ -59,48 +65,18 @@ public sealed partial class TorrentItemViewModel : ObservableObject
         nameof(CanAnnounce),
     ];
 
-    private readonly ISessionFactory _factory;
-    private readonly IClientMemoryReader _memoryReader;
-    private readonly ClientCatalog _catalog;
-    private readonly DispatcherQueue _ui;
-    private readonly ILogger _logger;
+    private readonly ISessionFactory _factory = factory;
+    private readonly IClientMemoryReader _memoryReader = memoryReader;
+    private readonly ClientCatalog _catalog = catalog;
+    private readonly DispatcherQueue _ui = DispatcherQueue.GetForCurrentThread();
+    private readonly ILogger _logger = logger;
     private SessionHandle? _handle;
     private string? _startError;
-    private long _totalUploaded;
-    private long _totalDownloaded;
+    private long _totalUploaded = entry.TotalUploaded;
+    private long _totalDownloaded = entry.TotalDownloaded;
 
     // Set while RatioMaster closes: the torrent was running and starts again next time.
     private bool _resumeNextTime;
-
-    public TorrentItemViewModel(
-        TorrentMetadata torrent,
-        TorrentEntry entry,
-        ISessionFactory factory,
-        IClientMemoryReader memoryReader,
-        ClientCatalog catalog,
-        ILogger logger)
-    {
-        Torrent = torrent;
-        _factory = factory;
-        _memoryReader = memoryReader;
-        _catalog = catalog;
-        _logger = logger;
-        _ui = DispatcherQueue.GetForCurrentThread();
-
-        ClientName = entry.ClientName;
-        UploadRateKiB = entry.UploadRateKiB;
-        DownloadRateKiB = entry.DownloadRateKiB;
-        InitialPercent = entry.InitialPercent;
-        StopKindIndex = entry.StopKindIndex;
-        StopValue = entry.StopValue;
-        CustomPeerId = entry.CustomPeerId;
-        CustomKey = entry.CustomKey;
-        CustomPort = entry.CustomPort;
-        CustomNumWant = entry.CustomNumWant;
-        _totalUploaded = entry.TotalUploaded;
-        _totalDownloaded = entry.TotalDownloaded;
-        WasRunning = entry.WasRunning;
-    }
 
     public event Action? OptionsChanged;
 
@@ -108,7 +84,7 @@ public sealed partial class TorrentItemViewModel : ObservableObject
     public event Action<TorrentItemViewModel, SessionSnapshot>? RunEnded;
 
     /// <summary>The torrent was running when RatioMaster last closed.</summary>
-    public bool WasRunning { get; private set; }
+    public bool WasRunning { get; private set; } = entry.WasRunning;
 
     /// <summary>What every run sent, the current one included.</summary>
     public long AllTimeUploaded => _totalUploaded + (IsRunning ? Snapshot?.Uploaded ?? 0 : 0);
@@ -128,37 +104,37 @@ public sealed partial class TorrentItemViewModel : ObservableObject
         }
     }
 
-    public TorrentMetadata Torrent { get; }
+    public TorrentMetadata Torrent { get; } = torrent;
 
     [ObservableProperty]
-    public partial string ClientName { get; set; } = string.Empty;
+    public partial string ClientName { get; set; } = entry.ClientName;
 
     [ObservableProperty]
-    public partial double UploadRateKiB { get; set; }
+    public partial double UploadRateKiB { get; set; } = entry.UploadRateKiB;
 
     [ObservableProperty]
-    public partial double DownloadRateKiB { get; set; }
+    public partial double DownloadRateKiB { get; set; } = entry.DownloadRateKiB;
 
     [ObservableProperty]
-    public partial double InitialPercent { get; set; }
+    public partial double InitialPercent { get; set; } = entry.InitialPercent;
 
     [ObservableProperty]
-    public partial int StopKindIndex { get; set; }
+    public partial int StopKindIndex { get; set; } = entry.StopKindIndex;
 
     [ObservableProperty]
-    public partial double StopValue { get; set; }
+    public partial double StopValue { get; set; } = entry.StopValue;
 
     [ObservableProperty]
-    public partial string CustomPeerId { get; set; } = string.Empty;
+    public partial string CustomPeerId { get; set; } = entry.CustomPeerId;
 
     [ObservableProperty]
-    public partial string CustomKey { get; set; } = string.Empty;
+    public partial string CustomKey { get; set; } = entry.CustomKey;
 
     [ObservableProperty]
-    public partial double CustomPort { get; set; }
+    public partial double CustomPort { get; set; } = entry.CustomPort;
 
     [ObservableProperty]
-    public partial double CustomNumWant { get; set; }
+    public partial double CustomNumWant { get; set; } = entry.CustomNumWant;
 
     [ObservableProperty]
     public partial string IdentityStatus { get; set; } = string.Empty;

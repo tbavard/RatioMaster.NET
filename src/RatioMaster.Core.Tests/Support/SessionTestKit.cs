@@ -1,18 +1,18 @@
 using System.Diagnostics;
 using System.Text;
 using System.Text.RegularExpressions;
+using Microsoft.Extensions.Time.Testing;
 using RatioMaster.Core.Bencode;
 using RatioMaster.Core.Clients;
 using RatioMaster.Core.Engine;
 using RatioMaster.Core.Torrents;
 using RatioMaster.Core.Tracker;
-using Microsoft.Extensions.Time.Testing;
 
 namespace RatioMaster.Core.Tests.Support;
 
 internal sealed partial class FakeTracker : ITrackerClient
 {
-    private readonly object _gate = new();
+    private readonly Lock _gate = new();
     private readonly List<Uri> _requests = [];
 
     public Func<Uri, BDictionary> Handler { get; set; } = _ => Reply();
@@ -23,14 +23,14 @@ internal sealed partial class FakeTracker : ITrackerClient
         {
             lock (_gate)
             {
-                return _requests.ToList();
+                return [.. _requests];
             }
         }
     }
 
-    public IReadOnlyList<Uri> Announces => Requests.Where(url => !IsScrape(url)).ToList();
+    public IReadOnlyList<Uri> Announces => [.. Requests.Where(url => !IsScrape(url))];
 
-    public IReadOnlyList<string> Events => Announces.Select(EventOf).ToList();
+    public IReadOnlyList<string> Events => [.. Announces.Select(EventOf)];
 
     public static bool IsScrape(Uri url) => url.AbsolutePath.EndsWith("/scrape", StringComparison.Ordinal);
 

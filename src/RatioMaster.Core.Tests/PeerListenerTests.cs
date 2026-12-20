@@ -7,7 +7,7 @@ namespace RatioMaster.Core.Tests;
 
 public class PeerListenerTests
 {
-    private static readonly byte[] InfoHash = Enumerable.Range(1, 20).Select(i => (byte)i).ToArray();
+    private static readonly byte[] InfoHash = [.. Enumerable.Range(1, 20).Select(i => (byte)i)];
     private static readonly byte[] PeerId = Encoding.ASCII.GetBytes("-TS0100-abcdefghijkl");
 
     private static byte[] Handshake(byte[] infoHash)
