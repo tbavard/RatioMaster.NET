@@ -27,11 +27,12 @@
                 <Setter Property="Margin" Value="0,0,0,4" />
             </Style>
 
-            <!-- Every NumberBox: an emptied box goes back to 0 (or its minimum) instead of showing NaN, and steps by 10 (50 with Page Up/Down). -->
+            <!-- Every NumberBox: an emptied box goes back to 0 (or its minimum) instead of showing NaN, and steps by 10 (50 with Page Up/Down), with compact spin buttons. -->
             <Style TargetType="NumberBox">
                 <Setter Property="views:NumberBoxBehavior.ZeroWhenEmpty" Value="True" />
                 <Setter Property="SmallChange" Value="10" />
                 <Setter Property="LargeChange" Value="50" />
+                <Setter Property="SpinButtonPlacementMode" Value="Compact" />
             </Style>
 
             <Style x:Key="CaptionTextStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
