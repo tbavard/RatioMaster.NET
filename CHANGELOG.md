@@ -2,6 +2,11 @@
 
 The history of the versions up to 0.43 (Windows Forms) is kept in `HISTORY.TXT`.
 
+## 2.3.1
+
+- Fix: a "Ctrl+F" tooltip no longer shows up over the torrents page when the pointer rests on it
+- The launcher is built with `Microsoft.DotNet.ILCompiler` 10.0.16, which fixes a known vulnerability of 10.0.8 (GHSA-p3jp-9v83-76w9)
+
 ## 2.3.0
 
 - Fix: an update no longer deletes the files you keep in the RatioMaster folder (such as `.torrent` files); only the application files are replaced
