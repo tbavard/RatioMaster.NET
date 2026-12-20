@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 namespace RatioMaster.Services;
 
 /// <summary>A notification area icon with a small context menu, attached to a window through subclassing.</summary>
-public sealed class TrayIcon : IDisposable
+public sealed partial class TrayIcon : IDisposable
 {
     private const uint CallbackMessage = 0x8001;
     private const uint WmLButtonUp = 0x0202;

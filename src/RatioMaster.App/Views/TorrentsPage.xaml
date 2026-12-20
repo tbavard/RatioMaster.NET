@@ -323,7 +323,7 @@
             HorizontalAlignment="Center"
             VerticalAlignment="Center"
             Spacing="8"
-            Visibility="{x:Bind EmptyVisibility(ViewModel.HasTorrents), Mode=OneWay}">
+            Visibility="{x:Bind views:TorrentsPage.EmptyVisibility(ViewModel.HasTorrents), Mode=OneWay}">
       <FontIcon Glyph="&#xE896;" FontSize="48" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
       <TextBlock Text="No torrents yet" Style="{StaticResource SubtitleTextBlockStyle}" HorizontalAlignment="Center" />
       <TextBlock Text="Add a .torrent file, or drop it onto this window." Style="{StaticResource CaptionTextStyle}" HorizontalAlignment="Center" />
@@ -335,7 +335,7 @@
             VerticalAlignment="Center"
             Style="{StaticResource CaptionTextStyle}"
             Text="{x:Bind ViewModel.EmptyViewText, Mode=OneWay}"
-            Visibility="{x:Bind NoMatchVisibility(ViewModel.HasTorrents, ViewModel.HasVisibleTorrents), Mode=OneWay}" />
+            Visibility="{x:Bind views:TorrentsPage.NoMatchVisibility(ViewModel.HasTorrents, ViewModel.HasVisibleTorrents), Mode=OneWay}" />
 
     <!-- Details of the selected torrent, as a column of cards -->
     <Grid x:Name="DetailsPanel"
@@ -344,7 +344,7 @@
           Visibility="{x:Bind ViewModel.HasTorrents, Mode=OneWay}">
         <!-- Empty selection placeholder card -->
         <Border Style="{StaticResource DetailsSectionCardStyle}"
-                Visibility="{x:Bind EmptyVisibility(ViewModel.HasSelection), Mode=OneWay}">
+                Visibility="{x:Bind views:TorrentsPage.EmptyVisibility(ViewModel.HasSelection), Mode=OneWay}">
           <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
             <FontIcon Glyph="&#xE946;" FontSize="24" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
             <TextBlock Text="Select a torrent to see its details."
@@ -516,7 +516,7 @@
                   <ComboBox
                       Header="Stop automatically"
                       HorizontalAlignment="Stretch"
-                      ItemsSource="{x:Bind ViewModel.StopOptions}"
+                      ItemsSource="{x:Bind vm:TorrentsViewModel.StopOptions}"
                       SelectedIndex="{x:Bind ViewModel.Selected.StopKindIndex, Mode=TwoWay}"
                       IsEnabled="{x:Bind ViewModel.Selected.CanEdit, Mode=OneWay}" />
                   <NumberBox

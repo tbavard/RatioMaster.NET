@@ -431,7 +431,7 @@ public sealed partial class TorrentItemViewModel : ObservableObject
 
         var result = await _memoryReader.ReadAsync(profile);
         IdentityStatus = result.Describe(profile.Name);
-        _logger.LogInformation("{Status}", IdentityStatus);
+        AppLog.IdentityStatus(_logger, IdentityStatus);
 
         if (result.Hint is { } hint)
         {

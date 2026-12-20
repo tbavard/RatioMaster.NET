@@ -38,7 +38,7 @@ public sealed class InMemoryLogStore
     }
 }
 
-public sealed class InMemoryLoggerProvider(InMemoryLogStore store) : ILoggerProvider
+public sealed partial class InMemoryLoggerProvider(InMemoryLogStore store) : ILoggerProvider
 {
     public ILogger CreateLogger(string categoryName) => new StoreLogger(store, categoryName);
 

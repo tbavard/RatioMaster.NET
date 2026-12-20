@@ -20,7 +20,7 @@ public static class ClientCatalogLoader
             try
             {
                 var catalog = ClientCatalog.LoadFile(path);
-                logger.LogInformation("Using the clients defined in {Path}", path);
+                AppLog.UsingUserClients(logger, path);
                 return catalog;
             }
             catch (Exception ex) when (ex is JsonException or IOException or ArgumentException or UnauthorizedAccessException)

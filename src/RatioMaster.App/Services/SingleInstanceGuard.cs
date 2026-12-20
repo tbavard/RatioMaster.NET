@@ -4,7 +4,7 @@ namespace RatioMaster.Services;
 /// Lets only one process per Windows session run the application. A second process signals the first
 /// one (so it can bring its window forward) and is expected to exit.
 /// </summary>
-public sealed class SingleInstanceGuard : IDisposable
+public sealed partial class SingleInstanceGuard : IDisposable
 {
     private readonly Mutex _mutex;
     private readonly EventWaitHandle _signal;

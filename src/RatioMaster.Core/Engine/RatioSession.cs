@@ -44,7 +44,7 @@ public sealed class RatioSession : IAsyncDisposable
     private int? _seeders;
     private int? _leechers;
     private string? _lastError;
-    private IDisposable? _listener;
+    private PeerListener.Registration? _listener;
 
     // Trackers that accepted our "started": after a failover the next tracker gets its own.
     private readonly HashSet<string> _startedOn = new(StringComparer.Ordinal);
@@ -139,7 +139,7 @@ public sealed class RatioSession : IAsyncDisposable
         var wait = RemainingManualWait();
         if (wait > TimeSpan.Zero)
         {
-            _logger.LogInformation("Announce now ignored: wait {Wait:mm\\:ss} more", wait);
+            SessionLog.AnnounceNowIgnored(_logger, wait);
             return false;
         }
 
@@ -200,7 +200,7 @@ public sealed class RatioSession : IAsyncDisposable
 
                 if (_settings.StopCondition.IsMet(Snapshot))
                 {
-                    _logger.LogInformation("Stop condition reached ({Kind}).", _settings.StopCondition.Kind);
+                    SessionLog.StopConditionReached(_logger, _settings.StopCondition.Kind);
                     _stopConditionMet = true;
                     break;
                 }
@@ -265,7 +265,7 @@ public sealed class RatioSession : IAsyncDisposable
         }
         else
         {
-            _logger.LogInformation("Listening for peers on port {Port}.", _port);
+            SessionLog.Listening(_logger, _port);
         }
     }
 
@@ -318,7 +318,7 @@ public sealed class RatioSession : IAsyncDisposable
 
         var url = AnnounceUrlBuilder.BuildAnnounce(_profile, parameters);
         var label = Describe(announceEvent);
-        _logger.LogDebug("Announce URL: {Url}", url);
+        SessionLog.AnnounceUrl(_logger, url);
 
         AnnounceResponse response;
         try
@@ -431,7 +431,7 @@ public sealed class RatioSession : IAsyncDisposable
         {
             _identity = _identity with { Key = IdentityTemplate.Expand(_profile.KeyTemplate, _random, _profile.Unreserved) };
             _sinceKey = TimeSpan.Zero;
-            _logger.LogDebug("New tracker key: {Key}", _identity.Key);
+            SessionLog.NewKey(_logger, _identity.Key);
         }
     }
 
@@ -441,7 +441,7 @@ public sealed class RatioSession : IAsyncDisposable
         if (_torrent.Trackers.Count > 1)
         {
             _trackerIndex = (_trackerIndex + 1) % _torrent.Trackers.Count;
-            _logger.LogInformation("Next attempt goes to {Host}", CurrentTracker.Host);
+            SessionLog.NextTracker(_logger, CurrentTracker.Host);
         }
     }
 
@@ -462,13 +462,7 @@ public sealed class RatioSession : IAsyncDisposable
             ? string.Empty
             : $" · next in {TimeSpan.FromSeconds(_interval):mm\\:ss}";
 
-        _logger.LogInformation(
-            "Announce ({Event}) ok · uploaded {Uploaded} · downloaded {Downloaded}{Swarm}{Next}",
-            label,
-            ByteSize.Format(_transfer.Uploaded),
-            ByteSize.Format(_transfer.Downloaded),
-            swarm,
-            next);
+        SessionLog.AnnounceOk(_logger, label, _transfer.Uploaded, _transfer.Downloaded, swarm, next);
     }
 
     /// <summary>
@@ -483,7 +477,7 @@ public sealed class RatioSession : IAsyncDisposable
             ? (wanted > TimeSpan.FromSeconds(MaxTrackerInterval) ? TimeSpan.FromSeconds(MaxTrackerInterval) : wanted)
             : backoff > MaxRetryDelay ? MaxRetryDelay : backoff;
         _sinceAnnounce = TimeSpan.FromSeconds(_interval) - delay;
-        _logger.LogInformation("Next attempt in {Delay}", delay.ToString(delay.TotalHours >= 1 ? @"h\:mm\:ss" : @"mm\:ss"));
+        SessionLog.NextAttempt(_logger, delay);
     }
 
     private async Task ScrapeAsync(CancellationToken cancellationToken)
@@ -518,7 +512,15 @@ public sealed class RatioSession : IAsyncDisposable
             var suspend = others <= 0;
             if (suspend != _transfer.UploadSuspended)
             {
-                _logger.LogInformation(suspend ? "No leechers: upload paused." : "Leechers are back: upload resumed.");
+                if (suspend)
+                {
+                    SessionLog.UploadPaused(_logger);
+                }
+                else
+                {
+                    SessionLog.UploadResumed(_logger);
+                }
+
                 _transfer.UploadSuspended = suspend;
             }
         }

@@ -68,8 +68,7 @@ public partial class App : Application
         _ = Task.Run(UpdateApplier.CleanUpAsync);
         _ = GetService<UpdateViewModel>().CheckOnStartupAsync();
 
-        GetService<ILogger<App>>().LogInformation(
-            "RatioMaster started with {Count} emulated clients", GetService<ClientCatalog>().Profiles.Count);
+        AppLog.Started(GetService<ILogger<App>>(), GetService<ClientCatalog>().Profiles.Count);
     }
 
     private static readonly HttpClient UpdateHttpClient = new() { Timeout = Timeout.InfiniteTimeSpan };

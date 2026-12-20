@@ -16,9 +16,9 @@ public sealed partial class TorrentsPage : Page
 
     public TorrentsViewModel ViewModel { get; }
 
-    public Visibility EmptyVisibility(bool hasTorrents) => hasTorrents ? Visibility.Collapsed : Visibility.Visible;
+    public static Visibility EmptyVisibility(bool hasTorrents) => hasTorrents ? Visibility.Collapsed : Visibility.Visible;
 
-    public Visibility NoMatchVisibility(bool hasTorrents, bool hasVisible) => hasTorrents && !hasVisible ? Visibility.Visible : Visibility.Collapsed;
+    public static Visibility NoMatchVisibility(bool hasTorrents, bool hasVisible) => hasTorrents && !hasVisible ? Visibility.Visible : Visibility.Collapsed;
 
     private void OnSearchAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {

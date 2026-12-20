@@ -6,6 +6,7 @@ namespace RatioMaster.Core.Tests;
 public class ClientCatalogTests
 {
     private static readonly ClientCatalog Catalog = ClientCatalog.LoadDefault();
+    private static readonly string[] HttpVersions = ["HTTP/1.0", "HTTP/1.1"];
 
     public static TheoryData<string> AllClients()
     {
@@ -64,7 +65,7 @@ public class ClientCatalogTests
         Assert.DoesNotContain("event={event}", profile.Query);
         Assert.NotEmpty(identity.PeerId);
         Assert.NotEmpty(profile.Headers);
-        Assert.Contains(profile.HttpProtocol, new[] { "HTTP/1.0", "HTTP/1.1" });
+        Assert.Contains(profile.HttpProtocol, HttpVersions);
     }
 
     [Fact]

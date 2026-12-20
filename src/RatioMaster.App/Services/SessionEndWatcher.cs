@@ -6,7 +6,7 @@ namespace RatioMaster.Services;
 /// Tells when Windows ends the session (log off, restart, shut down). The window does not get a Closing event then,
 /// and the process is killed shortly after, so this is the last chance to save.
 /// </summary>
-public sealed class SessionEndWatcher : IDisposable
+public sealed partial class SessionEndWatcher : IDisposable
 {
     private const uint QueryEndSession = 0x0011;
     private const uint EndSession = 0x0016;

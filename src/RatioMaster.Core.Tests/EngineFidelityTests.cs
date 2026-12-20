@@ -12,7 +12,7 @@ using static RatioMaster.Core.Tests.Support.SessionTestKit;
 
 namespace RatioMaster.Core.Tests;
 
-public class EngineFidelityTests
+public partial class EngineFidelityTests
 {
     private readonly FakeTracker _tracker = new();
     private readonly FakeTimeProvider _time = new();
@@ -40,7 +40,10 @@ public class EngineFidelityTests
         _time,
         new Random(1));
 
-    private static string KeyOf(Uri url) => Regex.Match(url.Query, "[?&]key=([^&]*)").Groups[1].Value;
+    private static string KeyOf(Uri url) => KeyParameter().Match(url.Query).Groups[1].Value;
+
+    [GeneratedRegex("[?&]key=([^&]*)")]
+    private static partial Regex KeyParameter();
 
     [Fact]
     public async Task A_completed_event_the_tracker_did_not_get_is_sent_again()

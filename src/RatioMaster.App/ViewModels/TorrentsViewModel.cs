@@ -116,7 +116,7 @@ public sealed partial class TorrentsViewModel : ObservableObject
         RefreshView();
     }
 
-    public IReadOnlyList<string> StopOptions => TorrentItemViewModel.StopOptions;
+    public static IReadOnlyList<string> StopOptions => TorrentItemViewModel.StopOptions;
 
     public bool HasTorrents => Torrents.Count > 0;
 
@@ -176,7 +176,7 @@ public sealed partial class TorrentsViewModel : ObservableObject
         await item.StopAsync();
         Torrents.Remove(item);
         _library.Delete(item.InfoHash);
-        _logger.LogInformation("Removed {Name}", item.Name);
+        AppLog.Removed(_logger, item.Name);
     }
 
     [RelayCommand(CanExecute = nameof(CanStartSelected))]
@@ -233,7 +233,7 @@ public sealed partial class TorrentsViewModel : ObservableObject
             _library.Delete(item.InfoHash);
         }
 
-        _logger.LogInformation("Removed {Count} torrents", items.Count);
+        AppLog.RemovedMany(_logger, items.Count);
     }
 
     private bool CanAnnounceAll() => Torrents.Any(item => item.CanAnnounce);
@@ -255,7 +255,7 @@ public sealed partial class TorrentsViewModel : ObservableObject
             var torrent = _library.Import(path);
             if (Torrents.FirstOrDefault(item => item.InfoHash == torrent.InfoHashHex) is { } existing)
             {
-                _logger.LogInformation("{Name} is already in the list", torrent.Name);
+                AppLog.AlreadyInList(_logger, torrent.Name);
                 if (!Matches(existing))
                 {
                     Filter = TorrentFilter.All;
@@ -283,7 +283,7 @@ public sealed partial class TorrentsViewModel : ObservableObject
 
             Torrents.Add(item);
             Selected = item;
-            _logger.LogInformation("Added {Name} ({Hash})", torrent.Name, torrent.InfoHashHex);
+            AppLog.Added(_logger, torrent.Name, torrent.InfoHashHex);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
@@ -350,7 +350,7 @@ public sealed partial class TorrentsViewModel : ObservableObject
 
         if (resumed > 0)
         {
-            _logger.LogInformation("Started again {Count} torrent(s) that were running when RatioMaster closed.", resumed);
+            AppLog.Resumed(_logger, resumed);
         }
     }
 

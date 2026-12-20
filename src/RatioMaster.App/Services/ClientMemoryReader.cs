@@ -96,7 +96,7 @@ public sealed class ClientMemoryReader : IClientMemoryReader
         var buffer = new byte[ChunkSize + pattern.Length + WindowAfter];
         long address = 0;
 
-        while (VirtualQueryEx(handle, (IntPtr)address, out var region, (UIntPtr)Marshal.SizeOf<MemoryBasicInformation>()) != UIntPtr.Zero)
+        while (VirtualQueryEx(handle, checked((IntPtr)address), out var region, (UIntPtr)Marshal.SizeOf<MemoryBasicInformation>()) != UIntPtr.Zero)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
@@ -112,7 +112,7 @@ public sealed class ClientMemoryReader : IClientMemoryReader
                 for (long offset = 0; offset < regionSize; offset += ChunkSize)
                 {
                     var length = (int)Math.Min(buffer.Length, regionSize - offset);
-                    if (!ReadProcessMemory(handle, (IntPtr)(regionBase + offset), buffer, (UIntPtr)length, out var read) || read == UIntPtr.Zero)
+                    if (!ReadProcessMemory(handle, checked((IntPtr)(regionBase + offset)), buffer, (UIntPtr)length, out var read) || read == UIntPtr.Zero)
                     {
                         continue;
                     }

@@ -10,7 +10,7 @@ using Microsoft.Extensions.Time.Testing;
 
 namespace RatioMaster.Core.Tests.Support;
 
-internal sealed class FakeTracker : ITrackerClient
+internal sealed partial class FakeTracker : ITrackerClient
 {
     private readonly object _gate = new();
     private readonly List<Uri> _requests = [];
@@ -34,7 +34,10 @@ internal sealed class FakeTracker : ITrackerClient
 
     public static bool IsScrape(Uri url) => url.AbsolutePath.EndsWith("/scrape", StringComparison.Ordinal);
 
-    public static string EventOf(Uri url) => Regex.Match(url.Query, "event=(\\w+)") is { Success: true } match ? match.Groups[1].Value : "none";
+    public static string EventOf(Uri url) => EventParameter().Match(url.Query) is { Success: true } match ? match.Groups[1].Value : "none";
+
+    [GeneratedRegex("event=(\\w+)")]
+    private static partial Regex EventParameter();
 
     public static long Param(Uri url, string name) => long.Parse(Regex.Match(url.Query, $"[?&]{name}=(\\d+)").Groups[1].Value);
 
@@ -67,6 +70,8 @@ internal sealed class FakeTracker : ITrackerClient
 
 internal static class SessionTestKit
 {
+    private static readonly string[] FirstTracker = ["http://t.example/announce"];
+
     public static readonly ClientProfile Profile = new()
     {
         Name = "Test 1.0",
@@ -80,7 +85,7 @@ internal static class SessionTestKit
             .Concat(new byte[20])
             .Concat("e"u8.ToArray())
             .ToArray();
-        var tiers = string.Concat(new[] { "http://t.example/announce" }.Concat(extraTrackers).Select(url => $"l{url.Length}:{url}e"));
+        var tiers = string.Concat(FirstTracker.Concat(extraTrackers).Select(url => $"l{url.Length}:{url}e"));
         var announceList = extraTrackers.Length == 0 ? string.Empty : $"13:announce-listl{tiers}e";
         var data = Encoding.Latin1.GetBytes($"d8:announce25:http://t.example/announce{announceList}4:info")
             .Concat(info)

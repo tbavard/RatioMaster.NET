@@ -57,7 +57,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         _loading = false;
     }
 
-    public string ClientsFilePath => ClientCatalogLoader.DefaultUserFilePath;
+    public static string ClientsFilePath => ClientCatalogLoader.DefaultUserFilePath;
 
     public bool IsProxyEnabled => ProxyTypeIndex != (int)ProxyType.None;
 
@@ -165,7 +165,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     public partial string ProxyPassword { get; set; } = string.Empty;
 
     [RelayCommand]
-    private void EditClientsFile()
+    private static void EditClientsFile()
     {
         try
         {

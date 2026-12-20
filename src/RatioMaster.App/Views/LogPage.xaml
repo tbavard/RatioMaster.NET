@@ -4,6 +4,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:RatioMaster.Views"
+    xmlns:vm="using:RatioMaster.ViewModels"
     xmlns:svc="using:RatioMaster.Services"
     NavigationCacheMode="Required">
 
@@ -46,7 +47,7 @@
                 Grid.Column="1"
                 Width="190"
                 AutomationProperties.Name="Level"
-                ItemsSource="{x:Bind ViewModel.LevelOptions}"
+                ItemsSource="{x:Bind vm:LogViewModel.LevelOptions}"
                 SelectedIndex="{x:Bind ViewModel.LevelIndex, Mode=TwoWay}" />
             <TextBox
                 Grid.Column="2"

@@ -30,7 +30,7 @@ public sealed partial class LogViewModel : ObservableObject
 
     public ObservableCollection<string> SourceOptions { get; } = [LogFilter.AllSources, LogEntry.ApplicationLabel];
 
-    public string[] LevelOptions => LevelChoices;
+    public static string[] LevelOptions => LevelChoices;
 
     public string CountText => Entries.Count == _store.Entries.Count
         ? $"{Entries.Count} lines"

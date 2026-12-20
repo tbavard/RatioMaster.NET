@@ -61,11 +61,11 @@ public sealed class UpdateService
             var release = await _checker.CheckAsync(CurrentVersion, _settings.Current.IncludePreReleases, timeout.Token).ConfigureAwait(false);
             if (release is null)
             {
-                _logger.LogInformation("RatioMaster {Version} is up to date", CurrentVersion);
+                AppLog.UpToDate(_logger, CurrentVersion);
                 return new UpdateCheckOutcome(UpdateStatus.UpToDate, null, $"You have the latest version ({CurrentVersion}).");
             }
 
-            _logger.LogInformation("Version {Version} is available (installed: {Current})", release.Version, CurrentVersion);
+            AppLog.UpdateAvailable(_logger, release.Version, CurrentVersion);
             if (!userInitiated && string.Equals(_settings.Current.SkippedUpdateVersion, release.Version.ToString(), StringComparison.Ordinal))
             {
                 return new UpdateCheckOutcome(UpdateStatus.Skipped, release, $"Version {release.Version} was skipped.");
@@ -96,7 +96,7 @@ public sealed class UpdateService
     {
         TryDeleteStaging();
         var work = Path.Combine(_options.StagingRoot, release.Version.ToString());
-        _logger.LogInformation("Downloading {Asset} ({Size} bytes)", release.Asset.Name, release.Asset.Size);
+        AppLog.DownloadingUpdate(_logger, release.Asset.Name, release.Asset.Size);
         return await _downloader.PrepareAsync(release, work, progress, cancellationToken).ConfigureAwait(false);
     }
 
@@ -104,7 +104,7 @@ public sealed class UpdateService
     public void LaunchInstaller(string stagedDirectory)
     {
         var info = UpdateApplier.CreateStartInfo(stagedDirectory, _options.InstallDirectory, Environment.ProcessId);
-        _logger.LogInformation("Starting the installer from {Folder}", stagedDirectory);
+        AppLog.StartingInstaller(_logger, stagedDirectory);
         try
         {
             Process.Start(info);
@@ -126,7 +126,7 @@ public sealed class UpdateService
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            _logger.LogDebug("Could not clear {Folder}: {Message}", _options.StagingRoot, ex.Message);
+            AppLog.StagingNotCleared(_logger, _options.StagingRoot, ex.Message);
         }
     }
 }
