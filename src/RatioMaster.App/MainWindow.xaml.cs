@@ -1,4 +1,6 @@
 using Microsoft.UI.Windowing;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using RatioMaster.Models;
 using RatioMaster.Services;
 using RatioMaster.ViewModels;
@@ -10,7 +12,11 @@ namespace RatioMaster;
 
 public sealed partial class MainWindow : Window
 {
+    private static readonly TimeSpan FocusSinkGrace = TimeSpan.FromMilliseconds(600);
+
     private readonly ISettingsService _settings;
+    private Windows.Foundation.Point _pointer;
+    private long _focusSinkTakenAt;
     private readonly string _iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "Main.ico");
     private TrayIcon? _tray;
     private readonly SessionEndWatcher _sessionEnd;
@@ -26,6 +32,10 @@ public sealed partial class MainWindow : Window
         Updates = App.GetService<UpdateViewModel>();
         TorrentList = App.GetService<TorrentsViewModel>();
         InitializeComponent();
+        Root.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler(OnBackgroundPressed), handledEventsToo: true);
+        Root.AddHandler(UIElement.PointerMovedEvent, new PointerEventHandler(OnPointerMoved), handledEventsToo: true);
+        FocusSink.LostFocus += OnFocusSinkLostFocus;
+        FocusSink.LosingFocus += OnFocusSinkLosingFocus;
         TorrentList.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(TorrentsViewModel.Filter))
@@ -332,6 +342,71 @@ public sealed partial class MainWindow : Window
             Navigation.SelectedItem = item;
         }
     }
+
+    /// <summary>
+    /// A click on an empty area takes the focus away from a text or number box (and so commits what was typed),
+    /// as in most applications. An invisible button holds the focus, and is a tab stop only while it has it.
+    /// </summary>
+    private void OnPointerMoved(object sender, PointerRoutedEventArgs e) => _pointer = e.GetCurrentPoint(Root).Position;
+
+    private void OnBackgroundPressed(object sender, PointerRoutedEventArgs e)
+    {
+        _pointer = e.GetCurrentPoint(Root).Position;
+        if (FocusManager.GetFocusedElement(Root.XamlRoot) is not (TextBox or PasswordBox) || IsOnControl(e.OriginalSource as DependencyObject))
+        {
+            return;
+        }
+
+        FocusSink.IsTabStop = true;
+        if (FocusSink.Focus(FocusState.Pointer))
+        {
+            _focusSinkTakenAt = Environment.TickCount64;
+        }
+    }
+
+    /// <summary>
+    /// Right after the click, the scroll viewer of the page hands the focus to its first control (the Theme box in
+    /// Settings, for example). Refuse that move, unless it goes to what the pointer is on.
+    /// </summary>
+    private void OnFocusSinkLosingFocus(UIElement sender, LosingFocusEventArgs args)
+    {
+        var justTaken = Environment.TickCount64 - _focusSinkTakenAt < FocusSinkGrace.TotalMilliseconds;
+        if (justTaken && args.FocusState == FocusState.Pointer && !IsUnderPointer(args.NewFocusedElement))
+        {
+            args.TryCancel();
+        }
+    }
+
+    /// <summary>A control takes the focus from a click before the click reaches this window, so compare positions.</summary>
+    private bool IsUnderPointer(DependencyObject? element)
+    {
+        if (element is not FrameworkElement { XamlRoot: not null } target)
+        {
+            return false;
+        }
+
+        var bounds = target.TransformToVisual(Root).TransformBounds(new Windows.Foundation.Rect(0, 0, target.ActualWidth, target.ActualHeight));
+        return bounds.Contains(_pointer);
+    }
+
+    /// <summary>
+    /// Whether the click landed on something the user can interact with. Scroll viewers and pages only hold the
+    /// content (a scroll viewer even passes the focus to its first control when its empty area is clicked).
+    /// </summary>
+    private static bool IsOnControl(DependencyObject? element)
+    {
+        for (; element is not null; element = VisualTreeHelper.GetParent(element))
+        {
+            if (element is Control { IsTabStop: true } and not (ScrollViewer or Page or Frame or NavigationView) || element is ListViewItem)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private void OnFocusSinkLostFocus(object sender, RoutedEventArgs e) => FocusSink.IsTabStop = false;
 
     private void OnSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {

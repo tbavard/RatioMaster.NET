@@ -2,6 +2,12 @@
 
 The history of the versions up to 0.43 (Windows Forms) is kept in `HISTORY.TXT`.
 
+## Unreleased
+
+- Fix: a number field that is emptied (its clear button, or the text deleted) goes back to 0, or to its minimum, instead of showing NaN
+- Fix: a click on an empty area takes the focus away from a text or number field, and so applies what was typed
+- Number fields step by 10 with the arrows and by 50 with Page Up and Page Down (the announce interval keeps its step of 60)
+
 ## 2.3.1
 
 - Fix: a "Ctrl+F" tooltip no longer shows up over the torrents page when the pointer rests on it

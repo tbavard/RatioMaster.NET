@@ -108,6 +108,19 @@
             <Frame x:Name="ContentFrame" />
         </NavigationView>
 
+        <!-- Takes the focus when an empty area is clicked; invisible and out of the tab order. -->
+        <Button
+            x:Name="FocusSink"
+            Grid.Row="2"
+            Width="1"
+            Height="1"
+            Opacity="0"
+            IsTabStop="False"
+            UseSystemFocusVisuals="False"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top"
+            AutomationProperties.AccessibilityView="Raw" />
+
         <Grid
             x:Name="ClosingOverlay"
             Grid.RowSpan="3"
