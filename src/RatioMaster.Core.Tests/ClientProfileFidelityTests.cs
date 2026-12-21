@@ -165,6 +165,7 @@ public class ClientProfileFidelityTests
     [InlineData("uTorrent 3.5.5", "uTorrent 3.6.0")]
     [InlineData("uTorrent 3.2.0", "uTorrent 3.6.0")]
     [InlineData("qBittorrent 5.0.3", "qBittorrent 5.3.1")]
+    [InlineData("rTorrent 0.16.20", "rTorrent 0.16.30")]
     [InlineData("TRANSMISSION 2.92 (14714)", "Transmission 3.00")]
     [InlineData("Azureus 3.1.1.0", ClientCatalog.DefaultClientName)]
     [InlineData("uTorrentX 1.0", ClientCatalog.DefaultClientName)]

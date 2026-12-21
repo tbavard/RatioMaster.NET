@@ -251,6 +251,38 @@
     "MaxOffset": 100000000
   },
   {
+    "Name": "rTorrent 0.16.30",
+    "Family": "rTorrent",
+    "Version": "0.16.30",
+    "HttpProtocol": "HTTP/1.1",
+    "HashUpperCase": true,
+    "Unreserved": "-",
+    "KeyTemplate": "$hexrange:8:false:false",
+    "PeerIDTemplate": "-lt101E-$anybyte:12:true:true",
+    "Headers": "Host: {host}\r\nUser-Agent: rtorrent/0.16.30\r\nAccept: */*\r\nAccept-Encoding: deflate, gzip, br, zstd\r\n",
+    "Query": "info_hash={infohash}&peer_id={peerid}&compact=1&key={key}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}{event}",
+    "DefNumWant": 0,
+    "Parse": false,
+    "StartOffset": 0,
+    "MaxOffset": 0
+  },
+  {
+    "Name": "rTorrent 0.16.29",
+    "Family": "rTorrent",
+    "Version": "0.16.29",
+    "HttpProtocol": "HTTP/1.1",
+    "HashUpperCase": true,
+    "Unreserved": "-",
+    "KeyTemplate": "$hexrange:8:false:false",
+    "PeerIDTemplate": "-lt101D-$anybyte:12:true:true",
+    "Headers": "Host: {host}\r\nUser-Agent: rtorrent/0.16.29\r\nAccept: */*\r\nAccept-Encoding: deflate, gzip, br, zstd\r\n",
+    "Query": "info_hash={infohash}&peer_id={peerid}&compact=1&key={key}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}{event}",
+    "DefNumWant": 0,
+    "Parse": false,
+    "StartOffset": 0,
+    "MaxOffset": 0
+  },
+  {
     "Name": "rTorrent 0.16.25",
     "Family": "rTorrent",
     "Version": "0.16.25",
