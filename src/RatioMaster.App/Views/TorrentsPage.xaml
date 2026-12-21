@@ -166,6 +166,7 @@
             SelectedItem="{x:Bind ViewModel.Selected, Mode=TwoWay}"
             RightTapped="OnListRightTapped"
             Visibility="{x:Bind ViewModel.HasTorrents, Mode=OneWay}"
+            CanReorderItems="false"
             Background="Transparent"
             BorderThickness="0"
             Padding="0">
@@ -216,6 +217,11 @@
             </MenuFlyoutItem.KeyboardAccelerators>
           </MenuFlyoutItem>
           <MenuFlyoutSeparator />
+          <MenuFlyoutSubItem Text="Reorder" Icon="Sort">
+            <MenuFlyoutItem Text="↓ Name A-Z" Command="{x:Bind ViewModel.OrderTorrentCommand}" CommandParameter="nameaz" />
+            <MenuFlyoutItem Text="↑ Name Z-A" Command="{x:Bind ViewModel.OrderTorrentCommand}" CommandParameter="nameza" />
+            <MenuFlyoutItem Text="Status" Command="{x:Bind ViewModel.OrderTorrentCommand}" CommandParameter="status" />
+          </MenuFlyoutSubItem>
           <MenuFlyoutSubItem Text="Copy" Icon="Copy">
             <MenuFlyoutItem Text="Name" Command="{x:Bind ViewModel.CopySelectedCommand}" CommandParameter="name" />
             <MenuFlyoutItem Text="Info hash" Command="{x:Bind ViewModel.CopySelectedCommand}" CommandParameter="hash" />
@@ -269,10 +275,9 @@
                        Grid.ColumnSpan="2"
                        Text="{x:Bind Name}"
                        TextWrapping="Wrap"
-                       MaxLines="2"
+                       MaxLines="1"
                        TextTrimming="CharacterEllipsis"
-                       FontWeight="SemiBold"
-                       ToolTipService.ToolTip="{x:Bind Name}" />
+                       FontWeight="SemiBold" />
 
             <!-- 3. SubLine truncated with ellipsis when window narrows -->
             <TextBlock Grid.Row="1"
@@ -283,8 +288,7 @@
                        TextWrapping="NoWrap"
                        MaxLines="1"
                        TextTrimming="CharacterEllipsis"
-                       VerticalAlignment="Center"
-                       ToolTipService.ToolTip="{x:Bind SubLine, Mode=OneWay}" />
+                       VerticalAlignment="Center" />
 
             <!-- 4. Upload / Download speeds (shown only when active, tabular numerals for vertical alignment) -->
             <StackPanel Grid.Row="1"

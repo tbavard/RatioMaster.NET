@@ -79,6 +79,7 @@ public sealed partial class TorrentsViewModel : ObservableObject
             RemoveAllTorrentsCommand.NotifyCanExecuteChanged();
             StartAllTorrentsCommand.NotifyCanExecuteChanged();
             StopAllTorrentsCommand.NotifyCanExecuteChanged();
+            OrderTorrentCommand.NotifyCanExecuteChanged();
             ScheduleSave();
         };
     }
@@ -236,6 +237,33 @@ public sealed partial class TorrentsViewModel : ObservableObject
         AppLog.RemovedMany(_logger, items.Count);
     }
 
+    [RelayCommand(CanExecute = nameof(HasTorrents))]
+    private void OrderTorrent(string? what)
+    {
+        var sorted = what switch
+        {
+            "nameaz" => Torrents.OrderBy(t => t.Name, StringComparer.CurrentCultureIgnoreCase).ToList(),
+            "nameza" => Torrents.OrderByDescending(t => t.Name, StringComparer.CurrentCultureIgnoreCase).ToList(),
+            "status" => Torrents.OrderBy(t => t.Status).ThenBy(t => t.Name, StringComparer.CurrentCultureIgnoreCase).ToList(),
+            _ => null
+        };
+
+        if (sorted is null)
+        {
+            return;
+        }
+
+        for (var i = 0; i < sorted.Count; i++)
+        {
+            var currentItem = sorted[i];
+            if (!ReferenceEquals(Torrents[i], currentItem))
+            {
+                var from = Torrents.IndexOf(currentItem);
+                Torrents.Move(from, i);
+            }
+        }
+    }
+
     private bool CanAnnounceAll() => Torrents.Any(item => item.CanAnnounce);
 
     private bool CanStartAll() => Torrents.Any(item => item.CanStart);
@@ -367,6 +395,7 @@ public sealed partial class TorrentsViewModel : ObservableObject
                 StartAllTorrentsCommand.NotifyCanExecuteChanged();
                 StopAllTorrentsCommand.NotifyCanExecuteChanged();
                 AnnounceAllTorrentsCommand.NotifyCanExecuteChanged();
+                OrderTorrentCommand.NotifyCanExecuteChanged();
             }
             else if (e.PropertyName == nameof(TorrentItemViewModel.CanAnnounce))
             {
