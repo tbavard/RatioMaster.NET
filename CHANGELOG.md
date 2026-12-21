@@ -2,6 +2,14 @@
 
 The history of the versions up to 0.43 (Windows Forms) is kept in `HISTORY.TXT`.
 
+## 2.3.4
+
+- The context menu of the list can reorder the torrents by name (A-Z or Z-A) or by status; the order is kept
+- Torrent names in the list take a single line
+- New client profiles: qBittorrent 5.3.1 and 5.3.0, rTorrent 0.16.30 and 0.16.29
+- The default client is now qBittorrent 5.3.1
+- Fix: a click on an empty area of the torrent details no longer moves the focus to the Upload box
+
 ## 2.3.3
 
 - The torrent under the pointer stands out clearly in the list, in dark mode especially
