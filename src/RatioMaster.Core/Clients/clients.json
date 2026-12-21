@@ -74,6 +74,38 @@
     "MaxOffset": 0
   },
   {
+    "Name": "qBittorrent 5.3.1",
+    "Family": "qBittorrent",
+    "Version": "5.3.1",
+    "HttpProtocol": "HTTP/1.1",
+    "HashUpperCase": false,
+    "Unreserved": "-_!.~*()",
+    "KeyTemplate": "$hex:8:false:true",
+    "PeerIDTemplate": "-qB5310-$urlsafe:12:false:false",
+    "Headers": "Host: {host}\r\nUser-Agent: qBittorrent/5.3.1\r\nAccept-Encoding: gzip\r\nConnection: close\r\n",
+    "Query": "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&corrupt=0&key={key}{event}&numwant={numwant}&compact=1&no_peer_id=1&supportcrypto=1&redundant=0",
+    "DefNumWant": 200,
+    "Parse": false,
+    "StartOffset": 0,
+    "MaxOffset": 0
+  },
+  {
+    "Name": "qBittorrent 5.3.0",
+    "Family": "qBittorrent",
+    "Version": "5.3.0",
+    "HttpProtocol": "HTTP/1.1",
+    "HashUpperCase": false,
+    "Unreserved": "-_!.~*()",
+    "KeyTemplate": "$hex:8:false:true",
+    "PeerIDTemplate": "-qB5300-$urlsafe:12:false:false",
+    "Headers": "Host: {host}\r\nUser-Agent: qBittorrent/5.3.0\r\nAccept-Encoding: gzip\r\nConnection: close\r\n",
+    "Query": "info_hash={infohash}&peer_id={peerid}&port={port}&uploaded={uploaded}&downloaded={downloaded}&left={left}&corrupt=0&key={key}{event}&numwant={numwant}&compact=1&no_peer_id=1&supportcrypto=1&redundant=0",
+    "DefNumWant": 200,
+    "Parse": false,
+    "StartOffset": 0,
+    "MaxOffset": 0
+  },
+  {
     "Name": "qBittorrent 5.2.4",
     "Family": "qBittorrent",
     "Version": "5.2.4",

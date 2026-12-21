@@ -36,9 +36,9 @@ public class SessionFactoryTests
     [Fact]
     public async Task Each_client_has_its_own_port()
     {
-        _settings.Current.ClientPorts["qBittorrent 5.2.4"] = 40000;
+        _settings.Current.ClientPorts["qBittorrent 5.3.1"] = 40000;
 
-        Assert.Equal(40000, await PortOf("qBittorrent 5.2.4"));
+        Assert.Equal(40000, await PortOf("qBittorrent 5.3.1"));
         Assert.True(_settings.Current.ClientPorts.ContainsKey("Vuze 5.7.6.0") is false);
         await PortOf("Vuze 5.7.6.0");
         Assert.True(PortRanges.Contains("10000-45099,45111-65535", _settings.Current.ClientPorts["Vuze 5.7.6.0"]));

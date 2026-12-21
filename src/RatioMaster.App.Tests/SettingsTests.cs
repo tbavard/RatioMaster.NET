@@ -32,7 +32,7 @@ public sealed class SettingsTests : IDisposable
     {
         var settings = Create().Current;
 
-        Assert.Equal("qBittorrent 5.2.4", settings.ClientName);
+        Assert.Equal("qBittorrent 5.3.1", settings.ClientName);
         Assert.Equal(AppTheme.System, settings.Theme);
         Assert.False(File.Exists(SettingsPath));
     }
@@ -124,7 +124,7 @@ public sealed class SettingsTests : IDisposable
     {
         File.WriteAllText(SettingsPath, "{ not json");
 
-        Assert.Equal("qBittorrent 5.2.4", Create().Current.ClientName);
+        Assert.Equal("qBittorrent 5.3.1", Create().Current.ClientName);
     }
 
     [Fact]
@@ -159,7 +159,7 @@ public sealed class SettingsTests : IDisposable
     {
         File.WriteAllText(LegacyPath, """{"Version":"none","Client":"BitComet"}""");
 
-        Assert.Equal("qBittorrent 5.2.4", Create().Current.ClientName);
+        Assert.Equal("qBittorrent 5.3.1", Create().Current.ClientName);
         Assert.False(File.Exists(SettingsPath));
     }
 
@@ -204,6 +204,6 @@ public sealed class SettingsTests : IDisposable
         Assert.Equal(3600, settings.IntervalSeconds);
         Assert.False(settings.MinimizeToTray);
         Assert.False(settings.CloseToTray);
-        Assert.Equal("qBittorrent 5.2.4", settings.ClientName);
+        Assert.Equal("qBittorrent 5.3.1", settings.ClientName);
     }
 }

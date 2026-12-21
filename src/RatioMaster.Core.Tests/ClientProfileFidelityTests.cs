@@ -81,6 +81,7 @@ public class ClientProfileFidelityTests
     }
 
     [Theory]
+    [InlineData("qBittorrent 5.3.1", "-qB5310-")]
     [InlineData("qBittorrent 5.2.4", "-qB5240-")]
     [InlineData("Deluge 2.1.1", "-DE211s-")]
     public void Libtorrent_peer_ids_use_only_characters_that_need_no_escaping(string client, string prefix)
@@ -163,7 +164,7 @@ public class ClientProfileFidelityTests
     [Theory]
     [InlineData("uTorrent 3.5.5", "uTorrent 3.6.0")]
     [InlineData("uTorrent 3.2.0", "uTorrent 3.6.0")]
-    [InlineData("qBittorrent 5.0.3", "qBittorrent 5.2.4")]
+    [InlineData("qBittorrent 5.0.3", "qBittorrent 5.3.1")]
     [InlineData("TRANSMISSION 2.92 (14714)", "Transmission 3.00")]
     [InlineData("Azureus 3.1.1.0", ClientCatalog.DefaultClientName)]
     [InlineData("uTorrentX 1.0", ClientCatalog.DefaultClientName)]
