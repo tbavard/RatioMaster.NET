@@ -345,14 +345,15 @@ public sealed partial class MainWindow : Window
 
     /// <summary>
     /// A click on an empty area takes the focus away from a text or number box (and so commits what was typed),
-    /// as in most applications. An invisible button holds the focus, and is a tab stop only while it has it.
+    /// as in most applications, and keeps a scroll viewer from giving it to its first control. An invisible button
+    /// holds the focus, and is a tab stop only while it has it.
     /// </summary>
     private void OnPointerMoved(object sender, PointerRoutedEventArgs e) => _pointer = e.GetCurrentPoint(Root).Position;
 
     private void OnBackgroundPressed(object sender, PointerRoutedEventArgs e)
     {
         _pointer = e.GetCurrentPoint(Root).Position;
-        if (FocusManager.GetFocusedElement(Root.XamlRoot) is not (TextBox or PasswordBox) || IsOnControl(e.OriginalSource as DependencyObject))
+        if (IsOnControl(e.OriginalSource as DependencyObject))
         {
             return;
         }
